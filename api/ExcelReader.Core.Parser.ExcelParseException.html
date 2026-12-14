@@ -397,7 +397,7 @@ public ExcelParseException(string message, Exception innerException)</code></pre
 
   <h3 id="ExcelReader_Core_Parser_ExcelParseException_ColumnName" data-uid="ExcelReader.Core.Parser.ExcelParseException.ColumnName">
   ColumnName
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParseException.cs/#L67"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParseException.cs/#L74"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The name of the column whose value failed to parse.</p>
@@ -429,7 +429,7 @@ public ExcelParseException(string message, Exception innerException)</code></pre
 
   <h3 id="ExcelReader_Core_Parser_ExcelParseException_RawValue" data-uid="ExcelReader.Core.Parser.ExcelParseException.RawValue">
   RawValue
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParseException.cs/#L69"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParseException.cs/#L76"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The raw cell text that could not be parsed.</p>
@@ -461,10 +461,10 @@ public ExcelParseException(string message, Exception innerException)</code></pre
 
   <h3 id="ExcelReader_Core_Parser_ExcelParseException_Row" data-uid="ExcelReader.Core.Parser.ExcelParseException.Row">
   Row
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParseException.cs/#L65"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParseException.cs/#L72"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The 1-based row number where the parse failure occurred (the header row is row 1).</p>
+  <div class="markdown level1 summary"><p>The 1-based number of the row where the parse failure occurred.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -485,6 +485,13 @@ public ExcelParseException(string message, Exception innerException)</code></pre
 
 
 
+  <h4 class="section" id="ExcelReader_Core_Parser_ExcelParseException_Row_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>For XLSX and XLSB this is the sheet's own row number, the one Excel shows: a row left completely
+empty above the failing one still counts, even though the file stores nothing for it. CSV and XLS
+readers do not know that number, and give the position of the record instead, counting from 1 at
+the first record (or row) of the input. 0 when the failure is not tied to a row, as for a required
+column missing from the header.</p>
+</div>
 
 
 

@@ -176,6 +176,13 @@ without reflection, exactly what <code>TypeMapper&lt;T&gt;.Build()</code> produc
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelRowNumberAttribute.html">ExcelRowNumberAttribute</a></dt>
+      <dd><p>Marks an <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a> property that receives the 1-based number of the row each model was
+read from, instead of a column value: the number <a class="xref" href="ExcelReader.Core.Parser.ExcelParseException.html#ExcelReader_Core_Parser_ExcelParseException_Row">Row</a> would report
+for that row. No column is read into the property, and record writers do not write it.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelSerializableAttribute.html">ExcelSerializableAttribute</a></dt>
       <dd><p>Marks a type for the source generator to produce <a class="xref" href="ExcelReader.Core.Parser.IExcelRowMap-1.html">IExcelRowMap&lt;T&gt;</a> and
 <a class="xref" href="ExcelReader.Core.Writer.IExcelRecordMap-1.html">IExcelRecordMap&lt;T&gt;</a> implementations for, from its

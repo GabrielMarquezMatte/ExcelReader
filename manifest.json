@@ -411,6 +411,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "docs/api/ExcelReader.Core.Parser.ExcelRowNumberAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/ExcelReader.Core.Parser.ExcelRowNumberAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "ExcelReader.Core.Parser.ExcelRowNumberAttribute",
+      "Summary": "<p sourcefile=\"docs/api/ExcelReader.Core.Parser.ExcelRowNumberAttribute.yml\" sourcestartlinenumber=\"1\">Marks an <xref href=\"System.Int32\" data-throw-if-not-resolved=\"false\"></xref> property that receives the 1-based number of the row each model was\nread from, instead of a column value: the number <xref href=\"ExcelReader.Core.Parser.ExcelParseException.Row\" data-throw-if-not-resolved=\"false\"></xref> would report\nfor that row. No column is read into the property, and record writers do not write it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "docs/api/ExcelReader.Core.Parser.ExcelRowParser-1.yml",
       "output": {
         ".html": {
@@ -1827,11 +1841,11 @@
       "type": "Toc",
       "source_relative_path": "docs/api/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "api/toc.html"
-        },
         ".json": {
           "relative_path": "api/toc.json"
+        },
+        ".html": {
+          "relative_path": "api/toc.html"
         }
       },
       "version": ""
@@ -2160,11 +2174,11 @@
       "type": "Toc",
       "source_relative_path": "docs/cpp-api/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "cpp-api/toc.html"
-        },
         ".json": {
           "relative_path": "cpp-api/toc.json"
+        },
+        ".html": {
+          "relative_path": "cpp-api/toc.html"
         }
       },
       "version": ""
@@ -2563,11 +2577,11 @@
       "type": "Toc",
       "source_relative_path": "docs/python-api/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "python-api/toc.html"
-        },
         ".json": {
           "relative_path": "python-api/toc.json"
+        },
+        ".html": {
+          "relative_path": "python-api/toc.html"
         }
       },
       "version": ""
@@ -2576,11 +2590,11 @@
       "type": "Toc",
       "source_relative_path": "docs/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "toc.html"
-        },
         ".json": {
           "relative_path": "toc.json"
+        },
+        ".html": {
+          "relative_path": "toc.html"
         }
       },
       "version": ""

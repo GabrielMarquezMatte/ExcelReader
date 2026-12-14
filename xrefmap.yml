@@ -1037,6 +1037,30 @@ references:
   fullName.vb: ExcelReader.Core.Parser.ExcelRowMapBuilder(Of T).Property(Of TValue)(String(), ExcelReader.Core.Parser.ExcelCellReader(Of TValue), ExcelReader.Core.Parser.ExcelPropertySetter(Of T, TValue), Boolean, Boolean)
   nameWithType: ExcelRowMapBuilder<T>.Property<TValue>(string[], ExcelCellReader<TValue>, ExcelPropertySetter<T, TValue>, bool, bool)
   nameWithType.vb: ExcelRowMapBuilder(Of T).Property(Of TValue)(String(), ExcelCellReader(Of TValue), ExcelPropertySetter(Of T, TValue), Boolean, Boolean)
+- uid: ExcelReader.Core.Parser.ExcelRowMapBuilder`1.RowNumber(ExcelReader.Core.Parser.ExcelPropertySetter{`0,System.Int32})
+  name: RowNumber(ExcelPropertySetter<T, int>)
+  href: api/ExcelReader.Core.Parser.ExcelRowMapBuilder-1.html#ExcelReader_Core_Parser_ExcelRowMapBuilder_1_RowNumber_ExcelReader_Core_Parser_ExcelPropertySetter__0_System_Int32__
+  commentId: M:ExcelReader.Core.Parser.ExcelRowMapBuilder`1.RowNumber(ExcelReader.Core.Parser.ExcelPropertySetter{`0,System.Int32})
+  name.vb: RowNumber(ExcelPropertySetter(Of T, Integer))
+  fullName: ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.RowNumber(ExcelReader.Core.Parser.ExcelPropertySetter<T, int>)
+  fullName.vb: ExcelReader.Core.Parser.ExcelRowMapBuilder(Of T).RowNumber(ExcelReader.Core.Parser.ExcelPropertySetter(Of T, Integer))
+  nameWithType: ExcelRowMapBuilder<T>.RowNumber(ExcelPropertySetter<T, int>)
+  nameWithType.vb: ExcelRowMapBuilder(Of T).RowNumber(ExcelPropertySetter(Of T, Integer))
+- uid: ExcelReader.Core.Parser.ExcelRowMapBuilder`1.RowNumber*
+  name: RowNumber
+  href: api/ExcelReader.Core.Parser.ExcelRowMapBuilder-1.html#ExcelReader_Core_Parser_ExcelRowMapBuilder_1_RowNumber_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelRowMapBuilder`1.RowNumber
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.RowNumber
+  fullName.vb: ExcelReader.Core.Parser.ExcelRowMapBuilder(Of T).RowNumber
+  nameWithType: ExcelRowMapBuilder<T>.RowNumber
+  nameWithType.vb: ExcelRowMapBuilder(Of T).RowNumber
+- uid: ExcelReader.Core.Parser.ExcelRowNumberAttribute
+  name: ExcelRowNumberAttribute
+  href: api/ExcelReader.Core.Parser.ExcelRowNumberAttribute.html
+  commentId: T:ExcelReader.Core.Parser.ExcelRowNumberAttribute
+  fullName: ExcelReader.Core.Parser.ExcelRowNumberAttribute
+  nameWithType: ExcelRowNumberAttribute
 - uid: ExcelReader.Core.Parser.ExcelRowParser`1
   name: ExcelRowParser<TModel>
   href: api/ExcelReader.Core.Parser.ExcelRowParser-1.html
