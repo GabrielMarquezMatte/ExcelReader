@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using ExcelReader.Core.Parser.ParallelCsv;
 using ExcelReader.Core.Reader;
 using ExcelReader.Core.Reader.Csv;
+using ExcelReader.Core.Reader.Internal;
 using ExcelReader.Core.Reader.Xls;
 using ExcelReader.Core.Reader.Xlsb;
 using ExcelReader.Core.Reader.Xlsx;
@@ -62,6 +63,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
             IExcelSheet sheet, RowAggregation<TState> aggregation, RowActionFactory<TState>? factory, int headerRow, CancellationToken ct)
         {
             IExcelRowEnumerator rows = sheet.GetAsyncEnumerator(ct);
+            IRowIndexedEnumerator.EnableOn(rows);
             await using (rows.ConfigureAwait(false))
             {
                 TState state = aggregation.Seed();

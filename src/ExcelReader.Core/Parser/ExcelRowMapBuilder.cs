@@ -15,6 +15,7 @@ namespace ExcelReader.Core.Parser
         private readonly List<PropertyMap<T>> _properties = [];
         private readonly List<ColumnBinding<T>> _indexBindings = [];
         private Func<T>? _factory;
+        private RefAction<T, int>? _rowNumber;
 
         /// <summary>
         /// Binds a property to one or more header names, using <paramref name="read"/> to convert the
@@ -190,6 +191,26 @@ namespace ExcelReader.Core.Parser
         }
 
         /// <summary>
+        /// Assigns each model the 1-based number of the row it was read from, the number
+        /// <see cref="ExcelParseException.Row"/> would report for that row. The builder counterpart of
+        /// <see cref="ExcelRowNumberAttribute"/>, which describes the number each reader gives.
+        /// </summary>
+        /// <param name="set">Assigns the row number to the model.</param>
+        /// <returns>This builder, for chaining.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="set"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">This builder already has a row-number binding.</exception>
+        public ExcelRowMapBuilder<T> RowNumber(ExcelPropertySetter<T, int> set)
+        {
+            ArgumentNullException.ThrowIfNull(set);
+            if (_rowNumber is not null)
+            {
+                throw new InvalidOperationException($"ExcelRowMapBuilder<{typeof(T)}> already has a RowNumber binding; a model receives its row number once.");
+            }
+            _rowNumber = set.Invoke;
+            return this;
+        }
+
+        /// <summary>
         /// Sets the factory used to create a fresh <typeparamref name="T"/> instance per row.
         /// <see langword="null"/> means <c>default(T)</c> — use this for a plain struct with no
         /// explicit parameterless constructor, matching <c>TypeMapper&lt;T&gt;.Build()</c>'s own rule.
@@ -214,7 +235,7 @@ namespace ExcelReader.Core.Parser
             }
             if (_indexBindings.Count == 0)
             {
-                return new TypeMapInfo<T>([.. _properties], _factory, useDefault: _factory is null);
+                return new TypeMapInfo<T>([.. _properties], _factory, useDefault: _factory is null, _rowNumber);
             }
             if (_properties.Count > 0)
             {
@@ -231,7 +252,7 @@ namespace ExcelReader.Core.Parser
                         $"Ambiguous column binding on {typeof(T)}: PropertyAt binds more than one property to column {bindings[i].Column}. Give each property a distinct column index.");
                 }
             }
-            return new TypeMapInfo<T>(bindings, _factory, useDefault: _factory is null);
+            return new TypeMapInfo<T>(bindings, _factory, useDefault: _factory is null, _rowNumber);
         }
     }
 }

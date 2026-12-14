@@ -214,6 +214,19 @@ namespace Snippets.Parsing.Required
     #endregion
 }
 
+namespace Snippets.Parsing.RowNumber
+{
+    #region parsing-row-number
+    public sealed class Order
+    {
+        [ExcelRowNumber]
+        public int Row { get; set; }   // 1-based sheet row, as Excel shows it
+
+        public int Id { get; set; }
+    }
+    #endregion
+}
+
 namespace Snippets.Parsing.Converter
 {
     #region parsing-converter

@@ -15,9 +15,11 @@ namespace ExcelReader.Core.Reader
         private readonly ReadOnlySpan<byte> _rowBuffer;
         private readonly SharedStringCache? _sharedStringCache;
         private readonly ColumnStringCaches? _contentCache;
+        private readonly int _number;
 
         internal Row(ReadOnlySpan<CellDesc> cells, ReadOnlySpan<byte> rowValues, ReadOnlySpan<byte> shared,
-            ReadOnlySpan<byte> rowBuffer = default, SharedStringCache? sharedStringCache = null, ColumnStringCaches? contentCache = null)
+            ReadOnlySpan<byte> rowBuffer = default, SharedStringCache? sharedStringCache = null, ColumnStringCaches? contentCache = null,
+            int number = 0)
         {
             _cells = cells;
             _rowValues = rowValues;
@@ -25,7 +27,11 @@ namespace ExcelReader.Core.Reader
             _rowBuffer = rowBuffer;
             _sharedStringCache = sharedStringCache;
             _contentCache = contentCache;
+            _number = number;
         }
+
+        // The 1-based row number the sheet itself gives this row, or 0 when the reader does not know it.
+        internal int Number => _number;
 
         /// <summary>One past the highest populated column index, so callers can iterate 0..ColumnCount.</summary>
         public int ColumnCount => _cells.IsEmpty ? 0 : _cells[^1].Column + 1;
@@ -100,7 +106,7 @@ namespace ExcelReader.Core.Reader
         {
             int start = LowerBound(firstColumn);
             int end = LowerBound(lastColumn + 1);
-            return new Row(_cells[start..end], _rowValues, _shared, _rowBuffer, _sharedStringCache, _contentCache);
+            return new Row(_cells[start..end], _rowValues, _shared, _rowBuffer, _sharedStringCache, _contentCache, _number);
         }
 
         private int LowerBound(int column)

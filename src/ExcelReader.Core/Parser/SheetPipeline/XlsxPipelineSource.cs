@@ -84,6 +84,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
         {
             var outcome = new ChunkOutcome<TState>(aggregation.Seed());
             using XlsxWorkbook.Enumerator rows = workbook.OpenSheetWithoutPrefetch(index);
+            ((IRowIndexedEnumerator)rows).EnableRowIndex();
             for (long skipped = 0; skipped < headerRow + skipRows; skipped++)
             {
                 if (!rows.MoveNext())

@@ -655,7 +655,7 @@ namespace ExcelReader.Core.Parser.Internal
             };
         }
 
-        private static RefAction<T, TProp> CompileSetter<T, TProp>(PropertyInfo prop)
+        internal static RefAction<T, TProp> CompileSetter<T, TProp>(PropertyInfo prop)
             where T : allows ref struct
         {
             MethodInfo setter = prop.GetSetMethod()!;

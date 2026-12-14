@@ -74,8 +74,11 @@ namespace ExcelReader.Core.Parser.Internal
         [MethodImpl(MethodImplOptions.NoInlining)]
         internal readonly T Project(Row row)
         {
+            int rowNumber = row.Number > 0 ? row.Number : _rowNumber;
             T model = _typeInfo.CreateInstance();
-            ParseCurrentRow(in row, ref model);
+            _typeInfo.SetRowNumber(ref model, rowNumber);
+            bool track = _requireValueCount > 0;
+            SparseRowProjection.ParseRow(in row, _bindings!, _seen, track, in _context, _throwOnParseFailure, rowNumber, ref model);
             return model;
         }
 
@@ -99,12 +102,6 @@ namespace ExcelReader.Core.Parser.Internal
             }
             _requireValueCount = requireValueCount;
             _seen = requireValueCount > 0 ? new bool[_bindings.Length] : [];
-        }
-
-        private readonly void ParseCurrentRow(in Row row, ref T model)
-        {
-            bool track = _requireValueCount > 0;
-            SparseRowProjection.ParseRow(in row, _bindings!, _seen, track, in _context, _throwOnParseFailure, _rowNumber, ref model);
         }
     }
 }

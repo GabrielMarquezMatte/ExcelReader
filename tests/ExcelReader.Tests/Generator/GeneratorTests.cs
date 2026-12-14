@@ -979,6 +979,85 @@ namespace ExcelReader.Tests.Generator
         }
 
         [Fact]
+        public void RowNumberPropertyThatIsNotASettableIntReportsEXR012()
+        {
+            const string source = """
+                using ExcelReader.Core.Parser;
+
+                namespace GeneratorTests.InvalidRowNumber
+                {
+                    [ExcelSerializable]
+                    public partial class Text
+                    {
+                        [ExcelRowNumber]
+                        public string Line { get; set; } = "";
+                    }
+
+                    [ExcelSerializable]
+                    public partial class GetOnly
+                    {
+                        [ExcelRowNumber]
+                        public int Line { get; }
+                    }
+                }
+                """;
+            (_, ImmutableArray<Diagnostic> diagnostics) = RunGenerator(source);
+            Assert.Equal(2, diagnostics.Length);
+            Assert.All(diagnostics, static d => Assert.Equal("EXR012", d.Id));
+            Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
+        }
+
+        [Fact]
+        public void SecondRowNumberPropertyReportsEXR013()
+        {
+            const string source = """
+                using ExcelReader.Core.Parser;
+
+                namespace GeneratorTests.DuplicateRowNumber
+                {
+                    [ExcelSerializable]
+                    public partial class Model
+                    {
+                        [ExcelRowNumber]
+                        public int First { get; set; }
+                        [ExcelRowNumber]
+                        public int Second { get; set; }
+                        public int Qty { get; set; }
+                    }
+                }
+                """;
+            (_, ImmutableArray<Diagnostic> diagnostics) = RunGenerator(source);
+            Diagnostic diagnostic = Assert.Single(diagnostics);
+            Assert.Equal("EXR013", diagnostic.Id);
+            Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        }
+
+        [Fact]
+        public void RowNumberPropertyIsNeitherReadFromNorWrittenToAColumn()
+        {
+            const string source = """
+                using ExcelReader.Core.Parser;
+
+                namespace GeneratorTests.RowNumberMap
+                {
+                    [ExcelSerializable]
+                    public partial class Model
+                    {
+                        [ExcelRowNumber]
+                        public int Line { get; set; }
+                        public int Qty { get; set; }
+                    }
+                }
+                """;
+            (ImmutableCompilationResult result, ImmutableArray<Diagnostic> diagnostics, string generated) = RunGeneratorWithSource(source);
+            Assert.Empty(diagnostics);
+            EmitResult emit = result.Emit();
+            Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+            Assert.Contains(".RowNumber(static (ref global::GeneratorTests.RowNumberMap.Model m, int v) => m.Line = v)", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"Line\"", generated, StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void CaseOrTrimEquivalentHeadersOnDifferentPropertiesReportEXR006()
         {
             const string source = """

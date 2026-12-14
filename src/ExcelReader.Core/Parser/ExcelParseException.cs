@@ -61,7 +61,14 @@ namespace ExcelReader.Core.Parser
             ColumnName = string.Join(", ", missingColumnNames);
         }
 
-        /// <summary>The 1-based row number where the parse failure occurred (the header row is row 1).</summary>
+        /// <summary>The 1-based number of the row where the parse failure occurred.</summary>
+        /// <remarks>
+        /// For XLSX and XLSB this is the sheet's own row number, the one Excel shows: a row left completely
+        /// empty above the failing one still counts, even though the file stores nothing for it. CSV and XLS
+        /// readers do not know that number, and give the position of the record instead, counting from 1 at
+        /// the first record (or row) of the input. 0 when the failure is not tied to a row, as for a required
+        /// column missing from the header.
+        /// </remarks>
         public int Row { get; }
         /// <summary>The name of the column whose value failed to parse.</summary>
         public string ColumnName { get; } = string.Empty;

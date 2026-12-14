@@ -180,6 +180,26 @@ public sealed class Order
 - The check covers presence, not parseability — a present-but-malformed value does not throw here.
 - A hand-edited sheet often keeps rows that hold only formatting, and each one is a blank data row. Set `ExcelParserOptions.SkipEmptyRows` to skip every row in which no bound column holds a value; row numbers in exceptions do not change. It is off by default.
 
+## Row numbers
+
+Mark an `int` property [`[ExcelRowNumber]`](xref:ExcelReader.Core.Parser.ExcelRowNumberAttribute) to receive the number of the row each model came from, for messages that point the user at a line of their sheet:
+
+<!-- snippet: parsing-row-number -->
+```csharp
+public sealed class Order
+{
+    [ExcelRowNumber]
+    public int Row { get; set; }   // 1-based sheet row, as Excel shows it
+
+    public int Id { get; set; }
+}
+```
+
+- For XLSX and XLSB the number is the sheet's own, the one Excel shows. A row left completely empty is not stored in the file, but it still counts: the data row after it keeps its number.
+- CSV and XLS readers do not know that number, and give the position of the record instead, counting from 1 at the first record (or row) of the input.
+- [`ExcelParseException.Row`](xref:ExcelReader.Core.Parser.ExcelParseException.Row) reports the same number for the row that failed.
+- No column is read into the property, and record writers do not write it. A map built with `ExcelParser.Build` uses [`ExcelRowMapBuilder<T>.RowNumber`](xref:ExcelReader.Core.Parser.ExcelRowMapBuilder%601.RowNumber*) instead.
+
 ## Custom converters
 
 For types the built-in parsers do not handle — money strings, custom formats, domain value objects — implement [`IExcelCellConverter<T>`](xref:ExcelReader.Core.Parser.IExcelCellConverter%601) and attach it with `[ExcelConverter]`. `T` must be the property's exact type. One instance is created and reused across all rows, so converters must be stateless.

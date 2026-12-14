@@ -53,7 +53,7 @@ namespace ExcelReader.Core.Reader.Xlsb
                 _lease = reader.Lifetime;
             }
 
-            internal Enumerator(XlsbWorkbook reader, ReadOnlyMemory<byte> chunk, bool rowOpen, CancellationToken ct)
+            internal Enumerator(XlsbWorkbook reader, ReadOnlyMemory<byte> chunk, bool rowOpen, CancellationToken ct, int openRowIndex = -1)
                 : base(chunk, reader._options.MaxCellBytes, nameof(ExcelReaderOptions.MaxCellBytes), ct)
             {
                 _reader = reader;
@@ -61,6 +61,8 @@ namespace ExcelReader.Core.Reader.Xlsb
                 _sharedOffsets = reader._sharedOffsets;
                 _contentCache = reader._options.InternStrings ? new ColumnStringCaches() : null;
                 _pendingRowHdr = rowOpen;
+                _trackRowIndex = true;
+                _nextRowIndex = openRowIndex;
             }
 
             private protected override Stream OpenSource()
@@ -75,12 +77,15 @@ namespace ExcelReader.Core.Reader.Xlsb
 
             /// <inheritdoc/>
             public Row Current =>
-                new(_acc.CellSpan, _acc.ValueSpan, _reader.SharedSpan, rowBuffer: default, _reader.SharedStringCache, _contentCache);
+                new(_acc.CellSpan, _acc.ValueSpan, _reader.SharedSpan, rowBuffer: default, _reader.SharedStringCache, _contentCache, _rowIndex + 1);
 
             internal long Offset => _io.BaseOffset + _pos;
 
             // The last MoveNext stopped just past the next row's header record, so that row is already open.
             internal bool RowOpen => _pendingRowHdr;
+
+            // The 0-based index of the row RowOpen reports, once row indexes are tracked.
+            internal int OpenRowIndex => _nextRowIndex;
 
             internal bool Ended => _ended;
 

@@ -128,7 +128,7 @@ namespace ExcelReader.Tests.Reader.Tables
             }
         }
 
-        private static MemoryStream XlsbSheet(byte[] sheet)
+        internal static MemoryStream XlsbSheet(byte[] sheet)
         {
             MemoryStream ms = new();
             using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))

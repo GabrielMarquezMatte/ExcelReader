@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using ExcelReader.Core.Parser.Internal;
 using ExcelReader.Core.Reader;
+using ExcelReader.Core.Reader.Internal;
 
 namespace ExcelReader.Core.Parser
 {
@@ -45,7 +46,11 @@ namespace ExcelReader.Core.Parser
         /// <inheritdoc/>
         public ValueTask<bool> MoveNextAsync()
         {
-            Rows ??= _sheet.GetAsyncEnumerator(_ct);
+            if (Rows is null)
+            {
+                Rows = _sheet.GetAsyncEnumerator(_ct);
+                IRowIndexedEnumerator.EnableOn(Rows);
+            }
             while (true)
             {
                 ValueTask<bool> moveTask = Rows.MoveNextAsync();

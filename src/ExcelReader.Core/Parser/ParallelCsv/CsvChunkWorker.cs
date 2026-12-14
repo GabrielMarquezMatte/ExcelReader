@@ -101,6 +101,9 @@ namespace ExcelReader.Core.Parser.ParallelCsv
 
         /// <summary>Records read before the chunk ended or failed, blank ones included, so rows can be numbered.</summary>
         internal int Records { get; set; }
+
+        /// <summary>Per model, when the model takes its row number: its record's position in the chunk, counting from 1.</summary>
+        internal List<int>? RowNumbers { get; init; }
     }
 
     internal static class CsvChunkWorker
@@ -145,6 +148,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             CancellationToken ct)
         {
             var projector = new CsvRowProjector<T>(info, map, config.Culture, config.ThrowOnParseFailure, config.SkipEmptyRows);
+            List<int>? rowNumbers = info.HasRowNumber ? [] : null;
             (long resolvedNextStart, ExceptionDispatchInfo? failure, int records) outcome;
 
             if (source.IsMemory)
@@ -152,12 +156,13 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                 var rows = new CsvReader.Enumerator(source.SliceAt(start), options, contentCache, ct);
                 await using (rows.ConfigureAwait(false))
                 {
-                    outcome = await ConsumeAsync(rows, start, chunk, projector, models).ConfigureAwait(false);
+                    outcome = await ConsumeAsync(rows, start, chunk, projector, models, rowNumbers).ConfigureAwait(false);
                 }
                 return new CsvChunkResult<T>(chunk.Index, models, start, outcome.resolvedNextStart)
                 {
                     Failure = outcome.failure,
                     Records = outcome.records,
+                    RowNumbers = rowNumbers,
                 };
             }
             Stream partitionStream = source.OpenAt(start);
@@ -166,7 +171,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                 var outerRows = new CsvReader.Enumerator(partitionStream, options, contentCache, ct);
                 await using (outerRows.ConfigureAwait(false))
                 {
-                    outcome = await ConsumeAsync(outerRows, start, chunk, projector, models).ConfigureAwait(false);
+                    outcome = await ConsumeAsync(outerRows, start, chunk, projector, models, rowNumbers).ConfigureAwait(false);
                 }
             }
             finally
@@ -177,6 +182,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             {
                 Failure = outcome.failure,
                 Records = outcome.records,
+                RowNumbers = rowNumbers,
             };
         }
 
@@ -186,7 +192,8 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             long start,
             CsvChunk chunk,
             CsvRowProjector<T> projector,
-            List<T> models)
+            List<T> models,
+            List<int>? rowNumbers)
         {
             int records = 0;
             try
@@ -201,6 +208,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                     if (projector.Classify(rows) == ProjectionStep.Yield)
                     {
                         models.Add(projector.Project(rows));
+                        rowNumbers?.Add(records + 1);
                     }
                     records++;
                 }
