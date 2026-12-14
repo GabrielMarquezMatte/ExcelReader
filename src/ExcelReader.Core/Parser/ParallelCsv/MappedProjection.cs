@@ -14,6 +14,11 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             return row.IsEmptyRecord || (skipEmptyRows && !SparseRowProjection.HasBoundValue(in row, bindings));
         }
 
+        private static int SheetOrCounted(Row row, int counted)
+        {
+            return row.Number > 0 ? row.Number : counted;
+        }
+
         internal static RowAction<TState> Bind(
             ExcelParser<TModel> parser, TypeMapInfo<TModel> info, bool isDate1904, Row header, int headerRow, bool sequential, ModelSink<TState, TModel> sink)
         {
@@ -42,18 +47,20 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                     return;
                 }
                 TModel model = info.CreateInstance();
-                SparseRowProjection.ParseRow(in row, bindings, default, false, in context, throwOnParseFailure, 0, ref model);
+                info.SetRowNumber(ref model, row.Number);
+                SparseRowProjection.ParseRow(in row, bindings, default, false, in context, throwOnParseFailure, row.Number, ref model);
                 sink(ref state, model);
             }
 
             void PlainNumbered(ref TState state, Row row)
             {
-                int current = ++rowNumber;
+                int current = SheetOrCounted(row, ++rowNumber);
                 if (Ignored(row, bindings, skipEmptyRows))
                 {
                     return;
                 }
                 TModel model = info.CreateInstance();
+                info.SetRowNumber(ref model, current);
                 SparseRowProjection.ParseRow(in row, bindings, default, false, in context, throwOnParseFailure, current, ref model);
                 sink(ref state, model);
             }
@@ -65,26 +72,28 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                     return;
                 }
                 TModel model = info.CreateInstance();
+                info.SetRowNumber(ref model, row.Number);
                 if (bindings.Length <= StackallocLimit)
                 {
                     Span<bool> seen = stackalloc bool[bindings.Length];
-                    SparseRowProjection.ParseRow(in row, bindings, seen, true, in context, throwOnParseFailure, 0, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, seen, true, in context, throwOnParseFailure, row.Number, ref model);
                 }
                 else
                 {
-                    SparseRowProjection.ParseRow(in row, bindings, new bool[bindings.Length], true, in context, throwOnParseFailure, 0, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, new bool[bindings.Length], true, in context, throwOnParseFailure, row.Number, ref model);
                 }
                 sink(ref state, model);
             }
 
             void TrackedNumbered(ref TState state, Row row)
             {
-                int current = ++rowNumber;
+                int current = SheetOrCounted(row, ++rowNumber);
                 if (Ignored(row, bindings, skipEmptyRows))
                 {
                     return;
                 }
                 TModel model = info.CreateInstance();
+                info.SetRowNumber(ref model, current);
                 if (bindings.Length <= StackallocLimit)
                 {
                     Span<bool> seen = stackalloc bool[bindings.Length];

@@ -8,6 +8,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
     internal sealed class XlsbPipelineSource(XlsbWorkbook workbook, int index) : SheetPipelineSource
     {
         private bool _rowOpen;
+        private int _openRowIndex = -1;
 
         internal override object Owner => workbook;
 
@@ -22,6 +23,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
             long offset;
             using (XlsbWorkbook.Enumerator rows = workbook.OpenSheetWithoutPrefetch(index))
             {
+                ((IRowIndexedEnumerator)rows).EnableRowIndex();
                 for (int row = 1; row <= headerRow; row++)
                 {
                     if (!rows.MoveNext())
@@ -38,6 +40,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
                     return null;
                 }
                 _rowOpen = rows.RowOpen;
+                _openRowIndex = rows.OpenRowIndex;
                 offset = rows.Offset;
             }
 
@@ -58,7 +61,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
             ReadOnlyMemory<byte> chunk, bool first, RowAggregation<TState> aggregation, CancellationToken ct)
         {
             var outcome = new ChunkOutcome<TState>(aggregation.Seed());
-            var rows = new XlsbWorkbook.Enumerator(workbook, chunk, first && _rowOpen, ct);
+            var rows = new XlsbWorkbook.Enumerator(workbook, chunk, first && _rowOpen, ct, _openRowIndex);
             try
             {
                 RowAction<TState> accumulate = aggregation.Accumulate;

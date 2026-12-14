@@ -10,6 +10,8 @@ namespace ExcelReader.Core.Parser.SheetPipeline
         internal sealed class Chunk
         {
             public readonly List<T> Items = [];
+            // Per item, when the model takes its row number: the sheet's own number, or minus the chunk-relative one.
+            public List<int>? RowNumbers;
             public int Rows;
             public bool[]? Seen;
         }
@@ -26,12 +28,19 @@ namespace ExcelReader.Core.Parser.SheetPipeline
         {
             TypeMapInfo<T> info = parser.Info;
             int headerRow = info.IsIndexBased ? 0 : parser.Config.HeaderRow;
+            long rowsBefore = headerRow;
             await foreach (Chunk chunk in SheetPipelineRunner.RunAsync(source, Unbound, Binder(parser, info, isDate1904), headerRow, dop, chunkBytes, ct).ConfigureAwait(false))
             {
-                foreach (T item in chunk.Items)
+                for (int i = 0; i < chunk.Items.Count; i++)
                 {
+                    T item = chunk.Items[i];
+                    if (chunk.RowNumbers is { } numbers)
+                    {
+                        info.SetRowNumber(ref item, numbers[i] > 0 ? numbers[i] : (int)(rowsBefore - numbers[i]));
+                    }
                     yield return item;
                 }
+                rowsBefore += chunk.Rows;
             }
         }
 
@@ -55,8 +64,12 @@ namespace ExcelReader.Core.Parser.SheetPipeline
                     }
                     T model = info.CreateInstance();
                     Span<bool> seen = track ? (chunk.Seen ??= new bool[bindings.Length]) : default;
-                    SparseRowProjection.ParseRow(in row, bindings, seen, track, in context, throwOnParseFailure, rowInChunk, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, seen, track, in context, throwOnParseFailure, row.Number, ref model);
                     chunk.Items.Add(model);
+                    if (info.HasRowNumber)
+                    {
+                        (chunk.RowNumbers ??= []).Add(row.Number > 0 ? row.Number : -rowInChunk);
+                    }
                 };
             };
         }

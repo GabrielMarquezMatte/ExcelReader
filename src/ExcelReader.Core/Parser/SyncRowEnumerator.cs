@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using ExcelReader.Core.Parser.Internal;
 using ExcelReader.Core.Reader;
+using ExcelReader.Core.Reader.Internal;
 
 namespace ExcelReader.Core.Parser
 {
@@ -33,6 +34,7 @@ namespace ExcelReader.Core.Parser
         private protected SyncRowEnumerator(TRows rows)
         {
             Rows = rows;
+            IRowIndexedEnumerator.EnableOn(rows);
         }
 
         /// <summary>The model for the row the cursor currently sits on, built on access.</summary>

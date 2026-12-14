@@ -52,6 +52,8 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             return new Enumerator(this, cancellationToken);
         }
 
+        private int HeaderRows => _info.IsIndexBased ? 0 : _config.HeaderRow;
+
         private long AdvanceOrThrow(CsvChunkResult<T> result, long recordsBefore)
         {
             if (result.Failure is null)
@@ -60,8 +62,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             }
             if (result.Failure.SourceException is ExcelParseException parse)
             {
-                int headerRows = _info.IsIndexBased ? 0 : _config.HeaderRow;
-                throw ProjectionRules.AtRow(parse, headerRows + recordsBefore + result.Records + 1);
+                throw ProjectionRules.AtRow(parse, HeaderRows + recordsBefore + result.Records + 1);
             }
             result.Failure.Throw();
             return long.MaxValue;
@@ -209,7 +210,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             {
                 if (_list is not null && _index < _count)
                 {
-                    Current = _list[_index++];
+                    Current = Take();
                     return new ValueTask<bool>(true);
                 }
                 return NextChunkAsync();
@@ -244,7 +245,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                         _index = 0;
                         if (_count > 0)
                         {
-                            Current = _list[_index++];
+                            Current = Take();
                             return true;
                         }
                     }
@@ -254,6 +255,17 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                     await DisposeAsync().ConfigureAwait(false);
                     throw;
                 }
+            }
+
+            private T Take()
+            {
+                int i = _index++;
+                T item = _list![i];
+                if (_chunk!.RowNumbers is { } rowNumbers)
+                {
+                    _parent._info.SetRowNumber(ref item, (int)(_parent.HeaderRows + _recordsBefore + rowNumbers[i]));
+                }
+                return item;
             }
 
             [SuppressMessage("Reliability", "CA2025:Do not pass 'IDisposable' instances into unawaited tasks",

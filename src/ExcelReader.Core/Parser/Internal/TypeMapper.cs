@@ -82,7 +82,9 @@ namespace ExcelReader.Core.Parser.Internal
 
             bool useDefault = typeof(T).IsValueType && typeof(T).GetConstructor(Type.EmptyTypes) is null;
             Func<T>? factory = useDefault ? null : BuildFactory();
-            return new TypeMapInfo<T>([.. propertyMaps], factory, useDefault);
+            PropertyInfo? rowNumber = MappableProperties.RowNumberOf(typeof(T));
+            RefAction<T, int>? rowNumberSetter = rowNumber is null ? null : ColumnParserFactory.CompileSetter<T, int>(rowNumber);
+            return new TypeMapInfo<T>([.. propertyMaps], factory, useDefault, rowNumberSetter);
         }
 
         private static Func<T> BuildFactory()

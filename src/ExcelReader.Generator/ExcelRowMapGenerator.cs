@@ -25,6 +25,7 @@ namespace ExcelReader.Generator
         private const string RequiredAttribute = "ExcelReader.Core.Parser.ExcelRequiredAttribute";
         private const string IgnoreAttribute = "ExcelReader.Core.Parser.ExcelIgnoreAttribute";
         private const string ConverterAttribute = "ExcelReader.Core.Parser.ExcelConverterAttribute";
+        private const string RowNumberAttribute = "ExcelReader.Core.Parser.ExcelRowNumberAttribute";
         private const string CellConverterInterface = "ExcelReader.Core.Parser.IExcelCellConverter<T>";
         private const string CellWriterInterface = "ExcelReader.Core.Writer.IExcelCellWriter<T>";
         private const string StyleAttribute = "ExcelReader.Core.Writer.ExcelStyleAttribute";
@@ -126,6 +127,22 @@ namespace ExcelReader.Generator
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
 
+        private static readonly DiagnosticDescriptor InvalidRowNumberDescriptor = new(
+            "EXR012",
+            "[ExcelRowNumber] property must be a settable int",
+            "Property '{0}.{1}' is marked [ExcelRowNumber] but is not an int with a public set or init accessor",
+            "ExcelReader.Generator",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
+
+        private static readonly DiagnosticDescriptor DuplicateRowNumberDescriptor = new(
+            "EXR013",
+            "More than one [ExcelRowNumber] property",
+            "Type '{0}' has more than one [ExcelRowNumber] property; keep one",
+            "ExcelReader.Generator",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
+
         private enum ReadKind
         {
             None,
@@ -209,11 +226,13 @@ namespace ExcelReader.Generator
                 return NoSource(diagnostics);
             }
 
-            IPropertySymbol[] candidateProperties = [.. CollectMappableProperties(symbol)];
+            IPropertySymbol[] mappable = [.. CollectMappableProperties(symbol)];
+            IPropertySymbol[] candidateProperties = [.. mappable.Where(static p => !HasAttribute(p, RowNumberAttribute))];
+            bool hadPropertyError = false;
+            RowNumberPlan? rowNumber = PlanRowNumber(diagnostics, symbol, [.. mappable.Where(static p => HasAttribute(p, RowNumberAttribute))], ref hadPropertyError);
 
             var headerOwners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var plans = new List<PropertyPlan>(candidateProperties.Length);
-            bool hadPropertyError = false;
             foreach (IPropertySymbol property in candidateProperties)
             {
                 PropertyPlan plan = BuildPlan(diagnostics, symbol, property, ref hadPropertyError);
@@ -243,7 +262,7 @@ namespace ExcelReader.Generator
                 diagnostics.Add(DiagnosticInfo.Create(NoMappablePropertyDescriptor, symbol.Locations.FirstOrDefault(), symbol.Name));
             }
 
-            string source = GenerateSource(symbol, plans);
+            string source = GenerateSource(symbol, plans, rowNumber);
             string hintName = symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
                 .Replace("global::", "")
                 .Replace("@", "");
@@ -408,6 +427,29 @@ namespace ExcelReader.Generator
                 ? ($"m.{member} = v", null)
                 : PlanAssignment(property, member, qualifiedProperty);
             return new PropertyPlan(names, read, isRequired, requireValue, writeEmit, converterFieldDecl, assign, initAccessorDecl);
+        }
+
+        private static RowNumberPlan? PlanRowNumber(List<DiagnosticInfo> diagnostics, INamedTypeSymbol owner, IPropertySymbol[] marked, ref bool hadPropertyError)
+        {
+            if (marked.Length == 0)
+            {
+                return null;
+            }
+            if (marked.Length > 1)
+            {
+                diagnostics.Add(DiagnosticInfo.Create(DuplicateRowNumberDescriptor, marked[1].Locations.FirstOrDefault(), owner.Name));
+                hadPropertyError = true;
+                return null;
+            }
+            IPropertySymbol property = marked[0];
+            if (property.Type.SpecialType != SpecialType.System_Int32 || property.SetMethod is not { DeclaredAccessibility: Accessibility.Public })
+            {
+                diagnostics.Add(DiagnosticInfo.Create(InvalidRowNumberDescriptor, property.Locations.FirstOrDefault(), owner.Name, property.Name));
+                hadPropertyError = true;
+                return null;
+            }
+            (string assign, string? initAccessorDecl) = PlanAssignment(property, Identifier(property.Name), "int");
+            return new RowNumberPlan(assign, initAccessorDecl);
         }
 
         private static (string Assign, string? InitAccessorDecl) PlanAssignment(IPropertySymbol property, string member, string qualifiedProperty)
@@ -724,7 +766,7 @@ namespace ExcelReader.Generator
             return symbol.IsRecord ? "partial record" : "partial class";
         }
 
-        private static string GenerateSource(INamedTypeSymbol symbol, List<PropertyPlan> properties)
+        private static string GenerateSource(INamedTypeSymbol symbol, List<PropertyPlan> properties, RowNumberPlan? rowNumber)
         {
             string qualifiedType = symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             var sb = new StringBuilder();
@@ -752,12 +794,12 @@ namespace ExcelReader.Generator
             sb.AppendLine($"{PartialDeclaration(symbol)} {Identifier(symbol.Name)} : global::ExcelReader.Core.Parser.IExcelRowMap<{qualifiedType}>, global::ExcelReader.Core.Writer.IExcelRecordMap<{qualifiedType}>");
             sb.AppendLine("{");
 
-            foreach (string? decl in properties.SelectMany(static p => new[] { p.ConverterFieldDecl, p.InitAccessorDecl }).Where(static d => d is not null))
+            foreach (string? decl in properties.SelectMany(static p => new[] { p.ConverterFieldDecl, p.InitAccessorDecl }).Append(rowNumber?.InitAccessorDecl).Where(static d => d is not null))
             {
                 sb.AppendLine(decl);
             }
 
-            AppendRowMap(sb, symbol, qualifiedType, properties);
+            AppendRowMap(sb, symbol, qualifiedType, properties, rowNumber);
             AppendRecordMap(sb, qualifiedType, properties);
 
             sb.AppendLine("}");
@@ -772,7 +814,7 @@ namespace ExcelReader.Generator
             return sb.ToString();
         }
 
-        private static void AppendRowMap(StringBuilder sb, INamedTypeSymbol symbol, string qualifiedType, List<PropertyPlan> properties)
+        private static void AppendRowMap(StringBuilder sb, INamedTypeSymbol symbol, string qualifiedType, List<PropertyPlan> properties, RowNumberPlan? rowNumber)
         {
             sb.AppendLine($"    public static void ConfigureExcelRowMap(global::ExcelReader.Core.Parser.ExcelRowMapBuilder<{qualifiedType}> builder)");
             sb.AppendLine("    {");
@@ -781,6 +823,10 @@ namespace ExcelReader.Generator
             sb.AppendLine(useDefault
                 ? "        builder.Factory(null)"
                 : $"        builder.Factory(static () => new {qualifiedType}(){RequiredMembersInitializer(symbol)})");
+            if (rowNumber is { } plan)
+            {
+                sb.AppendLine($"            .RowNumber(static (ref {qualifiedType} m, int v) => {plan.Assign})");
+            }
             foreach (PropertyPlan p in properties)
             {
                 EmitReadFragment(sb, qualifiedType, p);
@@ -883,6 +929,18 @@ namespace ExcelReader.Generator
             internal ReadKind Kind { get; }
             internal string Reader { get; }
             internal string ValueType { get; }
+        }
+
+        private readonly struct RowNumberPlan
+        {
+            internal RowNumberPlan(string assign, string? initAccessorDecl)
+            {
+                Assign = assign;
+                InitAccessorDecl = initAccessorDecl;
+            }
+
+            internal string Assign { get; }
+            internal string? InitAccessorDecl { get; }
         }
 
         private readonly struct PropertyPlan

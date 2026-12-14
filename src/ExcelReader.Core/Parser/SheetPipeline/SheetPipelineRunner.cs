@@ -168,13 +168,13 @@ namespace ExcelReader.Core.Parser.SheetPipeline
             }
         }
 
-        // A chunk numbers its rows from 1 when it parses into models; a callback or accumulator run leaves Row
-        // at 0, and then the chunk's count of rows read, which includes the failing one, places it.
+        // A row the sheet numbers itself fails with that number. Otherwise Row is 0, and the chunk's count of
+        // rows read, which includes the failing one, places it.
         private static void ThrowRenumbered(ExceptionDispatchInfo failure, long rowsBefore, long rowsInChunk)
         {
-            if (failure.SourceException is ExcelParseException parse)
+            if (failure.SourceException is ExcelParseException { Row: 0 } parse)
             {
-                throw ProjectionRules.AtRow(parse, rowsBefore + (parse.Row > 0 ? parse.Row : rowsInChunk));
+                throw ProjectionRules.AtRow(parse, rowsBefore + rowsInChunk);
             }
             failure.Throw();
         }

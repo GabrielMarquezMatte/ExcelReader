@@ -10,22 +10,25 @@ namespace ExcelReader.Core.Parser.Internal
         private readonly bool _useDefault;
         private readonly ConcurrentDictionary<(StringComparer, HeaderNormalization), Dictionary<string, HeaderMatch<T>>> _lookupCache;
         private readonly ColumnBinding<T>[]? _indexBindings;
+        private readonly RefAction<T, int>? _rowNumber;
 
-        internal TypeMapInfo(PropertyMap<T>[] properties, Func<T>? factory, bool useDefault)
+        internal TypeMapInfo(PropertyMap<T>[] properties, Func<T>? factory, bool useDefault, RefAction<T, int>? rowNumber = null)
         {
             _properties = properties;
             _factory = factory;
             _useDefault = useDefault;
             _lookupCache = new ConcurrentDictionary<(StringComparer, HeaderNormalization), Dictionary<string, HeaderMatch<T>>>();
+            _rowNumber = rowNumber;
         }
 
-        internal TypeMapInfo(ColumnBinding<T>[] indexBindings, Func<T>? factory, bool useDefault)
+        internal TypeMapInfo(ColumnBinding<T>[] indexBindings, Func<T>? factory, bool useDefault, RefAction<T, int>? rowNumber = null)
         {
             _properties = [];
             _factory = factory;
             _useDefault = useDefault;
             _lookupCache = new ConcurrentDictionary<(StringComparer, HeaderNormalization), Dictionary<string, HeaderMatch<T>>>();
             _indexBindings = indexBindings;
+            _rowNumber = rowNumber;
         }
 
         internal int PropertyCount => _properties.Length;
@@ -34,9 +37,16 @@ namespace ExcelReader.Core.Parser.Internal
 
         internal ColumnBinding<T>[] IndexBindings => _indexBindings!;
 
+        internal bool HasRowNumber => _rowNumber is not null;
+
         internal T CreateInstance()
         {
             return _useDefault ? default! : _factory!();
+        }
+
+        internal void SetRowNumber(ref T model, int rowNumber)
+        {
+            _rowNumber?.Invoke(ref model, rowNumber);
         }
 
         internal bool RequiresValue(int propertyIndex)
@@ -92,7 +102,7 @@ namespace ExcelReader.Core.Parser.Internal
 
             Func<T>? factory = fluent._useDefault ? attributeFallback._factory : fluent._factory;
             bool useDefault = fluent._useDefault && attributeFallback._useDefault;
-            return new TypeMapInfo<T>([.. merged], factory, useDefault);
+            return new TypeMapInfo<T>([.. merged], factory, useDefault, fluent._rowNumber ?? attributeFallback._rowNumber);
         }
 
         internal bool TryFindHeader(string headerName, StringComparer comparer, HeaderNormalization normalization, out HeaderMatch<T> match)

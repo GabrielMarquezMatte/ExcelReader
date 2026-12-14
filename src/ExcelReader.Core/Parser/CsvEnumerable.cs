@@ -295,6 +295,7 @@ namespace ExcelReader.Core.Parser
         internal readonly T Project(CsvReader.Enumerator rows)
         {
             T model = _typeInfo.CreateInstance();
+            _typeInfo.SetRowNumber(ref model, _rowNumber);
             ParseCurrentRow(rows, ref model);
             return model;
         }

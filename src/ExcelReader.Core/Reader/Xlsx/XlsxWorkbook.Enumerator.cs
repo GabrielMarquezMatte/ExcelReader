@@ -25,6 +25,7 @@ namespace ExcelReader.Core.Reader.Xlsx
             private int _nextCol;
             private bool _trackRowIndex;
             private int _rowIndex = -1;
+            private readonly bool _startsMidSheet;
             private bool _reachedEnd;
             private bool _endedMidMarkup;
 
@@ -68,6 +69,8 @@ namespace ExcelReader.Core.Reader.Xlsx
                 _contentCache = reader._options.InternStrings ? new ColumnStringCaches() : null;
                 _ns = ns;
                 _nsChecked = true;
+                _startsMidSheet = true;
+                _trackRowIndex = true;
             }
 
             private protected override Stream OpenSource()
@@ -86,7 +89,7 @@ namespace ExcelReader.Core.Reader.Xlsx
 
             /// <inheritdoc/>
             public Row Current =>
-                new(_acc.CellSpan, _acc.ValueSpan, _reader.SharedSpan, _buf.AsSpan(0, _len), _reader.SharedStringCache, _contentCache);
+                new(_acc.CellSpan, _acc.ValueSpan, _reader.SharedSpan, _buf.AsSpan(0, _len), _reader.SharedStringCache, _contentCache, _rowIndex + 1);
 
             internal NsTokens? Namespace
             {
@@ -913,7 +916,11 @@ namespace ExcelReader.Core.Reader.Xlsx
                     _rowIndex = rowNumber - 1;
                     return;
                 }
-                _rowIndex++;
+                // A row without r follows the previous one; a chunk cut mid-sheet has no previous one to follow.
+                if (_rowIndex >= 0 || !_startsMidSheet)
+                {
+                    _rowIndex++;
+                }
             }
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

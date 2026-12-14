@@ -13,3 +13,5 @@ EXR008 | ExcelReader.Generator | Error | ExcelRowMapGenerator
 EXR009 | ExcelReader.Generator | Error | ExcelRowMapGenerator
 EXR010 | ExcelReader.Generator | Error | ExcelRowMapGenerator
 EXR011 | ExcelReader.Generator | Error | ExcelRowMapGenerator
+EXR012 | ExcelReader.Generator | Error | ExcelRowMapGenerator
+EXR013 | ExcelReader.Generator | Error | ExcelRowMapGenerator
