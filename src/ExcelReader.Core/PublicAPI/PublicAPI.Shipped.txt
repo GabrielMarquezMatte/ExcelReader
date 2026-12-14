@@ -76,6 +76,9 @@ ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.Property<TValue>(string![]! names,
 ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.PropertyAt<TValue>(int columnIndex, ExcelReader.Core.Parser.ExcelCellReader<TValue>! read, ExcelReader.Core.Parser.ExcelPropertySetter<T, TValue>! set, bool requireValue = false) -> ExcelReader.Core.Parser.ExcelRowMapBuilder<T>!
 ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.PropertyNullable<TValue>(string![]! names, ExcelReader.Core.Parser.ExcelCellReader<TValue>! read, ExcelReader.Core.Parser.ExcelPropertySetter<T, TValue?>! set, bool isRequired = false, bool requireValue = false) -> ExcelReader.Core.Parser.ExcelRowMapBuilder<T>!
 ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.PropertyRaw(string![]! names, ExcelReader.Core.Parser.ExcelRowParser<T>! parse, bool isRequired = false, bool requireValue = false) -> ExcelReader.Core.Parser.ExcelRowMapBuilder<T>!
+ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.RowNumber(ExcelReader.Core.Parser.ExcelPropertySetter<T, int>! set) -> ExcelReader.Core.Parser.ExcelRowMapBuilder<T>!
+ExcelReader.Core.Parser.ExcelRowNumberAttribute
+ExcelReader.Core.Parser.ExcelRowNumberAttribute.ExcelRowNumberAttribute() -> void
 ExcelReader.Core.Parser.ExcelRowParser<TModel>
 ExcelReader.Core.Parser.ExcelSerializableAttribute
 ExcelReader.Core.Parser.ExcelSerializableAttribute.ExcelSerializableAttribute() -> void

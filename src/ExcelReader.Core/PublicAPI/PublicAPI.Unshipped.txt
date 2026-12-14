@@ -1,4 +1,1 @@
 #nullable enable
-ExcelReader.Core.Parser.ExcelRowMapBuilder<T>.RowNumber(ExcelReader.Core.Parser.ExcelPropertySetter<T, int>! set) -> ExcelReader.Core.Parser.ExcelRowMapBuilder<T>!
-ExcelReader.Core.Parser.ExcelRowNumberAttribute
-ExcelReader.Core.Parser.ExcelRowNumberAttribute.ExcelRowNumberAttribute() -> void
