@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795714901068,
+  "lastUpdate": 1797280576596,
   "repoUrl": "https://github.com/GabrielMarquezMatte/ExcelReader",
   "entries": {
     "Benchmark": [
@@ -59766,6 +59766,1716 @@ window.BENCHMARK_DATA = {
             "value": 1633706.7084960938,
             "unit": "ns",
             "range": "± 1405.697879129916"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gabrielandremarquez.matte@gmail.com",
+            "name": "Gabriel Matte",
+            "username": "GabrielMarquezMatte"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "265b6d3745aafcb5a9d83ed9ceb88af6ed3b1501",
+          "message": "Merge pull request #210 from GabrielMarquezMatte/develop\n\nRelease 7.6.0: sheet row numbers and [ExcelRowNumber]",
+          "timestamp": "2026-12-14T17:14:46-03:00",
+          "tree_id": "c1447baa2a879b40c24d840c501d477e649a8cf5",
+          "url": "https://github.com/GabrielMarquezMatte/ExcelReader/commit/265b6d3745aafcb5a9d83ed9ceb88af6ed3b1501"
+        },
+        "date": 1797280575311,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "ExcelReader.Benchmarks.ArrowConversionBenchmark.CsvAllString(Rows: 100000)",
+            "value": 9100010.409375,
+            "unit": "ns",
+            "range": "± 98345.22568906294"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ArrowConversionBenchmark.CsvLongText(Rows: 100000)",
+            "value": 18250863.984375,
+            "unit": "ns",
+            "range": "± 214707.3742295282"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ArrowConversionBenchmark.CsvTyped(Rows: 100000)",
+            "value": 7535645.696180556,
+            "unit": "ns",
+            "range": "± 82785.08682349093"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ArrowConversionBenchmark.XlsbTyped(Rows: 100000)",
+            "value": 10156285.0703125,
+            "unit": "ns",
+            "range": "± 72361.70107026247"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ArrowConversionBenchmark.CsvTypedWithInference(Rows: 100000)",
+            "value": 4701563.21484375,
+            "unit": "ns",
+            "range": "± 50849.7627789239"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ChunkedParseBenchmark.WholeSheet(Rows: 50000)",
+            "value": 6650051.31875,
+            "unit": "ns",
+            "range": "± 30930.961693160312"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ChunkedParseBenchmark.Batched_10k(Rows: 50000)",
+            "value": 6737696.159722222,
+            "unit": "ns",
+            "range": "± 24720.552660667458"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ChunkedParseBenchmark.Batched_1k(Rows: 50000)",
+            "value": 6817115.6546875,
+            "unit": "ns",
+            "range": "± 19533.06596042641"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ColdStartBenchmark.TypedParseFirstUse(Rows: 200)",
+            "value": 73652476,
+            "unit": "ns",
+            "range": "± 2531003.2363781757"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ColdStartBenchmark.RecordWriteFirstUse(Rows: 200)",
+            "value": 24467585.375,
+            "unit": "ns",
+            "range": "± 226569.82650914337"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ColdStartBenchmark.FluentParseFirstUse(Rows: 200)",
+            "value": 55638475.5625,
+            "unit": "ns",
+            "range": "± 1371925.4051092316"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ColdStartBenchmark.FluentParseWithAttributeFallbackFirstUse(Rows: 200)",
+            "value": 78084107.25,
+            "unit": "ns",
+            "range": "± 738373.9055386054"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavy(Dop: 1)",
+            "value": 731055827,
+            "unit": "ns",
+            "range": "± 14076587.579420313"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyStructInterned(Dop: 1)",
+            "value": 681195095.9,
+            "unit": "ns",
+            "range": "± 8385719.034185977"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowInt(Dop: 1)",
+            "value": 572771022.3,
+            "unit": "ns",
+            "range": "± 11345947.61780407"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyAggregate(Dop: 1)",
+            "value": 580386027.1,
+            "unit": "ns",
+            "range": "± 7123498.24645857"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowIntAggregate(Dop: 1)",
+            "value": 553360460.375,
+            "unit": "ns",
+            "range": "± 3237349.3880270957"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavy(Dop: 2)",
+            "value": 577806684.4444444,
+            "unit": "ns",
+            "range": "± 5571070.385552136"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyStructInterned(Dop: 2)",
+            "value": 622760811,
+            "unit": "ns",
+            "range": "± 7252729.671683636"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowInt(Dop: 2)",
+            "value": 483787589.1,
+            "unit": "ns",
+            "range": "± 12921255.633274617"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyAggregate(Dop: 2)",
+            "value": 407567707.6,
+            "unit": "ns",
+            "range": "± 15650631.833776241"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowIntAggregate(Dop: 2)",
+            "value": 413140407.9,
+            "unit": "ns",
+            "range": "± 7735955.932982864"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavy(Dop: 4)",
+            "value": 381388505.4444444,
+            "unit": "ns",
+            "range": "± 3991407.5021547885"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyStructInterned(Dop: 4)",
+            "value": 429839240.3,
+            "unit": "ns",
+            "range": "± 18396524.571047943"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowInt(Dop: 4)",
+            "value": 325945634.5,
+            "unit": "ns",
+            "range": "± 7921979.821674732"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyAggregate(Dop: 4)",
+            "value": 239160872.33333334,
+            "unit": "ns",
+            "range": "± 2649312.418289478"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowIntAggregate(Dop: 4)",
+            "value": 259505982.95,
+            "unit": "ns",
+            "range": "± 1978968.8654556307"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavy(Dop: 8)",
+            "value": 394475664.3,
+            "unit": "ns",
+            "range": "± 17007208.375994097"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyStructInterned(Dop: 8)",
+            "value": 416307779.75,
+            "unit": "ns",
+            "range": "± 7228501.843917941"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowInt(Dop: 8)",
+            "value": 321753140.45,
+            "unit": "ns",
+            "range": "± 7288381.3895130735"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyAggregate(Dop: 8)",
+            "value": 241789513.1666667,
+            "unit": "ns",
+            "range": "± 2386012.679574211"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowIntAggregate(Dop: 8)",
+            "value": 256771305.6111111,
+            "unit": "ns",
+            "range": "± 1904471.0029454664"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavy(Dop: 16)",
+            "value": 391935347.7,
+            "unit": "ns",
+            "range": "± 16984723.040941134"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyStructInterned(Dop: 16)",
+            "value": 398968155.3,
+            "unit": "ns",
+            "range": "± 15902486.056637008"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowInt(Dop: 16)",
+            "value": 330451537.9,
+            "unit": "ns",
+            "range": "± 15847080.403005578"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.ConversionHeavyAggregate(Dop: 16)",
+            "value": 239291974.4666667,
+            "unit": "ns",
+            "range": "± 1690305.1278290537"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelParseBenchmark.NarrowIntAggregate(Dop: 16)",
+            "value": 257912392.1,
+            "unit": "ns",
+            "range": "± 1885318.7736113428"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Sequential(Corpus: NarrowInt)",
+            "value": 542100664,
+            "unit": "ns",
+            "range": "± 2236871.2951390385"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Parallel(Corpus: NarrowInt)",
+            "value": 324282618.5,
+            "unit": "ns",
+            "range": "± 5786984.426382967"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Sequential(Corpus: NarrowInt)",
+            "value": 557474171.3,
+            "unit": "ns",
+            "range": "± 2052035.841583456"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Parallel(Corpus: NarrowInt)",
+            "value": 417201252.5,
+            "unit": "ns",
+            "range": "± 22694860.899778612"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Sequential_StructPooled(Corpus: NarrowInt)",
+            "value": 541693892.1111112,
+            "unit": "ns",
+            "range": "± 2228330.0159094166"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Parallel_StructPooled(Corpus: NarrowInt)",
+            "value": 292244953.3,
+            "unit": "ns",
+            "range": "± 4498462.367955109"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Sequential_StructPooled(Corpus: NarrowInt)",
+            "value": 522269627.2,
+            "unit": "ns",
+            "range": "± 2533023.126810939"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Parallel_StructPooled(Corpus: NarrowInt)",
+            "value": 302337813.25,
+            "unit": "ns",
+            "range": "± 12258024.968466083"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Sequential(Corpus: ConversionHeavy)",
+            "value": 487542859.4,
+            "unit": "ns",
+            "range": "± 2355422.2086581513"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Parallel(Corpus: ConversionHeavy)",
+            "value": 266681022.75,
+            "unit": "ns",
+            "range": "± 3430916.951566894"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Sequential(Corpus: ConversionHeavy)",
+            "value": 896408851.6666666,
+            "unit": "ns",
+            "range": "± 6115821.300806969"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Parallel(Corpus: ConversionHeavy)",
+            "value": 663382396.9,
+            "unit": "ns",
+            "range": "± 14999059.552918328"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Sequential_StructPooled(Corpus: ConversionHeavy)",
+            "value": 445232118.8888889,
+            "unit": "ns",
+            "range": "± 1782583.3084339595"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.ExcelReader_Parallel_StructPooled(Corpus: ConversionHeavy)",
+            "value": 299291913.8,
+            "unit": "ns",
+            "range": "± 15682488.425285071"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Sequential_StructPooled(Corpus: ConversionHeavy)",
+            "value": 915456536.3333334,
+            "unit": "ns",
+            "range": "± 1632232.6315080673"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParallelVsSepBenchmark.Sep_Parallel_StructPooled(Corpus: ConversionHeavy)",
+            "value": 724435396.7,
+            "unit": "ns",
+            "range": "± 16519352.47526269"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParseBenchmark.ExcelParserSync(Rows: 50000)",
+            "value": 5272582.30390625,
+            "unit": "ns",
+            "range": "± 28425.637786242183"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParseBenchmark.ExcelParserAsync(Rows: 50000)",
+            "value": 5463660.4609375,
+            "unit": "ns",
+            "range": "± 17339.03254171321"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParseBenchmark.Sep(Rows: 50000)",
+            "value": 10606846.171875,
+            "unit": "ns",
+            "range": "± 103747.7163551378"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvParseBenchmark.Sylvan(Rows: 50000)",
+            "value": 14713283.059375,
+            "unit": "ns",
+            "range": "± 72521.34246329404"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvReadBenchmark.ExcelReader(Rows: 50000)",
+            "value": 3779076.9171006945,
+            "unit": "ns",
+            "range": "± 3983.21551988785"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvReadBenchmark.ExcelReaderWide(Rows: 50000)",
+            "value": 9368142.925,
+            "unit": "ns",
+            "range": "± 27715.628974741638"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvReadBenchmark.ExcelReaderAsync(Rows: 50000)",
+            "value": 3174573.76328125,
+            "unit": "ns",
+            "range": "± 13063.883636821114"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvReadBenchmark.Sep(Rows: 50000)",
+            "value": 8367092.7453125,
+            "unit": "ns",
+            "range": "± 72613.23135460605"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvReadBenchmark.Sylvan(Rows: 50000)",
+            "value": 4305016.50078125,
+            "unit": "ns",
+            "range": "± 29323.595149520235"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvWriteBenchmark.ExcelReaderWriter(Rows: 50000)",
+            "value": 3990954.09296875,
+            "unit": "ns",
+            "range": "± 79319.6469470898"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvWriteBenchmark.Sep(Rows: 50000)",
+            "value": 6431978.83359375,
+            "unit": "ns",
+            "range": "± 73439.09466387532"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.CsvWriteBenchmark.SylvanWriter(Rows: 50000)",
+            "value": 6667696.63828125,
+            "unit": "ns",
+            "range": "± 45138.497496909564"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.DataReaderBenchmark.Baseline_RawRows(Rows: 50000)",
+            "value": 4972910.97421875,
+            "unit": "ns",
+            "range": "± 32566.58170750564"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.DataReaderBenchmark.DataReader_GetValue(Rows: 50000)",
+            "value": 7940825.8546875,
+            "unit": "ns",
+            "range": "± 39182.18839025908"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.DataReaderBenchmark.DataReader_TypedGetters(Rows: 50000)",
+            "value": 7127353.40234375,
+            "unit": "ns",
+            "range": "± 127371.52859111983"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.DataReaderBenchmark.DataReader_GetBytes(Rows: 50000)",
+            "value": 5298873.65,
+            "unit": "ns",
+            "range": "± 42856.06346091204"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.DataReaderBenchmark.DataTable_Load(Rows: 50000)",
+            "value": 31519926.208333332,
+            "unit": "ns",
+            "range": "± 326221.78248694394"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Plain_Stream",
+            "value": 57450.98321533203,
+            "unit": "ns",
+            "range": "± 264.6809817951048"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Encrypted_Stream",
+            "value": 52498761.625,
+            "unit": "ns",
+            "range": "± 64594.02318166636"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Encrypted_Stream_VerifyIntegrity",
+            "value": 52319703.4,
+            "unit": "ns",
+            "range": "± 57057.1835237503"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Encrypted_Memory",
+            "value": 60302834.98611111,
+            "unit": "ns",
+            "range": "± 77134.66540154403"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Encrypted_OpenOnly",
+            "value": 59196949.43333332,
+            "unit": "ns",
+            "range": "± 260662.3214289942"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Large_Plain_Stream",
+            "value": 49744666.57575757,
+            "unit": "ns",
+            "range": "± 111527.86055874055"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Large_Encrypted_Stream",
+            "value": 104506487.02000001,
+            "unit": "ns",
+            "range": "± 413450.95743122225"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.EncryptedWorkbookBenchmark.Large_Encrypted_OpenOnly",
+            "value": 53611981.7,
+            "unit": "ns",
+            "range": "± 244091.9678306146"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.InflateBenchmark.SharedStrings_DeflateStream",
+            "value": 13126887.221875,
+            "unit": "ns",
+            "range": "± 31014.263849272545"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.InflateBenchmark.SharedStrings_InflateStream",
+            "value": 7242291.92265625,
+            "unit": "ns",
+            "range": "± 8814.106144897729"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.InflateBenchmark.XlsbSheet_DeflateStream",
+            "value": 15467268.840277778,
+            "unit": "ns",
+            "range": "± 11459.918533000418"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.InflateBenchmark.XlsbSheet_InflateStream",
+            "value": 11298139.21875,
+            "unit": "ns",
+            "range": "± 14846.884549545342"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.InflateBenchmark.XlsxSheet_DeflateStream",
+            "value": 27718644.482638888,
+            "unit": "ns",
+            "range": "± 10190.478859480803"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.InflateBenchmark.XlsxSheet_InflateStream",
+            "value": 16698644.878472222,
+            "unit": "ns",
+            "range": "± 39616.31551331408"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Aggregate(Dop: 1)",
+            "value": 146747466.375,
+            "unit": "ns",
+            "range": "± 1757902.4609095694"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Aggregate(Dop: 1)",
+            "value": 111585065.97777778,
+            "unit": "ns",
+            "range": "± 715111.1902319697"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Parse(Dop: 1)",
+            "value": 165739425.03125,
+            "unit": "ns",
+            "range": "± 1624926.0455791706"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Parse(Dop: 1)",
+            "value": 146952711.19444445,
+            "unit": "ns",
+            "range": "± 5090025.874420166"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Aggregate(Dop: 1)",
+            "value": 565742887.3,
+            "unit": "ns",
+            "range": "± 8753173.628556978"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Parse(Dop: 1)",
+            "value": 464262244.3333333,
+            "unit": "ns",
+            "range": "± 8163310.391440688"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_ParseStructInterned(Dop: 1)",
+            "value": 453303612,
+            "unit": "ns",
+            "range": "± 5125304.351356361"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Aggregate(Dop: 2)",
+            "value": 142362528.475,
+            "unit": "ns",
+            "range": "± 3432218.64316259"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Aggregate(Dop: 2)",
+            "value": 97083368.18333334,
+            "unit": "ns",
+            "range": "± 3916049.0338752153"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Parse(Dop: 2)",
+            "value": 145218022.775,
+            "unit": "ns",
+            "range": "± 3621503.477116488"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Parse(Dop: 2)",
+            "value": 105993089.26666665,
+            "unit": "ns",
+            "range": "± 2867456.7282229513"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Aggregate(Dop: 2)",
+            "value": 184479221.1,
+            "unit": "ns",
+            "range": "± 3128457.529009118"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Parse(Dop: 2)",
+            "value": 343339661.9,
+            "unit": "ns",
+            "range": "± 6542972.8587488495"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_ParseStructInterned(Dop: 2)",
+            "value": 349427413.9,
+            "unit": "ns",
+            "range": "± 4371100.82612186"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Aggregate(Dop: 4)",
+            "value": 76889858.03571428,
+            "unit": "ns",
+            "range": "± 1376038.8610182614"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Aggregate(Dop: 4)",
+            "value": 54758388.11999999,
+            "unit": "ns",
+            "range": "± 1897763.754847801"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Parse(Dop: 4)",
+            "value": 87871089.44444446,
+            "unit": "ns",
+            "range": "± 1242176.9298770237"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Parse(Dop: 4)",
+            "value": 71351978.5125,
+            "unit": "ns",
+            "range": "± 1426838.2495997725"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Aggregate(Dop: 4)",
+            "value": 155861864.275,
+            "unit": "ns",
+            "range": "± 2720899.8780093757"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Parse(Dop: 4)",
+            "value": 217640752.9666667,
+            "unit": "ns",
+            "range": "± 5891179.825121899"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_ParseStructInterned(Dop: 4)",
+            "value": 210960910.44444445,
+            "unit": "ns",
+            "range": "± 5233976.374033251"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Aggregate(Dop: 8)",
+            "value": 70158419.5625,
+            "unit": "ns",
+            "range": "± 946689.4405686893"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Aggregate(Dop: 8)",
+            "value": 52635591.12999999,
+            "unit": "ns",
+            "range": "± 2032050.115152056"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Parse(Dop: 8)",
+            "value": 86459022.03333333,
+            "unit": "ns",
+            "range": "± 2574357.490046884"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Parse(Dop: 8)",
+            "value": 73037451.484375,
+            "unit": "ns",
+            "range": "± 565359.1774387822"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Aggregate(Dop: 8)",
+            "value": 147463795,
+            "unit": "ns",
+            "range": "± 1354518.5511836105"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Parse(Dop: 8)",
+            "value": 227272409.6296296,
+            "unit": "ns",
+            "range": "± 4653284.743300755"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_ParseStructInterned(Dop: 8)",
+            "value": 227712759.1,
+            "unit": "ns",
+            "range": "± 6169474.11618432"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Aggregate(Dop: 16)",
+            "value": 70638883.1125,
+            "unit": "ns",
+            "range": "± 1322769.94394492"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Aggregate(Dop: 16)",
+            "value": 49209232.718181826,
+            "unit": "ns",
+            "range": "± 463602.75453447626"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsx_Parse(Dop: 16)",
+            "value": 92882747.68518518,
+            "unit": "ns",
+            "range": "± 4533835.62641594"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Xlsb_Parse(Dop: 16)",
+            "value": 79283149.34285715,
+            "unit": "ns",
+            "range": "± 3527284.4873528117"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Aggregate(Dop: 16)",
+            "value": 137050378.875,
+            "unit": "ns",
+            "range": "± 1787162.097933746"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_Parse(Dop: 16)",
+            "value": 213478615.53333333,
+            "unit": "ns",
+            "range": "± 13187221.38245403"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.LargeSheetParallelBenchmark.Csv_ParseStructInterned(Dop: 16)",
+            "value": 212124491.1,
+            "unit": "ns",
+            "range": "± 5858405.214772752"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"csv\", ReadRows: False)",
+            "value": 2376231.234765625,
+            "unit": "ns",
+            "range": "± 148660.07242189918"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"csv\", ReadRows: False)",
+            "value": 2715.0675921440125,
+            "unit": "ns",
+            "range": "± 17.649483955416606"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"csv\", ReadRows: False)",
+            "value": 222.56258594989777,
+            "unit": "ns",
+            "range": "± 5.012837535386807"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"csv\", ReadRows: False)",
+            "value": 170.59752788543702,
+            "unit": "ns",
+            "range": "± 1.545719513297008"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"csv\", ReadRows: True)",
+            "value": 13827752.821875,
+            "unit": "ns",
+            "range": "± 188832.26772943998"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"csv\", ReadRows: True)",
+            "value": 10956123.971875,
+            "unit": "ns",
+            "range": "± 19546.494532853816"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"csv\", ReadRows: True)",
+            "value": 13426298.7328125,
+            "unit": "ns",
+            "range": "± 60696.3370321233"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"csv\", ReadRows: True)",
+            "value": 11703218.1390625,
+            "unit": "ns",
+            "range": "± 69748.26509015633"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"xls\", ReadRows: False)",
+            "value": 2377320.189453125,
+            "unit": "ns",
+            "range": "± 19631.715308202503"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"xls\", ReadRows: False)",
+            "value": 143473.68024902343,
+            "unit": "ns",
+            "range": "± 665.4649098726107"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"xls\", ReadRows: False)",
+            "value": 1455449.3302734375,
+            "unit": "ns",
+            "range": "± 23678.09264272693"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"xls\", ReadRows: False)",
+            "value": 3483750.953515625,
+            "unit": "ns",
+            "range": "± 119811.88392229986"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"xls\", ReadRows: True)",
+            "value": 24895953.965625,
+            "unit": "ns",
+            "range": "± 171639.76776813474"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"xls\", ReadRows: True)",
+            "value": 22358221.5546875,
+            "unit": "ns",
+            "range": "± 44894.246198882036"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"xls\", ReadRows: True)",
+            "value": 25845392.03125,
+            "unit": "ns",
+            "range": "± 100833.75141536491"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"xls\", ReadRows: True)",
+            "value": 27355456.125,
+            "unit": "ns",
+            "range": "± 424283.5019313056"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"xlsb\", ReadRows: False)",
+            "value": 629096.5554470486,
+            "unit": "ns",
+            "range": "± 9063.729299877063"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"xlsb\", ReadRows: False)",
+            "value": 41181.63203125,
+            "unit": "ns",
+            "range": "± 97.02605954207229"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"xlsb\", ReadRows: False)",
+            "value": 640889.0077148437,
+            "unit": "ns",
+            "range": "± 8746.861614959367"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"xlsb\", ReadRows: False)",
+            "value": 2524096.148828125,
+            "unit": "ns",
+            "range": "± 136383.09100362708"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"xlsb\", ReadRows: True)",
+            "value": 33564799.10625,
+            "unit": "ns",
+            "range": "± 118673.37283570525"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"xlsb\", ReadRows: True)",
+            "value": 32520242.875,
+            "unit": "ns",
+            "range": "± 236524.3722931899"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"xlsb\", ReadRows: True)",
+            "value": 33797823.65625,
+            "unit": "ns",
+            "range": "± 156031.26645045824"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"xlsb\", ReadRows: True)",
+            "value": 34740623.31333333,
+            "unit": "ns",
+            "range": "± 212989.64386036477"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"xlsx\", ReadRows: False)",
+            "value": 1297306.9001953125,
+            "unit": "ns",
+            "range": "± 71235.62314502726"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"xlsx\", ReadRows: False)",
+            "value": 29424.356979370117,
+            "unit": "ns",
+            "range": "± 44.968669001033"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"xlsx\", ReadRows: False)",
+            "value": 1621035.071484375,
+            "unit": "ns",
+            "range": "± 184433.50817679163"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"xlsx\", ReadRows: False)",
+            "value": 2690370.9383680555,
+            "unit": "ns",
+            "range": "± 261124.7187199379"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenMemory(Format: \"xlsx\", ReadRows: True)",
+            "value": 47081021.336363636,
+            "unit": "ns",
+            "range": "± 116489.55812685477"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenFile(Format: \"xlsx\", ReadRows: True)",
+            "value": 44949446.83333333,
+            "unit": "ns",
+            "range": "± 29041.320893524502"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenSource(Format: \"xlsx\", ReadRows: True)",
+            "value": 47511704.87878788,
+            "unit": "ns",
+            "range": "± 162763.73071705474"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeOpenBenchmark.OpenStream(Format: \"xlsx\", ReadRows: True)",
+            "value": 48558801.96363636,
+            "unit": "ns",
+            "range": "± 505216.8987771444"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeRowReadBenchmark.NextRowBlob",
+            "value": 35275001.51111111,
+            "unit": "ns",
+            "range": "± 95725.85257825248"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeRowReadBenchmark.NextRowDecoded",
+            "value": 41064339.57692308,
+            "unit": "ns",
+            "range": "± 150455.12827020098"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeRowReadBenchmark.NextRowCells",
+            "value": 21541824.709375,
+            "unit": "ns",
+            "range": "± 122727.88500399944"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeRowReadBenchmark.ReadAllBlob",
+            "value": 41070459.04615385,
+            "unit": "ns",
+            "range": "± 108863.01071056176"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeRowReadBenchmark.ReadAllDecoded",
+            "value": 52542492.45,
+            "unit": "ns",
+            "range": "± 305202.4406965956"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeTypedParseBenchmark.ParseTyped",
+            "value": 27880214.81875,
+            "unit": "ns",
+            "range": "± 74774.30282787031"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeTypedParseBenchmark.ParseArrow",
+            "value": 27503872.575,
+            "unit": "ns",
+            "range": "± 211881.31858694582"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeWideHeaderBenchmark.BindByName(Columns: 512)",
+            "value": 185758.34089355468,
+            "unit": "ns",
+            "range": "± 2892.9209489335626"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.NativeWideHeaderBenchmark.BindByName(Columns: 4096)",
+            "value": 1856052.13359375,
+            "unit": "ns",
+            "range": "± 16843.238069389143"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Serial",
+            "value": 118193290.42222223,
+            "unit": "ns",
+            "range": "± 265303.23268287454"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Serial_Prefetch",
+            "value": 83855538.77142859,
+            "unit": "ns",
+            "range": "± 2602253.1072323015"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Parallel_1",
+            "value": 118713233.18000002,
+            "unit": "ns",
+            "range": "± 297920.65699685"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Parallel_2",
+            "value": 64872057.275,
+            "unit": "ns",
+            "range": "± 431522.0322805034"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Parallel_4",
+            "value": 46823028.46363636,
+            "unit": "ns",
+            "range": "± 1382505.5508441518"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Parallel_8",
+            "value": 47397366.736363634,
+            "unit": "ns",
+            "range": "± 1012640.3523935111"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsb_Parallel_16",
+            "value": 46108207.04545454,
+            "unit": "ns",
+            "range": "± 396677.30235940946"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Serial",
+            "value": 169086495.6296296,
+            "unit": "ns",
+            "range": "± 172970.20539045802"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Serial_Prefetch",
+            "value": 120268563.775,
+            "unit": "ns",
+            "range": "± 6673628.717843007"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Parallel_1",
+            "value": 170786095.29999998,
+            "unit": "ns",
+            "range": "± 627681.9954441906"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Parallel_2",
+            "value": 92689766.51666668,
+            "unit": "ns",
+            "range": "± 1091894.1025204428"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Parallel_4",
+            "value": 68955126.9861111,
+            "unit": "ns",
+            "range": "± 1061286.8742983947"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Parallel_8",
+            "value": 70523880.2857143,
+            "unit": "ns",
+            "range": "± 1094663.5955662332"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParallelRecordWriteBenchmark.Xlsx_Parallel_16",
+            "value": 69332976.625,
+            "unit": "ns",
+            "range": "± 486110.0482094542"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserSync(Rows: 50000)",
+            "value": 11833119.0671875,
+            "unit": "ns",
+            "range": "± 59305.11526154619"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserSyncInterned(Rows: 50000)",
+            "value": 11840033.2609375,
+            "unit": "ns",
+            "range": "± 68629.80239603916"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserSyncSharedStrings(Rows: 50000)",
+            "value": 10486206.798611112,
+            "unit": "ns",
+            "range": "± 41233.6692018955"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserStructSync(Rows: 50000)",
+            "value": 11621229.668402778,
+            "unit": "ns",
+            "range": "± 68568.80666159079"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.RefStructModelSync(Rows: 50000)",
+            "value": 10487882.161458334,
+            "unit": "ns",
+            "range": "± 23319.628863324157"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserAsync(Rows: 50000)",
+            "value": 12117837.296875,
+            "unit": "ns",
+            "range": "± 15500.94050230284"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserXlsbSync(Rows: 50000)",
+            "value": 8344139.12890625,
+            "unit": "ns",
+            "range": "± 27351.006146033953"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.ExcelParserXlsbAsync(Rows: 50000)",
+            "value": 8539576.990625,
+            "unit": "ns",
+            "range": "± 29352.443988562212"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.OfficeIMO(Rows: 50000)",
+            "value": 13671357.5046875,
+            "unit": "ns",
+            "range": "± 895791.7446515729"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.Sylvan(Rows: 50000)",
+            "value": 75043974.87142858,
+            "unit": "ns",
+            "range": "± 187713.4369879904"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ParseBenchmark.SylvanAsync(Rows: 50000)",
+            "value": 78205337.95714286,
+            "unit": "ns",
+            "range": "± 697444.1414064541"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelReader(Rows: 50000)",
+            "value": 7933990.836805556,
+            "unit": "ns",
+            "range": "± 17326.14816101429"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelReaderAsync(Rows: 50000)",
+            "value": 8332005.1921875,
+            "unit": "ns",
+            "range": "± 7927.3640799395835"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelReaderXlsb(Rows: 50000)",
+            "value": 5738409.6083984375,
+            "unit": "ns",
+            "range": "± 2031.6169102876333"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelReaderXlsbAsync(Rows: 50000)",
+            "value": 5940326.9208984375,
+            "unit": "ns",
+            "range": "± 15957.740379828827"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelReaderMaterialized(Rows: 50000)",
+            "value": 9119321.838541666,
+            "unit": "ns",
+            "range": "± 48233.12912815892"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.Sylvan(Rows: 50000)",
+            "value": 40884354.42307693,
+            "unit": "ns",
+            "range": "± 71263.58298346822"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelDataReader(Rows: 50000)",
+            "value": 98887887.65,
+            "unit": "ns",
+            "range": "± 548463.0871803045"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.ExcelDataReaderXlsb(Rows: 50000)",
+            "value": 33116932.6375,
+            "unit": "ns",
+            "range": "± 164121.69483726102"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.OfficeIMO(Rows: 50000)",
+            "value": 15878698.7734375,
+            "unit": "ns",
+            "range": "± 962046.061948728"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.ReadBenchmark.OfficeIMOXlsb(Rows: 50000)",
+            "value": 7862755.506944444,
+            "unit": "ns",
+            "range": "± 59629.75522201282"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsx_ExcelReader",
+            "value": 31997303.11875,
+            "unit": "ns",
+            "range": "± 330831.118699376"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsx_Sylvan",
+            "value": 157945334.0625,
+            "unit": "ns",
+            "range": "± 3170671.594780923"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsx_ExcelReader_Materialized",
+            "value": 33246822.590277776,
+            "unit": "ns",
+            "range": "± 277752.86668747885"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsx_ExcelReader_Prefetch",
+            "value": 21049187.006944444,
+            "unit": "ns",
+            "range": "± 2455711.547661999"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsx_ExcelReader_Memory",
+            "value": 32262649.75,
+            "unit": "ns",
+            "range": "± 189009.0571853056"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsx_ExcelReader_Memory_Prefetch",
+            "value": 23245841.75,
+            "unit": "ns",
+            "range": "± 3400583.6649175794"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsm_ExcelReader",
+            "value": 32620645.506666668,
+            "unit": "ns",
+            "range": "± 313634.80038459937"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsm_Sylvan",
+            "value": 165223422.80555555,
+            "unit": "ns",
+            "range": "± 1421212.8517477587"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsm_ExcelReader_Materialized",
+            "value": 32888402.333333332,
+            "unit": "ns",
+            "range": "± 320298.5649039491"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsm_ExcelReader_Prefetch",
+            "value": 23028362.246875,
+            "unit": "ns",
+            "range": "± 3169357.987817032"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsm_ExcelReader_Memory",
+            "value": 31913879.825,
+            "unit": "ns",
+            "range": "± 239369.7458853913"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsm_ExcelReader_Memory_Prefetch",
+            "value": 21992234.847222224,
+            "unit": "ns",
+            "range": "± 1587550.7307061206"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsb_ExcelReader",
+            "value": 17173851.46484375,
+            "unit": "ns",
+            "range": "± 156141.21008908068"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsb_Sylvan",
+            "value": 25625255.715625,
+            "unit": "ns",
+            "range": "± 475755.0706458274"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsb_ExcelReader_Materialized",
+            "value": 18637702.684375,
+            "unit": "ns",
+            "range": "± 205229.43362637784"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsb_ExcelReader_Prefetch",
+            "value": 12252425.37109375,
+            "unit": "ns",
+            "range": "± 206827.52879821538"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsb_ExcelReader_Memory",
+            "value": 18964010.346875,
+            "unit": "ns",
+            "range": "± 621233.2393597986"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xlsb_ExcelReader_Memory_Prefetch",
+            "value": 12922207.8578125,
+            "unit": "ns",
+            "range": "± 486819.18976113305"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xls_ExcelReader",
+            "value": 9237791.193359375,
+            "unit": "ns",
+            "range": "± 175900.60787252188"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xls_Sylvan",
+            "value": 15869117.90625,
+            "unit": "ns",
+            "range": "± 232596.17878062"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xls_ExcelReader_Materialized",
+            "value": 9841370.825,
+            "unit": "ns",
+            "range": "± 313729.7211519405"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Xls_ExcelReader_Memory",
+            "value": 8757771.015625,
+            "unit": "ns",
+            "range": "± 466313.10565362626"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Csv_ExcelReader",
+            "value": 4419030.326388889,
+            "unit": "ns",
+            "range": "± 76063.29455282324"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Csv_Sylvan",
+            "value": 4249022.8015625,
+            "unit": "ns",
+            "range": "± 127197.23734327924"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Csv_ExcelReader_Materialized",
+            "value": 12577455.021875,
+            "unit": "ns",
+            "range": "± 230956.43273241524"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataReadBenchmark.Csv_ExcelReader_Memory",
+            "value": 4067484.66875,
+            "unit": "ns",
+            "range": "± 111252.22924434437"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataTypedParseBenchmark.Xlsx_ExcelParser",
+            "value": 38760794.992307685,
+            "unit": "ns",
+            "range": "± 554181.7683365181"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RealDataTypedParseBenchmark.Xlsb_ExcelParser",
+            "value": 22938874.275,
+            "unit": "ns",
+            "range": "± 772955.7493156304"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.Xlsx(Rows: 50000)",
+            "value": 8630252.253125,
+            "unit": "ns",
+            "range": "± 34737.10909627442"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.Xlsb(Rows: 50000)",
+            "value": 6192809.88984375,
+            "unit": "ns",
+            "range": "± 103186.79447889357"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.Xls(Rows: 50000)",
+            "value": 5037447.2234375,
+            "unit": "ns",
+            "range": "± 61143.23502678376"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.Csv(Rows: 50000)",
+            "value": 4588628.625,
+            "unit": "ns",
+            "range": "± 37621.05446203033"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.XlsxMapped(Rows: 50000)",
+            "value": 10135143.315625,
+            "unit": "ns",
+            "range": "± 70681.55703683"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.XlsbMapped(Rows: 50000)",
+            "value": 6545158.25859375,
+            "unit": "ns",
+            "range": "± 82202.26476179721"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.RecordWriteBenchmark.CsvMapped(Rows: 50000)",
+            "value": 4909671.355902778,
+            "unit": "ns",
+            "range": "± 40535.87724040146"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SharedStringWriteBenchmark.Xlsx(Texts: 100000)",
+            "value": 21725424.121875,
+            "unit": "ns",
+            "range": "± 300678.2524493479"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SharedStringWriteBenchmark.Xlsb(Texts: 100000)",
+            "value": 24673992.6,
+            "unit": "ns",
+            "range": "± 688167.4981053495"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsx_Aggregate(Dop: 1)",
+            "value": 40167299.78461538,
+            "unit": "ns",
+            "range": "± 1509218.468498537"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsb_Aggregate(Dop: 1)",
+            "value": 23296739.134375,
+            "unit": "ns",
+            "range": "± 409540.39876685024"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsx_Aggregate(Dop: 2)",
+            "value": 36563655.61111111,
+            "unit": "ns",
+            "range": "± 940009.2162471717"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsb_Aggregate(Dop: 2)",
+            "value": 15475943.663194444,
+            "unit": "ns",
+            "range": "± 572373.2766905053"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsx_Aggregate(Dop: 4)",
+            "value": 19342548.88125,
+            "unit": "ns",
+            "range": "± 433595.06715045084"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsb_Aggregate(Dop: 4)",
+            "value": 13756305.4171875,
+            "unit": "ns",
+            "range": "± 133798.13483956995"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsx_Aggregate(Dop: 8)",
+            "value": 20786972.815625,
+            "unit": "ns",
+            "range": "± 188621.7382697406"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.SheetParallelBenchmark.Xlsb_Aggregate(Dop: 8)",
+            "value": 14669013.565972222,
+            "unit": "ns",
+            "range": "± 101104.41553838812"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsx_ExcelReader(Rows: 65536)",
+            "value": 35590879.58,
+            "unit": "ns",
+            "range": "± 103102.22469028432"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsx_ExcelReader_Prefetch(Rows: 65536)",
+            "value": 27496378.74375,
+            "unit": "ns",
+            "range": "± 744014.9054982439"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsx_Sylvan(Rows: 65536)",
+            "value": 192910202.74074072,
+            "unit": "ns",
+            "range": "± 337974.72622219316"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsx_ExcelReader_Materialized(Rows: 65536)",
+            "value": 60454714.31111111,
+            "unit": "ns",
+            "range": "± 1729690.8128611054"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsx_ExcelReader_Materialized_Interned(Rows: 65536)",
+            "value": 61736150.575,
+            "unit": "ns",
+            "range": "± 1913890.6713666741"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsb_ExcelReader(Rows: 65536)",
+            "value": 29858608.3375,
+            "unit": "ns",
+            "range": "± 67218.84211182735"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsb_ExcelReader_Prefetch(Rows: 65536)",
+            "value": 20896587.086805556,
+            "unit": "ns",
+            "range": "± 334612.1806954666"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsb_Sylvan(Rows: 65536)",
+            "value": 80474275.1,
+            "unit": "ns",
+            "range": "± 2719181.181989956"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsb_ExcelReader_Materialized(Rows: 65536)",
+            "value": 50491817.9375,
+            "unit": "ns",
+            "range": "± 431246.31199583045"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsb_ExcelReader_Materialized_Interned(Rows: 65536)",
+            "value": 51377254.21,
+            "unit": "ns",
+            "range": "± 1467051.166372085"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.StringHeavyReadBenchmark.Xlsb_ExcelReader_Memory(Rows: 65536)",
+            "value": 29146480.196875,
+            "unit": "ns",
+            "range": "± 91223.02645841957"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.ExcelReaderWriter(Rows: 50000)",
+            "value": 9428453.8296875,
+            "unit": "ns",
+            "range": "± 67081.539524469"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.ExcelReaderWriterSharedStrings(Rows: 50000)",
+            "value": 8621862.4015625,
+            "unit": "ns",
+            "range": "± 54283.14783731425"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.ExcelReaderWriterPrefetch(Rows: 50000)",
+            "value": 6405817.29296875,
+            "unit": "ns",
+            "range": "± 176074.7486297416"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.ExcelReaderXlsbWriter(Rows: 50000)",
+            "value": 6360894.4546875,
+            "unit": "ns",
+            "range": "± 22678.432023340356"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.ExcelReaderXlsbWriterSharedStrings(Rows: 50000)",
+            "value": 6137233.206597222,
+            "unit": "ns",
+            "range": "± 31951.970380439863"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.ExcelReaderXlsbWriterPrefetch(Rows: 50000)",
+            "value": 4315720.603125,
+            "unit": "ns",
+            "range": "± 72146.7460959939"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.OfficeIMO(Rows: 50000)",
+            "value": 11772007.2078125,
+            "unit": "ns",
+            "range": "± 118811.8206129293"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WriteBenchmark.SpreadCheetah(Rows: 50000)",
+            "value": 17733333.25625,
+            "unit": "ns",
+            "range": "± 244166.38294472895"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.NativeStrings_Xlsx",
+            "value": 16693367.611111112,
+            "unit": "ns",
+            "range": "± 24530.533734084955"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.BulkTyped_Xlsx_Serial",
+            "value": 17518248.85625,
+            "unit": "ns",
+            "range": "± 105074.06920363897"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.BulkTyped_Xlsb_Serial",
+            "value": 18999226.5125,
+            "unit": "ns",
+            "range": "± 126890.2867020489"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.BulkTyped_Xlsx_Parallel",
+            "value": 8132467.8546875,
+            "unit": "ns",
+            "range": "± 203388.16265424914"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.BulkTyped_Xlsb_Parallel",
+            "value": 9136131.68359375,
+            "unit": "ns",
+            "range": "± 56220.183135840816"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.NativeStrings_Csv",
+            "value": 4384461.35390625,
+            "unit": "ns",
+            "range": "± 22737.44106820374"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.ArrowStrings_Xlsx",
+            "value": 20674451.146875,
+            "unit": "ns",
+            "range": "± 82739.15204839289"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.WritePathBenchmark.StyledRows_Xlsx",
+            "value": 4275293.59296875,
+            "unit": "ns",
+            "range": "± 9460.991510448475"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsReadBenchmark.ExcelReader(Rows: 50000)",
+            "value": 3898148.9625,
+            "unit": "ns",
+            "range": "± 9887.718888386024"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsReadBenchmark.ExcelReaderAsync(Rows: 50000)",
+            "value": 4141779.64453125,
+            "unit": "ns",
+            "range": "± 35188.792163037695"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsReadBenchmark.Sylvan(Rows: 50000)",
+            "value": 6325705.502604167,
+            "unit": "ns",
+            "range": "± 34600.721697989604"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsReadBenchmark.ExcelDataReader(Rows: 50000)",
+            "value": 39161369.13846154,
+            "unit": "ns",
+            "range": "± 269019.985754737"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsReadBenchmark.OfficeIMO(Rows: 50000)",
+            "value": 6976262.191840278,
+            "unit": "ns",
+            "range": "± 48793.88447496334"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsWriteBenchmark.XlsWriter(Rows: 50000)",
+            "value": 5333295.03125,
+            "unit": "ns",
+            "range": "± 84499.81952369853"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsWriteBenchmark.XlsxWriter(Rows: 50000)",
+            "value": 8845291.125,
+            "unit": "ns",
+            "range": "± 59415.151409676895"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.EndToEnd(Rows: 65536)",
+            "value": 35216194.88333333,
+            "unit": "ns",
+            "range": "± 19732.914571159898"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.EndToEnd_Prefetch(Rows: 65536)",
+            "value": 27519799.384375,
+            "unit": "ns",
+            "range": "± 495894.98429000506"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.SharedStringPrologue(Rows: 65536)",
+            "value": 12058497.574652778,
+            "unit": "ns",
+            "range": "± 13371.00276943918"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.Stored_EndToEnd(Rows: 65536)",
+            "value": 20174535.607638888,
+            "unit": "ns",
+            "range": "± 107953.14515183258"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.Stored_SharedStringPrologue(Rows: 65536)",
+            "value": 4484610.93828125,
+            "unit": "ns",
+            "range": "± 16467.75605255452"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.IndexParse_Utf8Parser(Rows: 65536)",
+            "value": 2514411.905859375,
+            "unit": "ns",
+            "range": "± 6507.861992085395"
+          },
+          {
+            "name": "ExcelReader.Benchmarks.XlsxSharedStringHotPathBenchmark.IndexParse_DigitLoop(Rows: 65536)",
+            "value": 1877399.765625,
+            "unit": "ns",
+            "range": "± 4911.568511494975"
           }
         ]
       }
