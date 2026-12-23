@@ -519,3 +519,9 @@ tests/ExcelReader.NetFramework.PackageSmoke/bin/
 tests/ExcelReader.NetFramework.PackageSmoke/obj/
 tests/ExcelReader.NetFramework.PackageSmoke/nuget-cache/
 !src/ExcelReader.NetFramework/build/
+
+# WebAssembly module copied into the npm package by js/scripts/build-wasm.mjs
+js/wasm/
+
+# Workbooks saved by js/bench/fixtures.ps1
+js/bench/fixtures/

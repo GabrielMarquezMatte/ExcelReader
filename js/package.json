@@ -1,0 +1,51 @@
+{
+  "name": "excelreader",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Read and write XLSX, XLSB, XLS and CSV in the browser (WebAssembly) and in Node.js (native code).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GabrielMarquezMatte/ExcelReader.git",
+    "directory": "js"
+  },
+  "keywords": [
+    "excel",
+    "xlsx",
+    "xlsb",
+    "xls",
+    "csv",
+    "reader",
+    "wasm"
+  ],
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./src/browser.js",
+      "node": "./src/node.js"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "src",
+    "wasm",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "stage": "node scripts/stage.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}
