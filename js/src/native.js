@@ -43,7 +43,7 @@ function open(call, options) {
   const handle = workbook[0];
   return {
     sheets: () => sheets(handle),
-    tables: () => tables(handle),
+    tables: (sheetList) => tables(handle, sheetList),
     isDate1904: () => readInt((output) => api.isDate1904(handle, output)) !== 0,
     readRows: (source) => readRows(handle, source),
     openCursor: (source) => openCursor(handle, source),
@@ -326,12 +326,11 @@ function sheets(handle) {
   return names(handle, api.sheetCount, api.sheetNameAt).map((name, i) => toSheet(name, visibilityAt(i)));
 }
 
-function tables(handle) {
-  const sheetNames = names(handle, api.sheetCount, api.sheetNameAt);
+function tables(handle, sheetList) {
   return names(handle, api.tableCount, api.tableNameAt).map((name, i) => {
     const info = new Int32Array(TABLE_INFO_FIELDS);
     check(api.tableInfoAt(handle, i, info));
-    return toTable(name, info, sheetNames);
+    return toTable(name, info, sheetList);
   });
 }
 

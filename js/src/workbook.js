@@ -20,7 +20,8 @@ export function toBytes(data) {
 /** Wraps an engine, closing it when the workbook cannot be read. */
 export async function createWorkbook(engine) {
   try {
-    return new Workbook(engine, await engine.sheets(), await engine.tables(), await engine.isDate1904());
+    const sheets = await engine.sheets();
+    return new Workbook(engine, sheets, await engine.tables(sheets), await engine.isDate1904());
   } catch (error) {
     engine.close();
     throw error;
@@ -32,11 +33,11 @@ export function toSheet(name, visibility) {
 }
 
 /** Names the fields of the ABI's xl_table_info. */
-export function toTable(name, info, sheetNames) {
+export function toTable(name, info, sheets) {
   const [sheet, firstRow, lastRow, firstColumn, lastColumn, headerRowCount, totalsRowCount] = info;
   return Object.freeze({
     name,
-    sheet: sheetNames[sheet],
+    sheet: sheets[sheet].name,
     firstRow,
     lastRow,
     firstColumn,

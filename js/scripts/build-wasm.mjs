@@ -1,5 +1,6 @@
 // Publishes src/ExcelReader.Wasm twice: into js/wasm, and with encryption into js/wasm-password.
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -29,18 +30,11 @@ async function publish(directory, password) {
   makeBundlerFriendly(wasm);
 }
 
-function dotnet(args, env = {}) {
-  return new Promise((resolve, reject) => {
-    const child = spawn("dotnet", args, { stdio: "inherit", env: { ...process.env, ...env } });
-    child.once("error", reject);
-    child.once("exit", (code) => {
-      if (code === 0) {
-        resolve();
-        return;
-      }
-      reject(new Error(`dotnet ${args[0]} exited with code ${code}.`));
-    });
-  });
+async function dotnet(args, env = {}) {
+  const [code] = await once(spawn("dotnet", args, { stdio: "inherit", env: { ...process.env, ...env } }), "exit");
+  if (code !== 0) {
+    throw new Error(`dotnet ${args[0]} exited with code ${code}.`);
+  }
 }
 
 // The runtime fetches its files by names it reads from deployment.json, which a bundler cannot see and

@@ -24,7 +24,7 @@ export async function openWorkbook(data, options) {
   }
   return createWorkbook({
     sheets: () => readSheets(worker),
-    tables: () => readTables(worker),
+    tables: (sheets) => readTables(worker, sheets),
     isDate1904: () => read(worker.isDate1904()),
     readRows: (source) => read(worker.readRows(source)),
     openCursor: (source) => openCursor(worker, source),
@@ -107,10 +107,9 @@ async function readSheets(worker) {
   return names.map((name, i) => toSheet(name, visibilities[i]));
 }
 
-async function readTables(worker) {
-  const sheetNames = await read(worker.sheetNames());
+async function readTables(worker, sheets) {
   const names = await read(worker.tables());
-  return Promise.all(names.map(async (name, i) => toTable(name, await read(worker.tableInfo(i)), sheetNames)));
+  return Promise.all(names.map(async (name, i) => toTable(name, await read(worker.tableInfo(i)), sheets)));
 }
 
 function startWorker() {
