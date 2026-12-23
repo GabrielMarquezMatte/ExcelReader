@@ -1,6 +1,6 @@
 import * as api from "../../src/browser.js";
 import { WRITE_FORMATS, sheetsFor } from "../samples.js";
-import { scenarios } from "../scenarios.js";
+import { password, scenarios } from "../scenarios.js";
 
 const { openWorkbook, writeWorkbook } = api;
 
@@ -16,6 +16,8 @@ results.pathError = await openWorkbook("RealExcel.xlsx").catch(describe);
 for (const [name, run] of Object.entries(scenarios)) {
   results.scenarios[name] = await run(api, load).catch(describe);
 }
+await fetch("/password"); // What the page requests from here on, it requests because of a password.
+results.scenarios.password = await password(api, load).catch(describe);
 await fetch("/results", { method: "POST", body: JSON.stringify(results) });
 
 async function read(path, format) {

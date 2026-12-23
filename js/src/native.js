@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import { setImmediate } from "node:timers/promises";
 import koffi from "koffi";
-import { ExcelReaderError, closed, passwordRequired } from "./errors.js";
+import { ExcelReaderError, closed, passwordIncorrect, passwordRequired } from "./errors.js";
 import { writeSheets } from "./sheets.js";
 import { toSheet, toTable } from "./workbook.js";
 
@@ -11,6 +11,7 @@ const XL_OK = 0;
 const XL_EOF = -1;
 const XL_BUFFER_TOO_SMALL = -2;
 const XL_STATUS_PASSWORD_REQUIRED = -6;
+const XL_STATUS_PASSWORD_INCORRECT = -7;
 const XL_T_STRING = 0;
 const XL_OPT_FALSE = 1;
 const XL_OPT_TRUE = 2;
@@ -55,6 +56,13 @@ export function writeNative(sheets, options) {
   return write(sheets, options, api.openWriter, writtenBytes);
 }
 
+export function encryptNative(bytes, password) {
+  api ??= load();
+  return takeBuffer((buffer) =>
+    api.encryptPackage(bytes, bytes.length, password, Buffer.byteLength(password), buffer),
+  );
+}
+
 export function writeNativeFile(sheets, path, options) {
   api ??= load();
   const openWriter = (...rest) => api.openFileWriter(path, Buffer.byteLength(path), ...rest);
@@ -89,8 +97,8 @@ function openOptions(options) {
     max_zip_entries: options.maxZipEntries,
     prefetch_decompression: 0,
     intern_strings: 0,
-    password: null,
-    password_len: 0,
+    password: options.password,
+    password_len: Buffer.byteLength(options.password ?? ""),
     source_cache_bytes: 0,
     max_buffered_bytes: 0,
     source_block_size: 0,
@@ -154,8 +162,13 @@ function cellStyle(style) {
 }
 
 function writtenBytes(handle) {
+  return takeBuffer((buffer) => api.writerBytes(handle, buffer));
+}
+
+/** Copies the bytes a call returns and frees its buffer. */
+function takeBuffer(call) {
   const buffer = {};
-  checkWrite(api.writerBytes(handle, buffer));
+  checkWrite(call(buffer));
   try {
     return new Uint8Array(koffi.view(buffer.data, Number(buffer.len))).slice();
   } finally {
@@ -186,7 +199,7 @@ function load() {
     max_zip_entries: "int32",
     prefetch_decompression: "int32",
     intern_strings: "int32",
-    password: "const uint8 *",
+    password: "str",
     password_len: "int32",
     source_cache_bytes: "int64",
     max_buffered_bytes: "int64",
@@ -270,6 +283,14 @@ function load() {
     writeTimestamp: bind("xl_write_timestamp", "void *", "int64"),
     writerBytes: bind("xl_write_handle_bytes", "void *", koffi.out(koffi.pointer(buffer))),
     abortWriter: bind("xl_abort_write_handle", "void *"),
+    encryptPackage: bind(
+      "xl_encrypt_package_to_memory",
+      "const uint8 *",
+      "int32",
+      "str",
+      "int32",
+      koffi.out(koffi.pointer(buffer)),
+    ),
     freeBuffer: library.func("xl_free_buffer", "void", [koffi.pointer(buffer)]),
     lastError: bind("xl_last_error", "uint8 *", "int32", outInt),
   };
@@ -414,6 +435,9 @@ function check(status, code = "READ_FAILED") {
   }
   if (status === XL_STATUS_PASSWORD_REQUIRED) {
     throw passwordRequired();
+  }
+  if (status === XL_STATUS_PASSWORD_INCORRECT) {
+    throw passwordIncorrect();
   }
   throw new ExcelReaderError(code, lastError() || `The native library returned status ${status}.`);
 }

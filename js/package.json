@@ -38,6 +38,7 @@
     "node.d.ts",
     "src",
     "wasm",
+    "wasm-password",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
   ],

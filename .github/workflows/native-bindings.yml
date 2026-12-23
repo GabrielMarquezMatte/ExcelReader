@@ -344,14 +344,16 @@ jobs:
         with:
           node-version: 24
 
-      - name: Build the WebAssembly module
+      - name: Build the WebAssembly modules
         run: node js/scripts/build-wasm.mjs
 
-      - name: Upload the WebAssembly module
+      - name: Upload the WebAssembly modules
         uses: actions/upload-artifact@v7
         with:
           name: js-wasm
-          path: js/wasm
+          path: |
+            js/wasm
+            js/wasm-password
           if-no-files-found: error
 
   test-js:
@@ -385,11 +387,11 @@ jobs:
           name: native-lib-${{ matrix.os }}
           path: python/src/excelreader/_lib
 
-      - name: Download the WebAssembly module
+      - name: Download the WebAssembly modules
         uses: actions/download-artifact@v8
         with:
           name: js-wasm
-          path: js/wasm
+          path: js
 
       - name: Install dependencies
         working-directory: js

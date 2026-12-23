@@ -34,7 +34,7 @@ In a browser the bytes come from `file.arrayBuffer()`. Node.js also takes a [pat
 - CSV has no signature to detect: pass `{ format: "csv" }`. See [CSV](#csv) for other delimiters and encodings.
 - Date cells become `Date` objects whose **UTC** fields hold the time shown in the sheet.
 - Error cells become `CellError` objects, with the text in `code`.
-- Encrypted workbooks fail with `PASSWORD_REQUIRED`: this package cannot decrypt them.
+- An encrypted workbook needs its [password](#passwords).
 
 ### Large sheets
 
@@ -109,6 +109,20 @@ Files are read and written with commas and UTF-8 unless told otherwise. Excel in
 decimals with a comma saves and expects `;`. It also needs `bom: true` to read accented letters. Numbers are always
 written with a point, which that Excel takes for text: for a file people will open in Excel, write XLSX.
 
+### Passwords
+
+```js
+const workbook = await openWorkbook(bytes, { password: "hunter2" });
+await writeWorkbook(sheets, { password: "hunter2" });
+```
+
+- The password is the one Excel asks for when opening an XLSX or XLSB file. An encrypted XLS file cannot
+  be read, and XLS and CSV cannot be written with a password.
+- A missing password fails with `PASSWORD_REQUIRED` and a wrong one with `PASSWORD_INCORRECT`. A file that is
+  not encrypted ignores the password.
+- In the browser, the first use of a password downloads a second module, about 980 KB with Brotli. Pages
+  that use no password never request it.
+
 ### Files in Node.js
 
 ```js
@@ -144,8 +158,8 @@ make no sense throw `TypeError` or `RangeError` before anything is read or writt
 
 **Browser.** Needs Chrome or Edge 137, Firefox 131, Safari 18.4, or newer. Each open workbook owns a
 worker, and `close()` ends it, which is what gives its memory back. Vite and webpack 5 bundle the
-worker and the `.wasm` files without configuration. The writer is a separate file, downloaded on the
-first `writeWorkbook` call.
+worker and the `.wasm` files without configuration. The writer and [password](#passwords) support are
+separate files, downloaded on first use.
 
 **Node.js.** The native library comes from an `@excelreader/native-*` optional dependency, for Windows
 x64, macOS (x64, arm64) and Linux (glibc and musl, x64 and arm64). x64 needs a CPU with AVX2; the

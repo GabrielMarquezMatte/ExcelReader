@@ -1,5 +1,7 @@
 const WRITE_FORMATS = ["xlsx", "xlsb", "xls", "csv"];
 const READ_FORMATS = ["auto", ...WRITE_FORMATS];
+const PROTECTED_FORMATS = ["xlsx", "xlsb"];
+const MAX_PASSWORD_LENGTH = 255;
 const DEFAULT_BATCH_ROWS = 1000;
 const MAX_INT32 = 2 ** 31 - 1;
 const LIMITS = {
@@ -14,11 +16,12 @@ const BYTE_ORDER_MARK = [0xef, 0xbb, 0xbf];
 
 /** Validates OpenOptions. In the numbers of the result, as in the ABI, 0 means "not given". */
 export function toReadOptions(options) {
-  const { format, csv, limits, verifyZipChecksums } = fields(options, "options", [
+  const { format, csv, limits, verifyZipChecksums, password } = fields(options, "options", [
     "format",
     "csv",
     "limits",
     "verifyZipChecksums",
+    "password",
   ]);
   const readFormat = toFormat(format, READ_FORMATS);
   const { delimiter, quote, encoding } = csvFields(csv, readFormat, ["delimiter", "quote", "encoding"]);
@@ -33,15 +36,24 @@ export function toReadOptions(options) {
     encoding: toEncoding(encoding),
     ...toLimits(limits),
     verifyZipChecksums: toBoolean(verifyZipChecksums, "verifyZipChecksums", true),
+    password: toPassword(password),
   };
 }
 
 /** Validates WriteOptions. */
 export function toWriteOptions(options) {
-  const { format, csv } = fields(options, "options", ["format", "csv"]);
+  const { format, csv, password } = fields(options, "options", ["format", "csv", "password"]);
   const writeFormat = toFormat(format, WRITE_FORMATS);
   const { delimiter, quote, bom } = csvFields(csv, writeFormat, ["delimiter", "quote", "bom"]);
-  return { format: writeFormat, ...toDialect(delimiter, quote), bom: toBoolean(bom, "csv.bom", false) };
+  if (password !== undefined && !PROTECTED_FORMATS.includes(writeFormat)) {
+    throw new TypeError(`Only ${PROTECTED_FORMATS.join(" and ")} can be written with a password; got ${writeFormat}.`);
+  }
+  return {
+    format: writeFormat,
+    ...toDialect(delimiter, quote),
+    bom: toBoolean(bom, "csv.bom", false),
+    password: toPassword(password),
+  };
 }
 
 /** Validates BatchOptions and returns the rows per batch. */
@@ -118,6 +130,17 @@ function toByte(character, name) {
     throw new TypeError(`${name} must be one ASCII character other than a line break.`);
   }
   return character.charCodeAt(0);
+}
+
+// The message leaves the value out, because it may end up in a log.
+function toPassword(password) {
+  if (password === undefined) {
+    return null;
+  }
+  if (typeof password !== "string" || password === "" || password.length > MAX_PASSWORD_LENGTH) {
+    throw new TypeError(`password must be a string of 1 to ${MAX_PASSWORD_LENGTH} characters.`);
+  }
+  return password;
 }
 
 function toEncoding(label) {

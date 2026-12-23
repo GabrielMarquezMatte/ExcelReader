@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +10,7 @@ import * as api from "excelreader";
 import { chrome, openChrome, sendFile } from "./chrome.js";
 import { ENCRYPTED, WORKBOOKS, read } from "./fixtures.js";
 import { WRITE_FORMATS, sheetsFor } from "./samples.js";
-import { scenarios } from "./scenarios.js";
+import { password, scenarios } from "./scenarios.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const skip = chrome ? false : "Chrome was not found; set CHROME_PATH.";
@@ -18,7 +18,9 @@ const skip = chrome ? false : "Chrome was not found; set CHROME_PATH.";
 const { openWorkbook, writeWorkbook } = api;
 const PAGES = { "as modules": "/js/test/page/", "bundled by Vite": "/bundled/" };
 const MODULE_BUDGET_BYTES = 1_000_000;
+const MODULE = join(root, "js", "wasm", "ExcelReader.Wasm.wasm");
 const results = {};
+const requests = {};
 let bundle;
 
 before(async () => {
@@ -56,12 +58,19 @@ for (const name of Object.keys(PAGES)) {
     });
   }
 
-  for (const [scenario, run] of Object.entries(scenarios)) {
+  for (const [scenario, run] of Object.entries({ ...scenarios, password })) {
     test(`${name}, the browser runs ${scenario} as Node does`, { skip }, async () => {
       const expected = await run(api, async (path) => new Uint8Array(read(path)));
       assert.deepEqual(results[name].scenarios[scenario], JSON.parse(JSON.stringify(expected)));
     });
   }
+
+  test(`${name}, a page that uses no password never requests the password module`, { skip }, () => {
+    const modules = (urls) => new Set(urls.filter((url) => url.endsWith(".wasm")));
+    const before = requests[PAGES[name]].slice(0, requests[PAGES[name]].indexOf("/password"));
+    assert.equal(modules(before).size, 2, "the reader and the writer");
+    assert.equal(modules(requests[PAGES[name]]).size, 3);
+  });
 
   test(`${name}, the browser reports failures by code`, { skip }, () => {
     assert.equal(results[name][ENCRYPTED].code, "PASSWORD_REQUIRED");
@@ -71,8 +80,9 @@ for (const name of Object.keys(PAGES)) {
   });
 }
 
-test("the module readers download stays within its budget", () => {
-  const { size } = statSync(join(root, "js", "wasm", "ExcelReader.Wasm.wasm"));
+const unbuilt = existsSync(MODULE) ? false : "The WebAssembly module was not built.";
+test("the module readers download stays within its budget", { skip: unbuilt }, () => {
+  const { size } = statSync(MODULE);
   assert.ok(size < MODULE_BUDGET_BYTES, `${size} bytes`);
 });
 
@@ -93,7 +103,11 @@ async function runInChrome(page, cases) {
     post = resolve;
     fail = reject;
   });
-  const server = http.createServer((request, response) => respond(request, response, cases, post));
+  requests[page] = [];
+  const server = http.createServer((request, response) => {
+    requests[page].push(request.url);
+    respond(request, response, cases, post);
+  });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const close = openChrome(`http://127.0.0.1:${server.address().port}${page}`, fail);
   after(async () => {
@@ -107,6 +121,10 @@ async function runInChrome(page, cases) {
 async function respond(request, response, cases, resolve) {
   if (request.url === "/cases") {
     response.end(JSON.stringify(cases));
+    return;
+  }
+  if (request.url === "/password") {
+    response.end();
     return;
   }
   if (request.url === "/results") {

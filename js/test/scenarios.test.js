@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as api from "excelreader";
 import { read } from "./fixtures.js";
-import { scenarios } from "./scenarios.js";
+import { password, scenarios } from "./scenarios.js";
 
 const STYLED_ROWS = [
   ["Product", "Price", "When"],
@@ -59,6 +59,19 @@ const EXPECTED = {
     derived: [["a", "b"], [1, "x"], [null, "y"]],
     chosen: [["x"], ["y"]],
   },
+  password: {
+    agileXlsx: true,
+    agileXlsb: true,
+    standardXlsx: true,
+    wrong: "PASSWORD_INCORRECT",
+    missing: "PASSWORD_REQUIRED",
+    unneeded: 101,
+    broken: "READ_FAILED",
+    limited: "READ_FAILED",
+    written: Object.fromEntries(
+      ["xlsx", "xlsb"].map((format) => [format, { rows: STYLED_ROWS, missing: "PASSWORD_REQUIRED" }]),
+    ),
+  },
   batches: {
     lengths: [40, 40, 21],
     sameRows: true,
@@ -77,7 +90,7 @@ const EXPECTED = {
   },
 };
 
-for (const [name, run] of Object.entries(scenarios)) {
+for (const [name, run] of Object.entries({ ...scenarios, password })) {
   test(`scenario ${name}`, async () => {
     const result = await run(api, async (path) => new Uint8Array(read(path)));
     assert.deepEqual(JSON.parse(JSON.stringify(result)), EXPECTED[name]);

@@ -9,6 +9,8 @@ export interface OpenOptions {
   limits?: ReadLimits;
   /** Fails on XLSX and XLSB files whose contents do not match their checksums. Defaults to `true`. */
   verifyZipChecksums?: boolean;
+  /** Opens an encrypted XLSX or XLSB file. A file that is not encrypted ignores it. */
+  password?: string;
 }
 
 export interface CsvReadOptions {
@@ -45,7 +47,7 @@ export type CellValue = string | number | boolean | Date | CellError | null;
 /** Cell values by column. Rows stop at their last cell, so lengths differ. */
 export type Row = CellValue[];
 
-export type ExcelReaderErrorCode = "READ_FAILED" | "WRITE_FAILED" | "PASSWORD_REQUIRED" | "NATIVE_UNAVAILABLE" | "CLOSED";
+export type ExcelReaderErrorCode = "READ_FAILED" | "WRITE_FAILED" | "PASSWORD_REQUIRED" | "PASSWORD_INCORRECT" | "NATIVE_UNAVAILABLE" | "CLOSED";
 
 export declare class ExcelReaderError extends Error {
   readonly code: ExcelReaderErrorCode;
@@ -109,6 +111,8 @@ export declare function openWorkbook(data: Uint8Array | ArrayBuffer, options?: O
 export interface WriteOptions {
   /** Defaults to `"xlsx"`. */
   format?: Exclude<WorkbookFormat, "auto">;
+  /** Encrypts the file, so that Excel asks for this password to open it. Only for `xlsx` and `xlsb`; at most 255 characters. */
+  password?: string;
   /** Only with `format: "csv"`. */
   csv?: CsvWriteOptions;
 }

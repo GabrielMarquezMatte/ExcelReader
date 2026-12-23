@@ -53,6 +53,22 @@ test("rejects an unknown option", () => {
   assert.throws(() => toWriteOptions({ format: "csv", csv: { bom: "yes" } }), { name: "TypeError", message: /bom/ });
 });
 
+test("rejects a password that cannot be used, without repeating it", () => {
+  const secret = "s3cret".repeat(50);
+  for (const password of ["", secret, 12345, null, {}]) {
+    for (const check of [toReadOptions, toWriteOptions]) {
+      assert.throws(() => check({ password }), (error) => error instanceof TypeError && !/s3cret|12345/.test(error.message));
+    }
+  }
+  for (const format of ["xls", "csv"]) {
+    assert.throws(() => toWriteOptions({ format, password: "s3cret" }), (error) => {
+      return error instanceof TypeError && !error.message.includes("s3cret");
+    });
+  }
+  assert.equal(toReadOptions({}).password, null);
+  assert.equal(toWriteOptions({ format: "xlsb", password: "s3cret" }).password, "s3cret");
+});
+
 test("rejects an unknown encoding", () => {
   assert.throws(() => readCsv({ encoding: "klingon" }), RangeError);
 });

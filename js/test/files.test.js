@@ -82,11 +82,25 @@ test("a file takes a byte order mark", async () => {
   });
 });
 
+test("a file takes a password", async () => {
+  await inDirectory(async (directory) => {
+    const path = join(directory, "a.xlsx");
+    await writeWorkbookFile(path, SHEETS, { password: "hunter2" });
+    assert.deepEqual(await rowsOf(path, { password: "hunter2" }), [["é", 1.5]]);
+    await assert.rejects(openWorkbook(path), { code: "PASSWORD_REQUIRED" });
+    await assert.rejects(openWorkbook(path, { password: "s3cret" }), (error) => {
+      return error.code === "PASSWORD_INCORRECT" && !error.message.includes("s3cret");
+    });
+    assert.deepEqual(readdirSync(directory), ["a.xlsx"]);
+  });
+});
+
 test("a failed write keeps the existing file", async () => {
   await inDirectory(async (directory) => {
     // Infinity fits no XLSX cell, and a CSV has no second sheet.
     const failures = [
       ["a.xlsx", [{ rows: [[1], [Infinity]] }]],
+      ["protected.xlsx", [{ rows: [[1], [Infinity]] }], { password: "hunter2" }],
       ["a.csv", [...SHEETS, ...SHEETS]],
       ["b.csv", [...SHEETS, ...SHEETS], { csv: { bom: true } }],
     ];

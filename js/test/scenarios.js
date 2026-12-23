@@ -120,6 +120,43 @@ function same(left, right) {
   return left.length > 0 && JSON.stringify(left) === JSON.stringify(right);
 }
 
+/**
+ * Kept apart from the others because it downloads the password module, which a page that opens no
+ * protected file must not.
+ */
+export async function password({ openWorkbook, writeWorkbook }, load) {
+  const directory = "tests/ExcelReader.Tests/data/encrypted";
+  const agile = `${directory}/agile-aes256-sha512`;
+  const standard = `${directory}/standard-aes128-sha1`;
+  const matches = async (path, extension, secret) => {
+    const plain = await firstSheet(openWorkbook, await load(`${path}.plain.${extension}`));
+    return same(await firstSheet(openWorkbook, await load(`${path}.${extension}`), { password: secret }), plain);
+  };
+  const codeOf = (promise) => promise.then(() => "opened", ({ code }) => code);
+  const bytes = await load(`${agile}.xlsx`);
+  const result = {
+    agileXlsx: await matches(agile, "xlsx", "hunter2"),
+    agileXlsb: await matches(agile, "xlsb", "hunter2"),
+    standardXlsx: await matches(standard, "xlsx", "VelvetSweatshop"),
+    wrong: await codeOf(openWorkbook(bytes, { password: "hunter3" })),
+    missing: await codeOf(openWorkbook(bytes)),
+    unneeded: (await firstSheet(openWorkbook, await load("RealExcel.xlsx"), { password: "x" })).length,
+    broken: await codeOf(openWorkbook(bytes.slice(0, 5000), { password: "hunter2" })),
+    limited: await codeOf(
+      firstSheet(openWorkbook, bytes, { password: "hunter2", limits: { maxTotalDecompressedBytes: 100 } }),
+    ),
+    written: {},
+  };
+  for (const format of ["xlsx", "xlsb"]) {
+    const written = await writeWorkbook([STYLED_SHEET], { format, password: "çé😀" });
+    result.written[format] = {
+      rows: await firstSheet(openWorkbook, written, { password: "çé😀" }),
+      missing: await codeOf(openWorkbook(written)),
+    };
+  }
+  return result;
+}
+
 /** One of everything a sheet can carry besides values. */
 export const STYLED_SHEET = {
   name: "Styled",

@@ -430,7 +430,7 @@ jobs:
       - name: Install npm
         run: npm install --global npm@11.21.0
 
-      - name: Build the WebAssembly module
+      - name: Build the WebAssembly modules
         working-directory: js
         run: npm run build:wasm
 

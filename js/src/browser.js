@@ -1,9 +1,13 @@
 import { createWorker } from "../wasm/ExcelReader.Wasm.worker-client.mjs";
-import { ExcelReaderError, passwordRequired } from "./errors.js";
+import { ExcelReaderError, passwordIncorrect, passwordRequired } from "./errors.js";
 import { OperationStream } from "./operations.js";
 import { toReadOptions, toUtf8, toWriteOptions, withByteOrderMark } from "./options.js";
 import { writeSheets } from "./sheets.js";
 import { createWorkbook, toBytes, toSheet, toTable } from "./workbook.js";
+
+// What WorkbookExports.OpenEncrypted returns.
+const PASSWORD_REQUIRED = 1;
+const PASSWORD_INCORRECT = 2;
 
 export { ExcelReaderError } from "./errors.js";
 export { CellError } from "./rows.js";
@@ -11,11 +15,9 @@ export { CellError } from "./rows.js";
 export async function openWorkbook(data, options) {
   const readOptions = toReadOptions(options);
   const bytes = toUtf8(toBytes(data), readOptions.encoding);
-  const worker = await startWorker();
+  const worker = await (readOptions.password === null ? startWorker() : startPasswordWorker());
   try {
-    if (!(await read(worker.open(bytes, readOptions.format, openArguments(readOptions))))) {
-      throw passwordRequired();
-    }
+    await open(worker, bytes, readOptions);
   } catch (error) {
     worker.terminate();
     throw error;
@@ -38,7 +40,36 @@ export async function writeWorkbook(sheets, options) {
   const worker = await startWorker();
   try {
     const bytes = await run(worker.write(operations.toBytes(), format, delimiter, quote), "WRITE_FAILED");
-    return withByteOrderMark(bytes, writeOptions);
+    return await encrypted(withByteOrderMark(bytes, writeOptions), writeOptions.password);
+  } finally {
+    worker.terminate();
+  }
+}
+
+async function open(worker, bytes, options) {
+  const { format, password } = options;
+  if (password === null) {
+    if (!(await read(worker.open(bytes, format, openArguments(options))))) {
+      throw passwordRequired();
+    }
+    return;
+  }
+  const outcome = await read(worker.openEncrypted(bytes, format, openArguments(options), password));
+  if (outcome === PASSWORD_REQUIRED) {
+    throw passwordRequired();
+  }
+  if (outcome === PASSWORD_INCORRECT) {
+    throw passwordIncorrect();
+  }
+}
+
+async function encrypted(bytes, password) {
+  if (password === null) {
+    return bytes;
+  }
+  const worker = await startPasswordWorker();
+  try {
+    return await run(worker.encrypt(bytes, password), "WRITE_FAILED");
   } finally {
     worker.terminate();
   }
@@ -85,6 +116,12 @@ async function readTables(worker) {
 function startWorker() {
   // Failures reach the caller as exceptions; the runtime would also print each one to the console.
   return createWorker({ stderr() {} });
+}
+
+// A second build of the module. Encryption would triple the download of the one every reader needs.
+async function startPasswordWorker() {
+  const module = await import("../wasm-password/ExcelReader.Wasm.worker-client.mjs");
+  return module.createWorker({ stderr() {} });
 }
 
 function read(call) {

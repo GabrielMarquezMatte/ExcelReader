@@ -5,6 +5,7 @@ const workbook = await openWorkbook(new Uint8Array(), {
   format: "xlsx",
   limits: { maxCellBytes: 1024, maxZipEntries: 100 },
   verifyZipChecksums: false,
+  password: "hunter2",
 });
 await openWorkbook(new ArrayBuffer(0), { format: "csv", csv: { delimiter: "auto", encoding: "windows-1252" } });
 const sheet: Sheet = workbook.sheets[0];
@@ -19,6 +20,7 @@ for await (const batch of workbook.batches(sheet, { rows: 500 })) {
   console.log(row);
 }
 await workbook.close();
+await writeWorkbook([], { format: "xlsb", password: "hunter2" });
 
 const bytes: Uint8Array = await writeWorkbook([{ name: sheet.name, rows }], {
   format: "csv",

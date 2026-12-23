@@ -13,6 +13,21 @@
     <NoWarn>$(NoWarn);RS0016;RS0037</NoWarn>
   </PropertyGroup>
 
+  <!-- js/wasm-password comes from this build. In the other one, encryption would triple what every reader
+       downloads: a lazy module cannot hold it, because opening any workbook can reach it. -->
+  <PropertyGroup Condition="'$(ExcelReaderPassword)' == 'true'">
+    <IntermediateOutputPath>$(BaseIntermediateOutputPath)password\$(Configuration)\</IntermediateOutputPath>
+    <OutputPath>$(BaseOutputPath)password\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ExcelReaderPassword)' == 'true'">
+    <Compile Remove="WorkbookExports.Writing.cs;WorkbookOperations.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ExcelReaderPassword)' != 'true'">
+    <Compile Remove="WorkbookExports.Password.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\ExcelReader.Core\ExcelReader.Core.csproj" />
   </ItemGroup>

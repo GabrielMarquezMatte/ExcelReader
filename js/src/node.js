@@ -3,7 +3,7 @@ import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ExcelReaderError } from "./errors.js";
-import { openNative, openNativeFile, writeNative, writeNativeFile } from "./native.js";
+import { encryptNative, openNative, openNativeFile, writeNative, writeNativeFile } from "./native.js";
 import { toReadOptions, toUtf8, toWriteOptions, withByteOrderMark } from "./options.js";
 import { createWorkbook, toBytes } from "./workbook.js";
 
@@ -21,18 +21,22 @@ export async function openWorkbook(source, options) {
 }
 
 export async function writeWorkbook(sheets, options) {
-  const writeOptions = toWriteOptions(options);
-  return withByteOrderMark(writeNative(sheets, writeOptions), writeOptions);
+  return toFileBytes(sheets, toWriteOptions(options));
 }
 
 export async function writeWorkbookFile(file, sheets, options) {
   const path = toPath(file);
   const writeOptions = toWriteOptions(withFormat(options, FORMATS_BY_EXTENSION[extensionOf(path)]));
-  if (!writeOptions.bom) {
+  if (!writeOptions.bom && writeOptions.password === null) {
     writeNativeFile(sheets, path, writeOptions);
     return;
   }
-  await replaceFile(path, withByteOrderMark(writeNative(sheets, writeOptions), writeOptions));
+  await replaceFile(path, toFileBytes(sheets, writeOptions));
+}
+
+function toFileBytes(sheets, options) {
+  const bytes = withByteOrderMark(writeNative(sheets, options), options);
+  return options.password === null ? bytes : encryptNative(bytes, options.password);
 }
 
 // The library recognizes the other formats by their content, whatever the extension says.
