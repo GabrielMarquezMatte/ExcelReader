@@ -97,7 +97,34 @@ function writerSink(handle) {
     string: (value) => checkWrite(api.writeString(handle, value, Buffer.byteLength(value))),
     number: (value) => checkWrite(api.writeFloat64(handle, value)),
     boolean: (value) => checkWrite(api.writeBool(handle, value ? 1 : 0)),
+    addStyle: (style) => readInt((id) => api.addStyle(handle, cellStyle(style), id), "WRITE_FAILED"),
+    columnStyle: (column, style) => checkWrite(api.setColumnStyle(handle, column, style)),
+    columnWidth: (column, width) => checkWrite(api.setColumnWidth(handle, column, width)),
+    styleNext: (style) => checkWrite(api.styleNextCell(handle, style)),
     date: (milliseconds) => checkWrite(api.writeTimestamp(handle, BigInt(milliseconds) * 1000n)),
+  };
+}
+
+function cellStyle(style) {
+  return {
+    struct_size: api.cellStyleSize,
+    number_format_len: Buffer.byteLength(style.numberFormat),
+    number_format: style.numberFormat,
+    font_name: style.fontName,
+    font_name_len: Buffer.byteLength(style.fontName),
+    font_flags: style.fontFlags,
+    font_size: style.fontSize,
+    font_color: style.fontColor,
+    fill_color: style.fillColor,
+    horizontal_alignment: style.horizontalAlignment,
+    vertical_alignment: style.verticalAlignment,
+    wrap_text: style.wrapText,
+    indent: style.indent,
+    rotation: style.rotation,
+    left: style.left,
+    right: style.right,
+    top: style.top,
+    bottom: style.bottom,
   };
 }
 
@@ -152,11 +179,33 @@ function load() {
     degree_of_parallelism: "int32",
     batch_rows: "int32",
   });
+  const border = koffi.struct({ style: "int32", color: "int32" });
+  const cellStyle = koffi.struct({
+    struct_size: "int32",
+    number_format_len: "int32",
+    number_format: "str",
+    font_name: "str",
+    font_name_len: "int32",
+    font_flags: "int32",
+    font_size: "double",
+    font_color: "int32",
+    fill_color: "int32",
+    horizontal_alignment: "int32",
+    vertical_alignment: "int32",
+    wrap_text: "int32",
+    indent: "int32",
+    rotation: "int32",
+    left: border,
+    right: border,
+    top: border,
+    bottom: border,
+  });
   const buffer = koffi.struct({ data: "void *", len: "int64" });
   const bind = (name, ...parameters) => library.func(name, "int32", parameters);
   return {
     openOptionsSize: koffi.sizeof(openOptions),
     writeOptionsSize: koffi.sizeof(writeOptions),
+    cellStyleSize: koffi.sizeof(cellStyle),
     openMemory: bind("xl_open_memory", "const uint8 *", "int32", "int32", koffi.pointer(openOptions), outPointer),
     close: bind("xl_close", "void *"),
     sheetCount: bind("xl_sheet_count", "void *", outInt),
@@ -174,6 +223,10 @@ function load() {
     endSheet: bind("xl_end_sheet", "void *"),
     startRow: bind("xl_start_row", "void *"),
     endRow: bind("xl_end_row", "void *"),
+    addStyle: bind("xl_add_style", "void *", koffi.pointer(cellStyle), outInt),
+    setColumnStyle: bind("xl_set_column_style", "void *", "int32", "int32"),
+    setColumnWidth: bind("xl_set_column_width", "void *", "int32", "double"),
+    styleNextCell: bind("xl_style_next_cell", "void *", "int32"),
     writeNull: bind("xl_write_null", "void *", "int32"),
     writeString: bind("xl_write_string", "void *", "str", "int32"),
     writeFloat64: bind("xl_write_float64", "void *", "double"),
@@ -242,9 +295,9 @@ function readRows(handle, source) {
   }
 }
 
-function readInt(call) {
+function readInt(call, code) {
   const value = [0];
-  check(call(value));
+  check(call(value), code);
   return value[0];
 }
 

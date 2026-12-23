@@ -49,9 +49,37 @@ const bytes = await writeWorkbook([
 
 - `format` is `"xlsx"` unless you pass `{ format: "xlsb" }`, `"xls"` or `"csv"`. A CSV takes one sheet.
 - `rows` is an array or any other iterable, such as a generator. Each row is an array of the values
-  `rows()` returns, so a sheet you read can be written back.
+  `rows()` returns, so a sheet you read can be written back. Rows can also be [objects](#objects-widths-and-styles).
 - `Date` objects are written from their **UTC** fields. A `CellError` is written as text.
-- Cell styles, column widths and Excel tables are not available yet.
+- Excel tables, formulas and images cannot be written.
+
+### Objects, widths and styles
+
+```js
+await writeWorkbook([{ rows: [{ Name: "Ana", Total: 42 }, { Name: "Rui", Total: 7 }] }]);
+
+await writeWorkbook([
+  {
+    columns: [
+      { key: "name", header: "Name", width: 20 },
+      { key: "total", header: "Total", width: 12, style: { numberFormat: "#,##0.00" } },
+    ],
+    headerStyle: { bold: true, fontColor: "#FFFFFF", fillColor: "#1F4E78" },
+    rows: [
+      { name: "Ana", total: 42 },
+      { name: "Rui", total: { value: -7, style: { numberFormat: "#,##0.00", fontColor: "#C00000" } } },
+    ],
+  },
+]);
+```
+
+- Without `columns`, the keys of the first object become the columns and the header. A later object with
+  another key fails, because its value would be lost: list the keys in `columns`, which ignores others.
+- `columns` works with array rows too, by position.
+- A cell's style replaces its column's; the two are not merged.
+- A `Date` without a `numberFormat` is shown as `yyyy-mm-dd`, plus `hh:mm:ss` when it has a time. At
+  midnight and with no style at all, it takes the date format of the computer that opens the file.
+- `index.d.ts` lists every style property. A CSV ignores styles and widths.
 
 ### CSV
 
@@ -123,8 +151,8 @@ give other ratios.
 - The Node.js rows compare native code with JavaScript, so `excelreader` needs a binary for your
   platform there, and the others do not.
 - The download covers reading and writing. A page that only reads downloads 334 KB of `excelreader`.
-- The work is values only. ExcelJS and hucre also handle styles, images and tables, which this package
-  does not. For a page that reads small XLSX files, a smaller package is the better choice.
+- The work is values only. ExcelJS and hucre also write images and tables, and read styles, which this
+  package does not. For a page that reads small XLSX files, a smaller package is the better choice.
 
 `bench` holds the benchmark; see [Development](#development) to run it.
 

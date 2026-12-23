@@ -20,7 +20,19 @@ const bytes: Uint8Array = await writeWorkbook([{ name: sheet.name, rows }], {
   format: "csv",
   csv: { delimiter: ";", bom: true },
 });
+await writeWorkbook([
+  {
+    columns: [{ header: "Price", width: 12, style: { numberFormat: "0.00", border: { top: { style: "thin" } } } }],
+    headerStyle: { bold: true, rotation: "stacked" },
+    rows: [[1], [{ value: 2, style: { fillColor: "#FF0000" } }], [undefined]],
+  },
+  { rows: records },
+  { rows: [{ a: 1, b: { value: null, style: {} } }, { a: 2 }] },
+]);
 console.log(records, bytes);
+
+// @ts-expect-error A misspelled style would be lost.
+await writeWorkbook([{ rows: [[{ value: 1, style: { colour: "#FF0000" } }]] }]);
 
 // @ts-expect-error A sheet is an object, not its name.
 workbook.sheets[0].toUpperCase();

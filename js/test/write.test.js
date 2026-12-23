@@ -58,3 +58,34 @@ test("reports what a workbook cannot store", async () => {
   await assert.rejects(writeWorkbook([{ name: "a/b", rows: [] }]), { code: "WRITE_FAILED" });
   await assert.rejects(writeWorkbook([{ rows: [] }, { rows: [] }], { format: "csv" }), { code: "WRITE_FAILED" });
 });
+
+test("a key the first object lacks is refused", async () => {
+  const rows = [{ a: 1 }, { a: 2, b: 3 }];
+  await assert.rejects(writeWorkbook([{ rows }]), { name: "TypeError", message: /"b"/ });
+  const { rows: [read] } = await readBack(await writeWorkbook([{ columns: [{ key: "a" }], rows }]));
+  assert.deepEqual(read, [[1], [2]]);
+});
+
+test("an object row takes no mix with arrays", async () => {
+  await assert.rejects(writeWorkbook([{ rows: [{ a: 1 }, [2]] }]), TypeError);
+  await assert.rejects(writeWorkbook([{ rows: [[2], { a: 1 }] }]), TypeError);
+  await assert.rejects(writeWorkbook([{ rows: [new Map([["a", 1]])] }]), TypeError);
+  await assert.rejects(writeWorkbook([{ rows: [{}] }]), TypeError);
+});
+
+test("what records gives can be written back", async () => {
+  const workbook = await openWorkbook(await writeWorkbook([{ rows: [{ Name: "Ana", Age: 3 }, { Name: null, Age: 4 }] }]));
+  const records = await workbook.records();
+  await workbook.close();
+  assert.deepEqual(records, [{ Name: "Ana", Age: 3 }, { Name: null, Age: 4 }]);
+  const { rows: [read] } = await readBack(await writeWorkbook([{ columns: [{ header: "Age", width: 9 }], rows: records }]));
+  assert.deepEqual(read, [["Age"], [3], [4]]);
+});
+
+test("csv ignores styles and widths, but not the header", async () => {
+  const bytes = await writeWorkbook(
+    [{ columns: [{ header: "A", width: 9, style: { bold: true } }], headerStyle: { italic: true }, rows: [[1]] }],
+    { format: "csv" },
+  );
+  assert.equal(new TextDecoder().decode(bytes), "A\r\n1\r\n");
+});

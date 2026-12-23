@@ -64,7 +64,8 @@ export function withByteOrderMark(bytes, { bom }) {
   return marked;
 }
 
-function fields(value, name, known) {
+/** Reads an object of optional properties, refusing one it does not know. */
+export function fields(value, name, known) {
   if (value === undefined || value === null) {
     return {};
   }

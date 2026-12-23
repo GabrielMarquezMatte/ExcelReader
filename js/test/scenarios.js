@@ -38,6 +38,25 @@ export const scenarios = {
     return { dialect: await write({ delimiter: ";", bom: true }), quote: await write({ quote: "'" }) };
   },
 
+  async styledWorkbook({ openWorkbook, writeWorkbook }) {
+    const results = {};
+    for (const format of ["xlsx", "xlsb", "xls"]) {
+      results[format] = await firstSheet(openWorkbook, await writeWorkbook([STYLED_SHEET], { format }), { format });
+    }
+    return results;
+  },
+
+  async writtenObjects({ openWorkbook, writeWorkbook }) {
+    const objects = function* () {
+      yield { a: 1, b: "x" };
+      yield { b: "y" };
+    };
+    return {
+      derived: await firstSheet(openWorkbook, await writeWorkbook([{ rows: objects() }])),
+      chosen: await firstSheet(openWorkbook, await writeWorkbook([{ columns: [{ key: "b" }], rows: objects() }])),
+    };
+  },
+
   async limits({ openWorkbook }, load) {
     const bytes = await load("RealExcel.xlsx");
     const longField = new TextEncoder().encode(`"${"x".repeat(300_000)}"""`);
@@ -58,6 +77,21 @@ export const scenarios = {
     codes.unchecked = (await firstSheet(openWorkbook, damaged, { verifyZipChecksums: false })).length;
     return codes;
   },
+};
+
+/** One of everything a sheet can carry besides values. */
+export const STYLED_SHEET = {
+  name: "Styled",
+  columns: [
+    { header: "Product", width: 20 },
+    { header: "Price", width: 12, style: { numberFormat: "#,##0.00" } },
+    { header: "When", width: 20, style: { bold: true } },
+  ],
+  headerStyle: { bold: true, fillColor: "#1F4E78", fontColor: "#FFFFFF", border: { bottom: { style: "thin" } } },
+  rows: [
+    ["Pen", 2.5, new Date("2024-01-02T03:04:05Z")],
+    ["Notebook", { value: 1234.5, style: { italic: true, fontSize: 14, fontName: "Arial" } }, new Date("2024-01-02T00:00:00Z")],
+  ],
 };
 
 async function firstSheet(openWorkbook, bytes, options) {

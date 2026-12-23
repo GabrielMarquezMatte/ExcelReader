@@ -4,6 +4,12 @@ import * as api from "excelreader";
 import { read } from "./fixtures.js";
 import { scenarios } from "./scenarios.js";
 
+const STYLED_ROWS = [
+  ["Product", "Price", "When"],
+  ["Pen", 2.5, "2024-01-02T03:04:05.000Z"],
+  ["Notebook", 1234.5, "2024-01-02T00:00:00.000Z"],
+];
+
 const EXPECTED = {
   sheetsAndTables: {
     sheets: [
@@ -47,6 +53,11 @@ const EXPECTED = {
   csvWritten: {
     dialect: [0xef, 0xbb, 0xbf, ...Buffer.from('é;"a;b";c\'d\r\n')],
     quote: [...Buffer.from("é,a;b,'c''d'\r\n")],
+  },
+  styledWorkbook: Object.fromEntries(["xlsx", "xlsb", "xls"].map((format) => [format, STYLED_ROWS])),
+  writtenObjects: {
+    derived: [["a", "b"], [1, "x"], [null, "y"]],
+    chosen: [["x"], ["y"]],
   },
   limits: {
     maxCellBytes: "READ_FAILED",
