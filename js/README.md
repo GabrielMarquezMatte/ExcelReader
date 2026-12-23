@@ -211,7 +211,8 @@ EXCELREADER_NATIVE_LIB=/path/to/ExcelReader.Native.so npm test
 npm run test:types                       # checks index.d.ts
 ```
 
-The browser tests need Chrome, found in its usual place or through `CHROME_PATH`.
+The browser tests run in Chrome and in Firefox, found in their usual places or through `CHROME_PATH` and
+`FIREFOX_PATH`. Safari is not tested.
 
 `src/ExcelReader.Wasm` holds the WebAssembly project. Building it, or the whole solution, downloads the
 NetWasm toolchain from NuGet.

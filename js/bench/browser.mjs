@@ -6,11 +6,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync } from "node:zlib";
 import { build } from "vite";
-import { chrome, openChrome, sendFile } from "../test/chrome.js";
+import { browsers, openBrowser, sendFile } from "../test/browsers.js";
 import { makeRows, printTable, summarize } from "./data.js";
 import { selected } from "./libraries/index.js";
 import { read as readBack } from "./libraries/excelreader.js";
 
+const chrome = browsers.find(({ name }) => name === "Chrome");
 if (!chrome) {
   throw new Error("Chrome was not found; set CHROME_PATH.");
 }
@@ -78,7 +79,7 @@ async function runPage(bundle) {
     }
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const close = openChrome(`http://127.0.0.1:${server.address().port}/`, fail);
+  const close = openBrowser(chrome, `http://127.0.0.1:${server.address().port}/`, fail);
   try {
     const results = await posted;
     return { results, downloaded: compressedSize(downloads) };

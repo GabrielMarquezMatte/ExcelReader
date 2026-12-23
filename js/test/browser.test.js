@@ -7,24 +7,26 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import * as api from "excelreader";
-import { chrome, openChrome, sendFile } from "./chrome.js";
+import { browsers, openBrowser, sendFile } from "./browsers.js";
 import { ENCRYPTED, WORKBOOKS, read } from "./fixtures.js";
 import { WRITE_FORMATS, sheetsFor } from "./samples.js";
 import { password, scenarios } from "./scenarios.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const skip = chrome ? false : "Chrome was not found; set CHROME_PATH.";
-
 const { openWorkbook, writeWorkbook } = api;
 const PAGES = { "as modules": "/js/test/page/", "bundled by Vite": "/bundled/" };
+const PAGE_TIMEOUT_MS = 50_000;
 const MODULE_BUDGET_BYTES = 1_000_000;
 const MODULE = join(root, "js", "wasm", "ExcelReader.Wasm.wasm");
+const RUNS = browsers.flatMap((browser) => {
+  return Object.entries(PAGES).map(([name, page]) => ({ name: `${browser.name}, ${name}`, browser, page }));
+});
 const results = {};
 const requests = {};
 let bundle;
 
 before(async () => {
-  if (skip) {
+  if (RUNS.length === 0) {
     return;
   }
   bundle = mkdtempSync(join(tmpdir(), "excelreader-bundle-"));
@@ -36,43 +38,56 @@ before(async () => {
     build: { outDir: bundle, emptyOutDir: true, target: "esnext" },
   });
   const cases = [...WORKBOOKS, { path: ENCRYPTED }, { path: "LICENSE" }];
-  await Promise.all(
-    Object.entries(PAGES).map(async ([name, page]) => {
-      results[name] = await runInChrome(page, cases);
+  // Settled, so that no browser is still loading the bundle when a failure removes it.
+  const outcomes = await Promise.allSettled(
+    browsers.map(async (browser) => {
+      // One after the other: of two Firefoxes that start together, one may never load its page.
+      for (const run of RUNS.filter((candidate) => candidate.browser === browser)) {
+        results[run.name] = await runInBrowser(run, cases);
+      }
     }),
   );
+  const failure = outcomes.find(({ status }) => status === "rejected");
+  if (failure) {
+    throw failure.reason;
+  }
 }, { timeout: 120_000 });
 
-for (const name of Object.keys(PAGES)) {
+for (const name of ["Chrome", "Firefox"]) {
+  const found = browsers.some((browser) => browser.name === name);
+  test(`${name} is installed`, { skip: found ? false : `Set ${name.toUpperCase()}_PATH.` }, () => {});
+}
+
+for (const { name } of RUNS) {
   for (const { path, format } of WORKBOOKS) {
-    test(`${name}, the browser reads ${path} as Node does`, { skip }, async () => {
+    test(`${name} reads ${path} as Node does`, async () => {
       const expected = await readAll(read(path), format);
       assert.deepEqual(results[name][path], JSON.parse(JSON.stringify(expected)));
     });
   }
 
   for (const format of WRITE_FORMATS) {
-    test(`${name}, the browser writes ${format} as Node does`, { skip }, async () => {
+    test(`${name} writes ${format} as Node does`, async () => {
       const written = await readAll(Uint8Array.from(results[name].written[format]), format);
       assert.deepEqual(written, await readAll(await writeWorkbook(sheetsFor(format), { format }), format));
     });
   }
 
   for (const [scenario, run] of Object.entries({ ...scenarios, password })) {
-    test(`${name}, the browser runs ${scenario} as Node does`, { skip }, async () => {
+    test(`${name} runs ${scenario} as Node does`, async () => {
       const expected = await run(api, async (path) => new Uint8Array(read(path)));
       assert.deepEqual(results[name].scenarios[scenario], JSON.parse(JSON.stringify(expected)));
     });
   }
 
-  test(`${name}, a page that uses no password never requests the password module`, { skip }, () => {
+  test(`${name}, a page that uses no password never requests the password module`, () => {
     const modules = (urls) => new Set(urls.filter((url) => url.endsWith(".wasm")));
-    const before = requests[PAGES[name]].slice(0, requests[PAGES[name]].indexOf("/password"));
+    const before = requests[name].slice(0, requests[name].indexOf("/password"));
     assert.equal(modules(before).size, 2, "the reader and the writer");
-    assert.equal(modules(requests[PAGES[name]]).size, 3);
+    assert.equal(modules(requests[name]).size, 3);
   });
 
-  test(`${name}, the browser reports failures by code`, { skip }, () => {
+  test(`${name} reports failures by code`, () => {
     assert.equal(results[name][ENCRYPTED].code, "PASSWORD_REQUIRED");
     assert.equal(results[name].LICENSE.code, "READ_FAILED");
     assert.equal(results[name].writeError.code, "WRITE_FAILED");
@@ -96,26 +111,29 @@ async function readAll(bytes, format) {
   return { sheets: workbook.sheets, rows };
 }
 
-async function runInChrome(page, cases) {
+async function runInBrowser({ name, browser, page }, cases) {
   let post;
   let fail;
   const posted = new Promise((resolve, reject) => {
     post = resolve;
     fail = reject;
   });
-  requests[page] = [];
+  requests[name] = [];
   const server = http.createServer((request, response) => {
-    requests[page].push(request.url);
+    requests[name].push(request.url);
     respond(request, response, cases, post);
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const close = openChrome(`http://127.0.0.1:${server.address().port}${page}`, fail);
-  after(async () => {
+  const close = openBrowser(browser, `http://127.0.0.1:${server.address().port}${page}`, fail);
+  const timer = setTimeout(() => fail(new Error(`${name}: the page did not finish.`)), PAGE_TIMEOUT_MS);
+  try {
+    return await posted;
+  } finally {
+    clearTimeout(timer);
     await close();
     server.closeAllConnections();
     server.close();
-  });
-  return posted;
+  }
 }
 
 async function respond(request, response, cases, resolve) {

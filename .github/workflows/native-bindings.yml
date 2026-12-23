@@ -408,13 +408,13 @@ jobs:
           esac
           echo "path=${{ github.workspace }}/python/src/excelreader/_lib/ExcelReader.Native.${ext}" >> "$GITHUB_OUTPUT"
 
-      # The tests look for Chrome and skip the browser when it is missing. Naming it here makes the
-      # x64 Linux jobs fail instead.
+      # The tests skip a browser that is missing. Naming both here makes the x64 Linux jobs fail instead.
       - name: Test
         working-directory: js
         env:
           EXCELREADER_NATIVE_LIB: ${{ steps.lib.outputs.path }}
           CHROME_PATH: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/google-chrome' || '' }}
+          FIREFOX_PATH: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/firefox' || '' }}
         run: npm test
 
       - name: Check the type declarations
