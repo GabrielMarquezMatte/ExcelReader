@@ -25,11 +25,44 @@ export declare class ExcelReaderError extends Error {
   readonly code: ExcelReaderErrorCode;
 }
 
+export interface Sheet {
+  readonly name: string;
+  /** Excel offers `"hidden"` sheets in its Unhide menu, and `"veryHidden"` ones only to macros. */
+  readonly visibility: "visible" | "hidden" | "veryHidden";
+}
+
+/** A range formatted as a table in Excel. Positions are zero-based and include the header and totals rows. */
+export interface Table {
+  readonly name: string;
+  /** The name of the sheet that holds it. */
+  readonly sheet: string;
+  readonly firstRow: number;
+  readonly lastRow: number;
+  readonly firstColumn: number;
+  readonly lastColumn: number;
+  readonly headerRowCount: number;
+  readonly totalsRowCount: number;
+}
+
+/** A sheet by zero-based index, by name ignoring case or from `sheets`, or a table from `tables`. */
+export type Source = number | string | Sheet | Table;
+
 export interface Workbook {
-  /** Sheet names in workbook order. A CSV has one sheet, named `""`. */
-  readonly sheets: readonly string[];
-  /** Reads a whole sheet, by zero-based index or by name ignoring case. Defaults to the first one. */
-  rows(sheet?: number | string): Promise<Row[]>;
+  /** The sheets in workbook order, hidden ones included. A CSV has one sheet, named `""`. */
+  readonly sheets: readonly Sheet[];
+  /** The Excel tables. XLS and CSV have none. */
+  readonly tables: readonly Table[];
+  /**
+   * Reads a whole sheet or table. Defaults to the first sheet. A table gives its header row and data rows,
+   * without the totals row, starting at the table's first column.
+   */
+  rows(source?: Source): Promise<Row[]>;
+  /**
+   * Reads a sheet or table as objects, with the first row's values as keys. A column without a header is
+   * named `Column1`, `Column2` and so on by position, and a repeated header gains `_2`, `_3`. Every object
+   * has every key, with `null` for an empty cell. Rows and columns with no value are left out.
+   */
+  records(source?: Source): Promise<Record<string, CellValue>[]>;
   /** Releases the workbook. Safe to call twice. */
   close(): Promise<void>;
 }

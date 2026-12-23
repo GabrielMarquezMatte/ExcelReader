@@ -3,12 +3,14 @@ import { createRequire } from "node:module";
 import koffi from "koffi";
 import { ExcelReaderError, passwordRequired } from "./errors.js";
 import { writeSheets } from "./sheets.js";
+import { toSheet, toTable } from "./workbook.js";
 
 const ABI_VERSION = 7;
 const XL_OK = 0;
 const XL_BUFFER_TOO_SMALL = -2;
 const XL_STATUS_PASSWORD_REQUIRED = -6;
 const XL_T_STRING = 0;
+const TABLE_INFO_FIELDS = 7;
 const FORMATS = { auto: 0, xls: 1, xlsx: 2, xlsb: 3, csv: 4 };
 const LIBRARY_FILES = {
   win32: "ExcelReader.Native.dll",
@@ -24,9 +26,10 @@ export function openNative(bytes, format) {
   check(api.openMemory(bytes, bytes.length, FORMATS[format], null, workbook));
   const handle = workbook[0];
   return {
-    sheetNames: () => sheetNames(handle),
-    isDate1904: () => readInt(api.isDate1904, handle) !== 0,
-    readRows: (sheet) => readRows(handle, sheet),
+    sheets: () => sheets(handle),
+    tables: () => tables(handle),
+    isDate1904: () => readInt((output) => api.isDate1904(handle, output)) !== 0,
+    readRows: (source) => readRows(handle, source),
     close: () => api.close(handle),
   };
 }
@@ -84,6 +87,10 @@ function load() {
     close: bind("xl_close", "void *"),
     sheetCount: bind("xl_sheet_count", "void *", outInt),
     sheetNameAt: bind("xl_sheet_name_at", "void *", "int32", "uint8 *", "int32", outInt),
+    sheetVisibilityAt: bind("xl_sheet_visibility_at", "void *", "int32", outInt),
+    tableCount: bind("xl_table_count", "void *", outInt),
+    tableNameAt: bind("xl_table_name_at", "void *", "int32", "uint8 *", "int32", outInt),
+    tableInfoAt: bind("xl_table_info_at", "void *", "int32", "int32 *"),
     isDate1904: bind("xl_is_date1904", "void *", outInt),
     rowsOpen: bind("xl_rows_open", "void *", "int32", outPointer),
     rowsReadAllBlob: bind("xl_rows_read_all_blob", "void *", "uint8 *", "int32", outInt),
@@ -130,19 +137,30 @@ function platformName() {
   return `${name}-${glibc ? "gnu" : "musl"}`;
 }
 
-function sheetNames(handle) {
-  const names = [];
-  const count = readInt(api.sheetCount, handle);
-  for (let i = 0; i < count; i++) {
-    const name = readBuffer(256, (...buffer) => api.sheetNameAt(handle, i, ...buffer));
-    names.push(name.toString("utf8"));
-  }
-  return names;
+function sheets(handle) {
+  const visibilityAt = (index) => readInt((output) => api.sheetVisibilityAt(handle, index, output));
+  return names(handle, api.sheetCount, api.sheetNameAt).map((name, i) => toSheet(name, visibilityAt(i)));
 }
 
-function readRows(handle, sheet) {
+function tables(handle) {
+  const sheetNames = names(handle, api.sheetCount, api.sheetNameAt);
+  return names(handle, api.tableCount, api.tableNameAt).map((name, i) => {
+    const info = new Int32Array(TABLE_INFO_FIELDS);
+    check(api.tableInfoAt(handle, i, info));
+    return toTable(name, info, sheetNames);
+  });
+}
+
+function names(handle, countOf, nameAt) {
+  const count = readInt((output) => countOf(handle, output));
+  return Array.from({ length: count }, (_, i) =>
+    readBuffer(256, (...buffer) => nameAt(handle, i, ...buffer)).toString("utf8"),
+  );
+}
+
+function readRows(handle, source) {
   const cursor = [null];
-  check(api.rowsOpen(handle, sheet, cursor));
+  check(api.rowsOpen(handle, source, cursor));
   try {
     return readBuffer(4, (...buffer) => api.rowsReadAllBlob(cursor[0], ...buffer));
   } finally {
@@ -150,9 +168,9 @@ function readRows(handle, sheet) {
   }
 }
 
-function readInt(call, handle) {
+function readInt(call) {
   const value = [0];
-  check(call(handle, value));
+  check(call(value));
   return value[0];
 }
 

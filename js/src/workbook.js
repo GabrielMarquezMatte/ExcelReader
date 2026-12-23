@@ -1,8 +1,12 @@
 import { ExcelReaderError } from "./errors.js";
+import { toRecords } from "./records.js";
 import { decodeRows } from "./rows.js";
 
 const WRITE_FORMATS = ["xlsx", "xlsb", "xls", "csv"];
 const READ_FORMATS = ["auto", ...WRITE_FORMATS];
+const VISIBILITIES = ["visible", "hidden", "veryHidden"];
+// XL_TABLE_SHEET(table) in excelreader.h.
+const FIRST_TABLE_SOURCE = -2;
 
 export function toBytes(data) {
   if (data instanceof Uint8Array) {
@@ -30,22 +34,57 @@ function toFormat(options, formats) {
   return format;
 }
 
-export class Workbook {
+/** Wraps an engine, closing it when the workbook cannot be read. */
+export async function createWorkbook(engine) {
+  try {
+    return new Workbook(engine, await engine.sheets(), await engine.tables(), await engine.isDate1904());
+  } catch (error) {
+    engine.close();
+    throw error;
+  }
+}
+
+export function toSheet(name, visibility) {
+  return Object.freeze({ name, visibility: VISIBILITIES[visibility] });
+}
+
+/** Names the fields of the ABI's xl_table_info. */
+export function toTable(name, info, sheetNames) {
+  const [sheet, firstRow, lastRow, firstColumn, lastColumn, headerRowCount, totalsRowCount] = info;
+  return Object.freeze({
+    name,
+    sheet: sheetNames[sheet],
+    firstRow,
+    lastRow,
+    firstColumn,
+    lastColumn,
+    headerRowCount,
+    totalsRowCount,
+  });
+}
+
+class Workbook {
   #engine;
   #date1904;
 
-  constructor(engine, sheets, date1904) {
+  constructor(engine, sheets, tables, date1904) {
     this.#engine = engine;
     this.#date1904 = date1904;
     this.sheets = Object.freeze(sheets);
+    this.tables = Object.freeze(tables);
   }
 
-  async rows(sheet = 0) {
+  async rows(source = 0) {
     if (this.#engine === null) {
       throw new ExcelReaderError("CLOSED", "The workbook is closed.");
     }
-    const blob = await this.#engine.readRows(this.#indexOf(sheet));
-    return decodeRows(blob, this.#date1904);
+    const { index, firstColumn } = this.#resolve(source);
+    return decodeRows(await this.#engine.readRows(index), this.#date1904, firstColumn);
+  }
+
+  async records(source = 0) {
+    const rows = await this.rows(source);
+    return toRecords(rows, this.tables.includes(source) ? source.headerRowCount : 1);
   }
 
   async close() {
@@ -54,14 +93,26 @@ export class Workbook {
     engine?.close();
   }
 
-  #indexOf(sheet) {
-    if (typeof sheet === "string") {
-      const name = sheet.toLowerCase();
-      sheet = this.sheets.findIndex((candidate) => candidate.toLowerCase() === name);
+  #resolve(source) {
+    const table = this.tables.indexOf(source);
+    if (table >= 0) {
+      return { index: FIRST_TABLE_SOURCE - table, firstColumn: source.firstColumn };
     }
-    if (!Number.isInteger(sheet) || sheet < 0 || sheet >= this.sheets.length) {
-      throw new RangeError("The workbook has no such sheet.");
+    const index = this.#sheetIndex(source);
+    if (!Number.isInteger(index) || index < 0 || index >= this.sheets.length) {
+      throw new RangeError("The workbook has no such sheet or table.");
     }
-    return sheet;
+    return { index, firstColumn: 0 };
+  }
+
+  #sheetIndex(source) {
+    if (typeof source === "number") {
+      return source;
+    }
+    if (typeof source === "string") {
+      const name = source.toLowerCase();
+      return this.sheets.findIndex((sheet) => sheet.name.toLowerCase() === name);
+    }
+    return this.sheets.indexOf(source);
   }
 }

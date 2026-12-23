@@ -6,14 +6,16 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { openWorkbook, writeWorkbook } from "excelreader";
+import * as api from "excelreader";
 import { chrome, openChrome, sendFile } from "./chrome.js";
 import { ENCRYPTED, WORKBOOKS, read } from "./fixtures.js";
 import { WRITE_FORMATS, sheetsFor } from "./samples.js";
+import { scenarios } from "./scenarios.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const skip = chrome ? false : "Chrome was not found; set CHROME_PATH.";
 
+const { openWorkbook, writeWorkbook } = api;
 const PAGES = { "as modules": "/js/test/page/", "bundled by Vite": "/bundled/" };
 const results = {};
 let bundle;
@@ -50,6 +52,13 @@ for (const name of Object.keys(PAGES)) {
     test(`${name}, the browser writes ${format} as Node does`, { skip }, async () => {
       const written = await readAll(Uint8Array.from(results[name].written[format]), format);
       assert.deepEqual(written, await readAll(await writeWorkbook(sheetsFor(format), { format }), format));
+    });
+  }
+
+  for (const [scenario, run] of Object.entries(scenarios)) {
+    test(`${name}, the browser runs ${scenario} as Node does`, { skip }, async () => {
+      const expected = await run(api, async (path) => new Uint8Array(read(path)));
+      assert.deepEqual(results[name].scenarios[scenario], JSON.parse(JSON.stringify(expected)));
     });
   }
 

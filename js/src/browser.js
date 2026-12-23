@@ -2,7 +2,7 @@ import { createWorker } from "../wasm/ExcelReader.Wasm.worker-client.mjs";
 import { ExcelReaderError, passwordRequired } from "./errors.js";
 import { OperationStream } from "./operations.js";
 import { writeSheets } from "./sheets.js";
-import { Workbook, toBytes, toReadFormat, toWriteFormat } from "./workbook.js";
+import { createWorkbook, toBytes, toReadFormat, toSheet, toTable, toWriteFormat } from "./workbook.js";
 
 export { ExcelReaderError } from "./errors.js";
 export { CellError } from "./rows.js";
@@ -15,15 +15,17 @@ export async function openWorkbook(data, options) {
     if (!(await read(worker.open(bytes, format)))) {
       throw passwordRequired();
     }
-    const engine = {
-      readRows: (sheet) => read(worker.readRows(sheet)),
-      close: () => worker.terminate(),
-    };
-    return new Workbook(engine, await read(worker.sheetNames()), await read(worker.isDate1904()));
   } catch (error) {
     worker.terminate();
     throw error;
   }
+  return createWorkbook({
+    sheets: () => readSheets(worker),
+    tables: () => readTables(worker),
+    isDate1904: () => read(worker.isDate1904()),
+    readRows: (source) => read(worker.readRows(source)),
+    close: () => worker.terminate(),
+  });
 }
 
 export async function writeWorkbook(sheets, options) {
@@ -36,6 +38,18 @@ export async function writeWorkbook(sheets, options) {
   } finally {
     worker.terminate();
   }
+}
+
+async function readSheets(worker) {
+  const visibilities = await read(worker.sheetVisibilities());
+  const names = await read(worker.sheetNames());
+  return names.map((name, i) => toSheet(name, visibilities[i]));
+}
+
+async function readTables(worker) {
+  const sheetNames = await read(worker.sheetNames());
+  const names = await read(worker.tables());
+  return Promise.all(names.map(async (name, i) => toTable(name, await read(worker.tableInfo(i)), sheetNames)));
 }
 
 function startWorker() {

@@ -1,20 +1,25 @@
-import { openWorkbook, writeWorkbook } from "../../src/browser.js";
+import * as api from "../../src/browser.js";
 import { WRITE_FORMATS, sheetsFor } from "../samples.js";
+import { scenarios } from "../scenarios.js";
 
-const results = { written: {} };
+const { openWorkbook, writeWorkbook } = api;
+
+const results = { written: {}, scenarios: {} };
 for (const { path, format } of await (await fetch("/cases")).json()) {
   results[path] = await read(path, format);
 }
 for (const format of WRITE_FORMATS) {
   results.written[format] = Array.from(await writeWorkbook(sheetsFor(format), { format }));
 }
-results.writeError = await writeWorkbook([{ rows: [[Infinity]] }]).catch(({ name, code, message }) => ({ name, code, message }));
+results.writeError = await writeWorkbook([{ rows: [[Infinity]] }]).catch(describe);
+for (const [name, run] of Object.entries(scenarios)) {
+  results.scenarios[name] = await run(api, load).catch(describe);
+}
 await fetch("/results", { method: "POST", body: JSON.stringify(results) });
 
 async function read(path, format) {
   try {
-    const response = await fetch(`/${path}`);
-    const workbook = await openWorkbook(await response.arrayBuffer(), { format });
+    const workbook = await openWorkbook(await load(path), { format });
     const rows = [];
     for (const sheet of workbook.sheets.keys()) {
       rows.push(await workbook.rows(sheet));
@@ -22,6 +27,15 @@ async function read(path, format) {
     await workbook.close();
     return { sheets: workbook.sheets, rows };
   } catch (error) {
-    return { name: error.name, code: error.code, message: error.message };
+    return describe(error);
   }
+}
+
+async function load(path) {
+  const response = await fetch(`/${path}`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function describe({ name, code, message }) {
+  return { name, code, message };
 }

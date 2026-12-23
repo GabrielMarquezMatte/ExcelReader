@@ -16,7 +16,7 @@ async function readBack(bytes, options) {
 for (const format of WRITE_FORMATS.filter((format) => format !== "csv")) {
   test(`${format} keeps every value`, async () => {
     const { sheets, rows } = await readBack(await writeWorkbook(sheetsFor(format), { format }), { format });
-    assert.deepEqual(sheets, ["Data", "Sheet2"]);
+    assert.deepEqual(sheets.map(({ name }) => name), ["Data", "Sheet2"]);
     assert.deepEqual(rows[1], [["#N/A"]]);
     assert.deepEqual(rows[0], [
       ["Name", "Amount", "Paid", "When"],

@@ -415,6 +415,10 @@ jobs:
           CHROME_PATH: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/google-chrome' || '' }}
         run: npm test
 
+      - name: Check the type declarations
+        working-directory: js
+        run: npm run test:types
+
   test-cpp:
     name: C++ package + smoke test (${{ matrix.os }})
     needs: [changes, build-native]

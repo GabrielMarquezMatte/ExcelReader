@@ -17,16 +17,20 @@ The package is not on npm yet.
 import { openWorkbook } from "excelreader";
 
 const workbook = await openWorkbook(bytes); // Uint8Array or ArrayBuffer
-console.log(workbook.sheets);               // ["Sheet1", "Totals"]
-for (const row of await workbook.rows("Totals")) {
-  console.log(row);                         // ["Ana", 42, true, Date, null]
-}
+console.log(workbook.sheets);               // [{ name: "Sheet1", visibility: "visible" }, ...]
+await workbook.rows("Totals");              // [["Name", "Total"], ["Ana", 42]]
+await workbook.records("Totals");           // [{ Name: "Ana", Total: 42 }]
+await workbook.records(workbook.tables[0]); // the same, from an Excel table
 await workbook.close();
 ```
 
 In Node.js the bytes come from `readFile(path)`; in a browser, from `file.arrayBuffer()`.
 
-- `rows()` takes a sheet index or name and reads the whole sheet into memory.
+- `rows()` and `records()` take a sheet index, a sheet name, or an entry of `sheets` or `tables`, and read
+  all of it into memory. A table is read without its totals row.
+- `records()` uses the first row as keys. A column without a header becomes `Column1`, `Column2` and so on
+  by position, and a repeated header gains `_2`, `_3`.
+- `sheets` includes hidden sheets, with their `visibility`.
 - CSV has no signature to detect: pass `{ format: "csv" }`.
 - Date cells become `Date` objects whose **UTC** fields hold the time shown in the sheet.
 - Error cells become `CellError` objects, with the text in `code`.
@@ -108,6 +112,7 @@ npm install
 npm run build:wasm                       # needs the .NET 11 SDK
 python ../python/scripts/build_native.py # or any ExcelReader.Native build
 EXCELREADER_NATIVE_LIB=/path/to/ExcelReader.Native.so npm test
+npm run test:types                       # checks index.d.ts
 ```
 
 The browser tests need Chrome, found in its usual place or through `CHROME_PATH`.

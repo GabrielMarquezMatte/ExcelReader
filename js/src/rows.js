@@ -25,26 +25,29 @@ export class CellError {
   }
 }
 
-/** Decodes the xl_rows_read_all_blob layout: src/ExcelReader.Native/Reading/RowBlob.cs. */
-export function decodeRows(blob, date1904) {
+/**
+ * Decodes the xl_rows_read_all_blob layout: src/ExcelReader.Native/Reading/RowBlob.cs. The rows start at
+ * `firstColumn`, which no cell precedes.
+ */
+export function decodeRows(blob, date1904, firstColumn = 0) {
   const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
   const rows = new Array(view.getInt32(0, true));
   let offset = INT32;
   for (let i = 0; i < rows.length; i++) {
     const length = view.getInt32(offset, true);
     offset += INT32;
-    rows[i] = decodeRow(blob, view, offset, date1904);
+    rows[i] = decodeRow(blob, view, offset, date1904, firstColumn);
     offset += length;
   }
   return rows;
 }
 
-function decodeRow(blob, view, start, date1904) {
+function decodeRow(blob, view, start, date1904, firstColumn) {
   const row = [];
   const cellCount = view.getInt32(start, true);
   let offset = start + INT32;
   for (let i = 0; i < cellCount; i++) {
-    const column = view.getInt32(offset, true);
+    const column = view.getInt32(offset, true) - firstColumn;
     const type = view.getInt32(offset + INT32, true);
     const textStart = offset + CELL_HEADER;
     offset = textStart + view.getInt32(offset + 2 * INT32, true);

@@ -15,15 +15,18 @@ test("reads typed cells", async () => {
 test("finds sheets by index and by name", async () => {
   const workbook = await openWorkbook(read("RealExcel.xlsx"));
   const first = await workbook.rows(0);
-  assert.deepEqual(await workbook.rows(workbook.sheets[0].toUpperCase()), first);
+  assert.deepEqual(await workbook.rows(workbook.sheets[0].name.toUpperCase()), first);
   await assert.rejects(workbook.rows("missing"), RangeError);
   await assert.rejects(workbook.rows(workbook.sheets.length), RangeError);
+  await assert.rejects(workbook.rows({ ...workbook.sheets[0] }), RangeError);
+  await assert.rejects(workbook.rows(null), RangeError);
   await workbook.close();
 });
 
 test("reads CSV when asked to", async () => {
   const workbook = await openWorkbook(read("js/test/sample.csv"), { format: "csv" });
-  assert.deepEqual(workbook.sheets, [""]);
+  assert.deepEqual(workbook.sheets, [{ name: "", visibility: "visible" }]);
+  assert.deepEqual(workbook.tables, []);
   assert.deepEqual((await workbook.rows()).slice(0, 2), [["Name", "Note"], ["Ana", 'a, "b"']]);
   await workbook.close();
 });
