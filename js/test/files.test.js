@@ -95,6 +95,25 @@ test("a file takes a password", async () => {
   });
 });
 
+test("options that are not own properties count too", async () => {
+  class Options {
+    get password() {
+      return "hunter2";
+    }
+  }
+  const limited = Object.create({ limits: { maxCellBytes: 100 } });
+  await inDirectory(async (directory) => {
+    for (const [i, options] of [new Options(), Object.create({ password: "hunter2" })].entries()) {
+      const path = join(directory, `${i}.xlsx`);
+      await writeWorkbookFile(path, SHEETS, options);
+      await assert.rejects(openWorkbook(path), { code: "PASSWORD_REQUIRED" });
+    }
+    const csv = join(directory, "a.csv");
+    writeFileSync(csv, `"${"x".repeat(400_000)}"`);
+    await assert.rejects(rowsOf(csv, limited), { code: "READ_FAILED" });
+  });
+});
+
 test("a failed write keeps the existing file", async () => {
   await inDirectory(async (directory) => {
     // Infinity fits no XLSX cell, and a CSV has no second sheet.

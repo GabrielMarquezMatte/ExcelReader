@@ -136,7 +136,8 @@ await workbook.close();
 - The file is read as needed instead of all at once, and stays open until `close()`.
 - Reading recognizes the format by content, except for a path ending in `.csv`. Writing goes by the
   extension. `format` overrides both.
-- `writeWorkbookFile` replaces an existing file only when the whole write succeeds.
+- `writeWorkbookFile` replaces an existing file only when the whole write succeeds. The new file takes the
+  permissions of a file created in that directory, not those of the one it replaces.
 
 ### Limits
 

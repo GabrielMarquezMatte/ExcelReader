@@ -12,6 +12,10 @@ test("reads typed cells", async () => {
   await workbook.close();
 });
 
+test("refuses more bytes than the library can take, instead of reading some of them", async () => {
+  await assert.rejects(openWorkbook(new Uint8Array(2 ** 31), { format: "csv" }), RangeError);
+});
+
 test("finds sheets by index and by name", async () => {
   const workbook = await openWorkbook(read("RealExcel.xlsx"));
   const first = await workbook.rows(0);

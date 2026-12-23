@@ -69,6 +69,13 @@ test("rejects a password that cannot be used, without repeating it", () => {
   assert.equal(toWriteOptions({ format: "xlsb", password: "s3cret" }).password, "s3cret");
 });
 
+test("rejects options in a collection, whose entries would be ignored", () => {
+  for (const options of [new Map([["password", "x"]]), [], ["password"]]) {
+    assert.throws(() => toReadOptions(options), TypeError);
+    assert.throws(() => toWriteOptions(options), TypeError);
+  }
+});
+
 test("rejects an unknown encoding", () => {
   assert.throws(() => readCsv({ encoding: "klingon" }), RangeError);
 });

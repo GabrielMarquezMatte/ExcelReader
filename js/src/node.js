@@ -26,7 +26,7 @@ export async function writeWorkbook(sheets, options) {
 
 export async function writeWorkbookFile(file, sheets, options) {
   const path = toPath(file);
-  const writeOptions = toWriteOptions(withFormat(options, FORMATS_BY_EXTENSION[extensionOf(path)]));
+  const writeOptions = toWriteOptions(options, FORMATS_BY_EXTENSION[extensionOf(path)]);
   if (!writeOptions.bom && writeOptions.password === null) {
     writeNativeFile(sheets, path, writeOptions);
     return;
@@ -41,7 +41,7 @@ function toFileBytes(sheets, options) {
 
 // The library recognizes the other formats by their content, whatever the extension says.
 async function openFile(path, options) {
-  const readOptions = toReadOptions(withFormat(options, extensionOf(path) === ".csv" ? "csv" : undefined));
+  const readOptions = toReadOptions(options, extensionOf(path) === ".csv" ? "csv" : undefined);
   if (readOptions.encoding === null) {
     return createWorkbook(openNativeFile(path, readOptions));
   }
@@ -69,10 +69,6 @@ async function fileCall(code, call) {
   } catch (error) {
     throw new ExcelReaderError(code, error.message, { cause: error });
   }
-}
-
-function withFormat(options, format) {
-  return format === undefined || options?.format !== undefined ? options : { ...options, format };
 }
 
 function extensionOf(path) {

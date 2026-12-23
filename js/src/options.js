@@ -14,8 +14,8 @@ const COMMA = 44;
 const DOUBLE_QUOTE = 34;
 const BYTE_ORDER_MARK = [0xef, 0xbb, 0xbf];
 
-/** Validates OpenOptions. In the numbers of the result, as in the ABI, 0 means "not given". */
-export function toReadOptions(options) {
+/** Validates OpenOptions, whose format defaults to `defaultFormat`. In the numbers of the result, as in the ABI, 0 means "not given". */
+export function toReadOptions(options, defaultFormat = "auto") {
   const { format, csv, limits, verifyZipChecksums, password } = fields(options, "options", [
     "format",
     "csv",
@@ -23,7 +23,7 @@ export function toReadOptions(options) {
     "verifyZipChecksums",
     "password",
   ]);
-  const readFormat = toFormat(format, READ_FORMATS);
+  const readFormat = toFormat(format ?? defaultFormat, READ_FORMATS);
   const { delimiter, quote, encoding } = csvFields(csv, readFormat, ["delimiter", "quote", "encoding"]);
   const sniff = delimiter === "auto";
   if (sniff && quote !== undefined) {
@@ -40,10 +40,10 @@ export function toReadOptions(options) {
   };
 }
 
-/** Validates WriteOptions. */
-export function toWriteOptions(options) {
+/** Validates WriteOptions, whose format defaults to `defaultFormat`. */
+export function toWriteOptions(options, defaultFormat = "xlsx") {
   const { format, csv, password } = fields(options, "options", ["format", "csv", "password"]);
-  const writeFormat = toFormat(format, WRITE_FORMATS);
+  const writeFormat = toFormat(format ?? defaultFormat, WRITE_FORMATS);
   const { delimiter, quote, bom } = csvFields(csv, writeFormat, ["delimiter", "quote", "bom"]);
   if (password !== undefined && !PROTECTED_FORMATS.includes(writeFormat)) {
     throw new TypeError(`Only ${PROTECTED_FORMATS.join(" and ")} can be written with a password; got ${writeFormat}.`);
@@ -88,8 +88,8 @@ export function fields(value, name, known) {
   if (value === undefined || value === null) {
     return {};
   }
-  if (typeof value !== "object") {
-    throw new TypeError(`${name} must be an object.`);
+  if (typeof value !== "object" || Symbol.iterator in value) {
+    throw new TypeError(`${name} must be an object with named properties.`);
   }
   const unknown = Object.keys(value).find((key) => !known.includes(key));
   if (unknown !== undefined) {
@@ -107,11 +107,10 @@ function csvFields(csv, format, known) {
 }
 
 function toFormat(format, formats) {
-  const chosen = format ?? formats[0];
-  if (!formats.includes(chosen)) {
-    throw new TypeError(`format must be one of ${formats.join(", ")}; got ${chosen}.`);
+  if (!formats.includes(format)) {
+    throw new TypeError(`format must be one of ${formats.join(", ")}; got ${format}.`);
   }
-  return chosen;
+  return format;
 }
 
 function toDialect(delimiter, quote) {

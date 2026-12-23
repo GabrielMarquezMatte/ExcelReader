@@ -6,15 +6,17 @@ import { decodeRows } from "./rows.js";
 const VISIBILITIES = ["visible", "hidden", "veryHidden"];
 // XL_TABLE_SHEET(table) in excelreader.h.
 const FIRST_TABLE_SOURCE = -2;
+const MAX_BYTES = 2 ** 31 - 1;
 
 export function toBytes(data) {
-  if (data instanceof Uint8Array) {
-    return data;
+  if (!(data instanceof Uint8Array || data instanceof ArrayBuffer)) {
+    throw new TypeError("data must be a Uint8Array or an ArrayBuffer.");
   }
-  if (data instanceof ArrayBuffer) {
-    return new Uint8Array(data);
+  // Both engines take the length as an int32, and a longer one would wrap around.
+  if (data.byteLength > MAX_BYTES) {
+    throw new RangeError("data must be smaller than 2 GB.");
   }
-  throw new TypeError("data must be a Uint8Array or an ArrayBuffer.");
+  return data instanceof ArrayBuffer ? new Uint8Array(data) : data;
 }
 
 /** Wraps an engine, closing it when the workbook cannot be read. */
