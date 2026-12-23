@@ -120,6 +120,7 @@ XLSX, XLSB, XLS and CSV without a .NET runtime installed.
 - Python package: `pip install excelreader-native` — see [`python/README.md`](python/README.md).
 - C++ package: header-only CMake wrapper, `xl::Workbook`/`xl::parse_sheet`/`xl::write_sheet` over the same ABI — see [`cpp/README.md`](cpp/README.md).
 - Rust crate: safe `Workbook`/`parse_sheet`/`write_sheet` bindings, downloadable via `cargo add excelreader` — see [`rust/excelreader/README.md`](rust/excelreader/README.md).
+- JavaScript package: the same library in Node.js, and a WebAssembly build of the readers and writers in the browser — see [`js/README.md`](js/README.md).
 
 ```python
 from excelreader import open_workbook

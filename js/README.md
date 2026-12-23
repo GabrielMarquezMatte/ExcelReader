@@ -172,7 +172,8 @@ The browser tests need Chrome, found in its usual place or through `CHROME_PATH`
 NetWasm toolchain from NuGet.
 
 `npm run stage -- <version> <native-dir> <output-dir>` lays out the packages to publish.
-`<native-dir>` holds the `excelreader-native-*` files of a GitHub release.
+`<native-dir>` holds the `excelreader-native-*` files of a GitHub release. `npm run smoke -- <output-dir>` then
+installs the result in an empty project and uses it. The release workflow does both and publishes.
 
 To run the benchmark, set `EXCELREADER_NATIVE_LIB` as for the tests:
 
