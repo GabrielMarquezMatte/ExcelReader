@@ -6,6 +6,10 @@ export class ExcelReaderError extends Error {
   }
 }
 
+export function closed() {
+  return new ExcelReaderError("CLOSED", "The workbook is closed.");
+}
+
 export function passwordRequired() {
   return new ExcelReaderError("PASSWORD_REQUIRED", "The workbook is encrypted, and this package cannot decrypt it.");
 }

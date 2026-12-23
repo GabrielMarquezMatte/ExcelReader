@@ -57,6 +57,28 @@ export const scenarios = {
     };
   },
 
+  async batches({ openWorkbook }, load) {
+    const workbook = await openWorkbook(await load("RealExcel.xlsx"));
+    const batches = await collect(workbook.batches(0, { rows: 40 }));
+    const whole = await workbook.rows();
+    const pending = workbook.rows().catch(({ code }) => code);
+    await workbook.close();
+
+    const tables = await openWorkbook(await load("tests/ExcelReader.Tests/data/tables/tables.xlsx"));
+    const sources = [tables.sheets[0], tables.sheets[1], tables.tables[0]];
+    const [first, second, table] = await Promise.all(sources.map((source) => collect(tables.batches(source, { rows: 1 }))));
+    const result = {
+      lengths: batches.map((batch) => batch.length),
+      sameRows: same(batches.flat(), whole),
+      sameSheets: same(first.flat(), await tables.rows(0)) && same(second.flat(), await tables.rows(1)),
+      table: table.flat(),
+      emptyCsv: await firstBatches(openWorkbook, new Uint8Array(), { format: "csv" }),
+      closedWhileReading: ["CLOSED", "array"].includes(Array.isArray(await pending) ? "array" : await pending),
+    };
+    await tables.close();
+    return result;
+  },
+
   async limits({ openWorkbook }, load) {
     const bytes = await load("RealExcel.xlsx");
     const longField = new TextEncoder().encode(`"${"x".repeat(300_000)}"""`);
@@ -78,6 +100,25 @@ export const scenarios = {
     return codes;
   },
 };
+
+async function collect(iterable) {
+  const items = [];
+  for await (const item of iterable) {
+    items.push(item);
+  }
+  return items;
+}
+
+async function firstBatches(openWorkbook, bytes, options) {
+  const workbook = await openWorkbook(bytes, options);
+  const batches = await collect(workbook.batches());
+  await workbook.close();
+  return batches;
+}
+
+function same(left, right) {
+  return left.length > 0 && JSON.stringify(left) === JSON.stringify(right);
+}
 
 /** One of everything a sheet can carry besides values. */
 export const STYLED_SHEET = {

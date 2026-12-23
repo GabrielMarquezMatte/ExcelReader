@@ -1,4 +1,5 @@
-import { ExcelReaderError } from "./errors.js";
+import { closed } from "./errors.js";
+import { toBatchRows } from "./options.js";
 import { toRecords } from "./records.js";
 import { decodeRows } from "./rows.js";
 
@@ -48,6 +49,7 @@ export function toTable(name, info, sheetNames) {
 class Workbook {
   #engine;
   #date1904;
+  #cursors = new Set();
 
   constructor(engine, sheets, tables, date1904) {
     this.#engine = engine;
@@ -57,11 +59,9 @@ class Workbook {
   }
 
   async rows(source = 0) {
-    if (this.#engine === null) {
-      throw new ExcelReaderError("CLOSED", "The workbook is closed.");
-    }
     const { index, firstColumn } = this.#resolve(source);
-    return decodeRows(await this.#engine.readRows(index), this.#date1904, firstColumn);
+    const blob = await this.#untilClosed(() => this.#engine.readRows(index));
+    return decodeRows(blob, this.#date1904, firstColumn);
   }
 
   async records(source = 0) {
@@ -72,10 +72,50 @@ class Workbook {
   async close() {
     const engine = this.#engine;
     this.#engine = null;
+    this.#cursors.forEach((cursor) => cursor.close());
     engine?.close();
   }
 
+  // Not a generator itself, so that a wrong argument fails here instead of at the first batch.
+  batches(source = 0, options) {
+    const rows = toBatchRows(options);
+    return this.#readBatches(this.#resolve(source), rows);
+  }
+
+  async *#readBatches({ index, firstColumn }, rows) {
+    const cursor = await this.#untilClosed(() => this.#engine.openCursor(index));
+    this.#cursors.add(cursor);
+    try {
+      let blob = await this.#untilClosed(() => cursor.next(rows));
+      while (blob !== null) {
+        yield decodeRows(blob, this.#date1904, firstColumn);
+        blob = await this.#untilClosed(() => cursor.next(rows));
+      }
+    } finally {
+      this.#cursors.delete(cursor);
+      cursor.close();
+    }
+  }
+
+  /** Runs a call to the engine. Closing the workbook meanwhile makes it fail with CLOSED. */
+  async #untilClosed(call) {
+    this.#requireOpen();
+    try {
+      return await call();
+    } catch (error) {
+      this.#requireOpen();
+      throw error;
+    }
+  }
+
+  #requireOpen() {
+    if (this.#engine === null) {
+      throw closed();
+    }
+  }
+
   #resolve(source) {
+    this.#requireOpen();
     const table = this.tables.indexOf(source);
     if (table >= 0) {
       return { index: FIRST_TABLE_SOURCE - table, firstColumn: source.firstColumn };

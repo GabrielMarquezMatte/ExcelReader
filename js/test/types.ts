@@ -14,6 +14,10 @@ const records: Record<string, CellValue>[] = await workbook.records(table);
 await workbook.rows();
 await workbook.rows(0);
 await workbook.records("Data");
+for await (const batch of workbook.batches(sheet, { rows: 500 })) {
+  const row: Row = batch[0];
+  console.log(row);
+}
 await workbook.close();
 
 const bytes: Uint8Array = await writeWorkbook([{ name: sheet.name, rows }], {

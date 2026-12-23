@@ -59,6 +59,14 @@ const EXPECTED = {
     derived: [["a", "b"], [1, "x"], [null, "y"]],
     chosen: [["x"], ["y"]],
   },
+  batches: {
+    lengths: [40, 40, 21],
+    sameRows: true,
+    sameSheets: true,
+    table: [["Product", "Qty", "Price"], ["Pen", 10, 2.5], ["Notebook", 4, 18.9], ["Pencil", 25, 1.2]],
+    emptyCsv: [],
+    closedWhileReading: true,
+  },
   limits: {
     maxCellBytes: "READ_FAILED",
     maxZipEntries: "READ_FAILED",

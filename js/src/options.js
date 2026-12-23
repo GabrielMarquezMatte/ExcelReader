@@ -1,5 +1,6 @@
 const WRITE_FORMATS = ["xlsx", "xlsb", "xls", "csv"];
 const READ_FORMATS = ["auto", ...WRITE_FORMATS];
+const DEFAULT_BATCH_ROWS = 1000;
 const MAX_INT32 = 2 ** 31 - 1;
 const LIMITS = {
   maxTotalDecompressedBytes: Number.MAX_SAFE_INTEGER,
@@ -41,6 +42,12 @@ export function toWriteOptions(options) {
   const writeFormat = toFormat(format, WRITE_FORMATS);
   const { delimiter, quote, bom } = csvFields(csv, writeFormat, ["delimiter", "quote", "bom"]);
   return { format: writeFormat, ...toDialect(delimiter, quote), bom: toBoolean(bom, "csv.bom", false) };
+}
+
+/** Validates BatchOptions and returns the rows per batch. */
+export function toBatchRows(options) {
+  const { rows = DEFAULT_BATCH_ROWS } = fields(options, "options", ["rows"]);
+  return toPositiveInteger(rows, "rows", MAX_INT32);
 }
 
 /** Converts a text file to the UTF-8 the engines read. */
@@ -127,11 +134,12 @@ function toLimits(limits) {
 }
 
 function toLimit(value, name, max) {
-  if (value === undefined) {
-    return 0;
-  }
+  return value === undefined ? 0 : toPositiveInteger(value, `limits.${name}`, max);
+}
+
+function toPositiveInteger(value, name, max) {
   if (!Number.isInteger(value) || value < 1 || value > max) {
-    throw new RangeError(`limits.${name} must be an integer from 1 to ${max}.`);
+    throw new RangeError(`${name} must be an integer from 1 to ${max}.`);
   }
   return value;
 }

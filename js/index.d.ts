@@ -73,6 +73,11 @@ export interface Table {
 /** A sheet by zero-based index, by name ignoring case or from `sheets`, or a table from `tables`. */
 export type Source = number | string | Sheet | Table;
 
+export interface BatchOptions {
+  /** The most rows a batch has. Defaults to 1000. */
+  rows?: number;
+}
+
 export interface Workbook {
   /** The sheets in workbook order, hidden ones included. A CSV has one sheet, named `""`. */
   readonly sheets: readonly Sheet[];
@@ -89,6 +94,11 @@ export interface Workbook {
    * has every key, with `null` for an empty cell. Rows and columns with no value are left out.
    */
   records(source?: Source): Promise<Record<string, CellValue>[]>;
+  /**
+   * Reads like `rows`, a batch at a time, without holding the whole sheet in memory. Closing the workbook
+   * ends a running loop with `CLOSED`.
+   */
+  batches(source?: Source, options?: BatchOptions): AsyncGenerator<Row[], void, undefined>;
   /** Releases the workbook. Safe to call twice. */
   close(): Promise<void>;
 }

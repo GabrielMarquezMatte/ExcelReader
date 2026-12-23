@@ -13,7 +13,10 @@ namespace ExcelReader.Wasm
         // XL_TABLE_SHEET(table) in excelreader.h: tables take the sheet indexes below -1.
         private const int FirstTableSheet = -2;
 
+        private static readonly Dictionary<int, IExcelRowEnumerator> Cursors = [];
+
         private static IExcelWorkbook? _workbook;
+        private static int _lastCursor;
 
         private static IExcelWorkbook Workbook
         {
@@ -107,15 +110,57 @@ namespace ExcelReader.Wasm
         [JSExport("readRows")]
         public static byte[] ReadRows(int source)
         {
+            using IExcelRowEnumerator rows = OpenSource(source).GetEnumerator();
+            return ReadBlob(rows, int.MaxValue, out _);
+        }
+
+        /// <summary>Starts reading a sheet, or a table, in batches.</summary>
+        /// <param name="source">A sheet index, or <c>-2 - index</c> for a table.</param>
+        /// <returns>The cursor to give <see cref="ReadBatch"/> and <see cref="CloseCursor"/>.</returns>
+        [JSExport("openCursor")]
+        public static int OpenCursor(int source)
+        {
+            _lastCursor++;
+            Cursors.Add(_lastCursor, OpenSource(source).GetEnumerator());
+            return _lastCursor;
+        }
+
+        /// <summary>Reads the next rows in the layout of <see cref="ReadRows"/>. Empty when none are left.</summary>
+        [JSExport("readBatch")]
+        public static byte[] ReadBatch(int cursor, int maxRows)
+        {
+            byte[] blob = ReadBlob(Cursors[cursor], maxRows, out int rowCount);
+            return rowCount == 0 ? [] : blob;
+        }
+
+        /// <summary>Ends a reading in batches.</summary>
+        [JSExport("closeCursor")]
+        public static void CloseCursor(int cursor)
+        {
+            if (Cursors.Remove(cursor, out IExcelRowEnumerator? rows))
+            {
+                rows.Dispose();
+            }
+        }
+
+        /// <summary>Writes a workbook from the operation stream of js/src/operations.js.</summary>
+        [JSExport("write")]
+        public static Task<byte[]> WriteAsync(byte[] operations, string format, int delimiter, int quote)
+        {
+            return LazyModule.LoadAsync("writer", () => WorkbookOperations.Write(operations, format, delimiter, quote));
+        }
+
+        private static byte[] ReadBlob(IExcelRowEnumerator rows, int maxRows, out int rowCount)
+        {
             using var output = new MemoryStream();
             Span<byte> header = stackalloc byte[sizeof(int)];
             output.Write(header);
 
             byte[] scratch = [];
-            int rowCount = 0;
-            foreach (Row row in OpenSource(source))
+            rowCount = 0;
+            while (rowCount < maxRows && rows.MoveNext())
             {
-                int length = RowBlob.Serialize(row, ref scratch);
+                int length = RowBlob.Serialize(rows.Current, ref scratch);
                 BinaryPrimitives.WriteInt32LittleEndian(header, length);
                 output.Write(header);
                 output.Write(scratch, 0, length);
@@ -125,13 +170,6 @@ namespace ExcelReader.Wasm
             byte[] blob = output.ToArray();
             BinaryPrimitives.WriteInt32LittleEndian(blob, rowCount);
             return blob;
-        }
-
-        /// <summary>Writes a workbook from the operation stream of js/src/operations.js.</summary>
-        [JSExport("write")]
-        public static Task<byte[]> WriteAsync(byte[] operations, string format, int delimiter, int quote)
-        {
-            return LazyModule.LoadAsync("writer", () => WorkbookOperations.Write(operations, format, delimiter, quote));
         }
 
         private static IExcelSheet OpenSource(int source)

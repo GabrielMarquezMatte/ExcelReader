@@ -25,6 +25,7 @@ export async function openWorkbook(data, options) {
     tables: () => readTables(worker),
     isDate1904: () => read(worker.isDate1904()),
     readRows: (source) => read(worker.readRows(source)),
+    openCursor: (source) => openCursor(worker, source),
     close: () => worker.terminate(),
   });
 }
@@ -55,6 +56,18 @@ function openArguments(options) {
     options.maxZipEntries,
     Number(options.verifyZipChecksums),
   ];
+}
+
+async function openCursor(worker, source) {
+  const cursor = await read(worker.openCursor(source));
+  return {
+    async next(maxRows) {
+      const blob = await read(worker.readBatch(cursor, maxRows));
+      return blob.length === 0 ? null : blob;
+    },
+    // Fails when the worker has ended, which closed the cursor.
+    close: () => worker.closeCursor(cursor).catch(() => {}),
+  };
 }
 
 async function readSheets(worker) {

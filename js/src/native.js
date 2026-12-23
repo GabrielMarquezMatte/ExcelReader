@@ -1,18 +1,22 @@
 // Binds src/ExcelReader.Native/include/excelreader.h.
 import { createRequire } from "node:module";
+import { setImmediate } from "node:timers/promises";
 import koffi from "koffi";
-import { ExcelReaderError, passwordRequired } from "./errors.js";
+import { ExcelReaderError, closed, passwordRequired } from "./errors.js";
 import { writeSheets } from "./sheets.js";
 import { toSheet, toTable } from "./workbook.js";
 
 const ABI_VERSION = 7;
 const XL_OK = 0;
+const XL_EOF = -1;
 const XL_BUFFER_TOO_SMALL = -2;
 const XL_STATUS_PASSWORD_REQUIRED = -6;
 const XL_T_STRING = 0;
 const XL_OPT_FALSE = 1;
 const XL_OPT_TRUE = 2;
 const TABLE_INFO_FIELDS = 7;
+const BATCH_BYTES = 256 * 1024;
+const INT32 = 4;
 const FORMATS = { auto: 0, xls: 1, xlsx: 2, xlsb: 3, csv: 4 };
 const LIBRARY_FILES = {
   win32: "ExcelReader.Native.dll",
@@ -32,6 +36,7 @@ export function openNative(bytes, options) {
     tables: () => tables(handle),
     isDate1904: () => readInt((output) => api.isDate1904(handle, output)) !== 0,
     readRows: (source) => readRows(handle, source),
+    openCursor: (source) => openCursor(handle, source),
     close: () => api.close(handle),
   };
 }
@@ -216,6 +221,7 @@ function load() {
     tableInfoAt: bind("xl_table_info_at", "void *", "int32", "int32 *"),
     isDate1904: bind("xl_is_date1904", "void *", outInt),
     rowsOpen: bind("xl_rows_open", "void *", "int32", outPointer),
+    rowsNext: bind("xl_rows_next", "void *", "uint8 *", "int32", outInt),
     rowsReadAllBlob: bind("xl_rows_read_all_blob", "void *", "uint8 *", "int32", outInt),
     rowsClose: bind("xl_rows_close", "void *"),
     openWriter: bind("xl_open_write_handle_to_memory", "int32", koffi.pointer(writeOptions), outPointer),
@@ -283,6 +289,61 @@ function names(handle, countOf, nameAt) {
   return Array.from({ length: count }, (_, i) =>
     readBuffer(256, (...buffer) => nameAt(handle, i, ...buffer)).toString("utf8"),
   );
+}
+
+function openCursor(workbook, source) {
+  const output = [null];
+  check(api.rowsOpen(workbook, source, output));
+  let cursor = output[0];
+  let buffer = Buffer.allocUnsafe(BATCH_BYTES);
+  return {
+    async next(maxRows) {
+      // Without this, a loop over the batches would keep every other request waiting until its end.
+      await setImmediate();
+      if (cursor === null) {
+        throw closed();
+      }
+      const batch = readBatch(cursor, maxRows, buffer);
+      buffer = batch.buffer;
+      return batch.rowCount === 0 ? null : buffer.subarray(0, batch.length);
+    },
+    close() {
+      if (cursor !== null) {
+        api.rowsClose(cursor);
+        cursor = null;
+      }
+    },
+  };
+}
+
+/** Fills `buffer`, or a larger copy, in the layout of xl_rows_read_all_blob. */
+function readBatch(cursor, maxRows, buffer) {
+  const written = [0];
+  let length = INT32;
+  let rowCount = 0;
+  while (rowCount < maxRows) {
+    const start = length + INT32;
+    const status = api.rowsNext(cursor, buffer.subarray(start), Math.max(buffer.length - start, 0), written);
+    if (status === XL_EOF) {
+      break;
+    }
+    if (status === XL_BUFFER_TOO_SMALL) {
+      buffer = grow(buffer, start + written[0]);
+      continue;
+    }
+    check(status);
+    buffer.writeInt32LE(written[0], length);
+    length = start + written[0];
+    rowCount++;
+  }
+  buffer.writeInt32LE(rowCount, 0);
+  return { buffer, length, rowCount };
+}
+
+function grow(buffer, required) {
+  const grown = Buffer.allocUnsafe(Math.max(required, buffer.length * 2));
+  buffer.copy(grown);
+  return grown;
 }
 
 function readRows(handle, source) {

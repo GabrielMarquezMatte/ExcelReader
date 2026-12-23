@@ -36,6 +36,22 @@ In Node.js the bytes come from `readFile(path)`; in a browser, from `file.arrayB
 - Error cells become `CellError` objects, with the text in `code`.
 - Encrypted workbooks fail with `PASSWORD_REQUIRED`: this package cannot decrypt them.
 
+### Large sheets
+
+```js
+for await (const rows of workbook.batches("Totals", { rows: 5000 })) {
+  await save(rows); // up to 5000 rows; 1000 by default
+}
+```
+
+`batches()` never holds the whole sheet, and other work runs between one batch and the next. Leaving the
+loop early is fine. For the 60,000 rows of the [comparison](#comparison-with-other-packages) below:
+
+| | Node.js, time | Node.js, added memory | Chrome, time | Chrome, longest page freeze |
+| --- | --- | --- | --- | --- |
+| `rows()` | 126 ms | 84 MB | 579 ms | 258 ms |
+| `batches()` | 148 ms | 26 MB | 622 ms | 63 ms |
+
 ### Writing
 
 ```js
@@ -118,8 +134,8 @@ first `writeWorkbook` call.
 
 **Node.js.** The native library comes from an `@excelreader/native-*` optional dependency, for Windows
 x64, macOS (x64, arm64) and Linux (glibc and musl, x64 and arm64). x64 needs a CPU with AVX2; the
-process aborts on an older one. Reading and writing block the event loop, so handle large workbooks in
-a `worker_threads` worker. Server bundlers must leave `excelreader` external, because it loads a native file.
+process aborts on an older one. `rows()`, `records()` and writing block the event loop: read large sheets
+with `batches()`, and write large workbooks in a `worker_threads` worker. Server bundlers must leave `excelreader` external, because it loads a native file.
 
 ## Comparison with other packages
 
