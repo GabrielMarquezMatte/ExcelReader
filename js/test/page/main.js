@@ -12,6 +12,7 @@ for (const format of WRITE_FORMATS) {
   results.written[format] = Array.from(await writeWorkbook(sheetsFor(format), { format }));
 }
 results.writeError = await writeWorkbook([{ rows: [[Infinity]] }]).catch(describe);
+results.pathError = await openWorkbook("RealExcel.xlsx").catch(describe);
 for (const [name, run] of Object.entries(scenarios)) {
   results.scenarios[name] = await run(api, load).catch(describe);
 }

@@ -35,7 +35,7 @@ test("accepts an ArrayBuffer and rejects anything else", async () => {
   const workbook = await openWorkbook(new Uint8Array(read("RealExcel.xlsb")).buffer);
   assert.equal((await workbook.rows()).length, 101);
   await workbook.close();
-  await assert.rejects(openWorkbook("RealExcel.xlsx"), TypeError);
+  await assert.rejects(openWorkbook([1, 2]), TypeError);
   await assert.rejects(openWorkbook(new Uint8Array(), { format: "ods" }), TypeError);
 });
 

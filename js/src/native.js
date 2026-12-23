@@ -28,8 +28,17 @@ let api;
 
 export function openNative(bytes, options) {
   api ??= load();
+  return open((...rest) => api.openMemory(bytes, bytes.length, ...rest), options);
+}
+
+export function openNativeFile(path, options) {
+  api ??= load();
+  return open((...rest) => api.openFile(path, Buffer.byteLength(path), ...rest), options);
+}
+
+function open(call, options) {
   const workbook = [null];
-  check(api.openMemory(bytes, bytes.length, FORMATS[options.format], openOptions(options), workbook));
+  check(call(FORMATS[options.format], openOptions(options), workbook));
   const handle = workbook[0];
   return {
     sheets: () => sheets(handle),
@@ -43,13 +52,24 @@ export function openNative(bytes, options) {
 
 export function writeNative(sheets, options) {
   api ??= load();
+  return write(sheets, options, api.openWriter, writtenBytes);
+}
+
+export function writeNativeFile(sheets, path, options) {
+  api ??= load();
+  const openWriter = (...rest) => api.openFileWriter(path, Buffer.byteLength(path), ...rest);
+  write(sheets, options, openWriter, (handle) => checkWrite(api.closeWriter(handle)));
+}
+
+function write(sheets, options, openWriter, finish) {
   const writer = [null];
-  checkWrite(api.openWriter(FORMATS[options.format], writeOptions(options), writer));
+  checkWrite(openWriter(FORMATS[options.format], writeOptions(options), writer));
   const handle = writer[0];
   try {
     writeSheets(sheets, writerSink(handle));
-    return writtenBytes(handle);
+    return finish(handle);
   } finally {
+    // Refused, with no effect, once closeWriter has released the handle.
     api.abortWriter(handle);
   }
 }
@@ -212,6 +232,7 @@ function load() {
     writeOptionsSize: koffi.sizeof(writeOptions),
     cellStyleSize: koffi.sizeof(cellStyle),
     openMemory: bind("xl_open_memory", "const uint8 *", "int32", "int32", koffi.pointer(openOptions), outPointer),
+    openFile: bind("xl_open_file", "str", "int32", "int32", koffi.pointer(openOptions), outPointer),
     close: bind("xl_close", "void *"),
     sheetCount: bind("xl_sheet_count", "void *", outInt),
     sheetNameAt: bind("xl_sheet_name_at", "void *", "int32", "uint8 *", "int32", outInt),
@@ -225,6 +246,15 @@ function load() {
     rowsReadAllBlob: bind("xl_rows_read_all_blob", "void *", "uint8 *", "int32", outInt),
     rowsClose: bind("xl_rows_close", "void *"),
     openWriter: bind("xl_open_write_handle_to_memory", "int32", koffi.pointer(writeOptions), outPointer),
+    openFileWriter: bind(
+      "xl_open_write_handle",
+      "str",
+      "int32",
+      "int32",
+      koffi.pointer(writeOptions),
+      outPointer,
+    ),
+    closeWriter: bind("xl_close_write_handle", "void *"),
     startSheet: bind("xl_start_sheet", "void *", "str", "int32"),
     endSheet: bind("xl_end_sheet", "void *"),
     startRow: bind("xl_start_row", "void *"),

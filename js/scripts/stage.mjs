@@ -30,7 +30,7 @@ for (const target of NATIVE) {
   manifest.optionalDependencies[stageNative(target)] = version;
 }
 stagePackage("excelreader", manifest);
-for (const entry of ["README.md", "index.d.ts", "src", "wasm"]) {
+for (const entry of ["README.md", "index.d.ts", "node.d.ts", "src", "wasm"]) {
   cpSync(join(js, entry), join(outputDir, "excelreader", entry), { recursive: true });
 }
 

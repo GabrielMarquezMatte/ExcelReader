@@ -22,13 +22,20 @@
   "types": "./index.d.ts",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "browser": "./src/browser.js",
-      "node": "./src/node.js"
+      "node": {
+        "types": "./node.d.ts",
+        "default": "./src/node.js"
+      },
+      "browser": {
+        "types": "./index.d.ts",
+        "default": "./src/browser.js"
+      },
+      "types": "./index.d.ts"
     }
   },
   "files": [
     "index.d.ts",
+    "node.d.ts",
     "src",
     "wasm",
     "LICENSE",
@@ -42,7 +49,7 @@
     "stage": "node scripts/stage.mjs",
     "smoke": "node scripts/smoke.mjs",
     "test": "node --test test/*.test.js",
-    "test:types": "tsc -p test"
+    "test:types": "tsc -p test && tsc -p test/tsconfig.browser.json"
   },
   "dependencies": {
     "koffi": "^3.5.1"

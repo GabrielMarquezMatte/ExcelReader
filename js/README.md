@@ -24,7 +24,7 @@ await workbook.records(workbook.tables[0]); // the same, from an Excel table
 await workbook.close();
 ```
 
-In Node.js the bytes come from `readFile(path)`; in a browser, from `file.arrayBuffer()`.
+In a browser the bytes come from `file.arrayBuffer()`. Node.js also takes a [path](#files-in-nodejs).
 
 - `rows()` and `records()` take a sheet index, a sheet name, or an entry of `sheets` or `tables`, and read
   all of it into memory. A table is read without its totals row.
@@ -108,6 +108,21 @@ await writeWorkbook(sheets, { format: "csv", csv: { delimiter: ";", bom: true } 
 Files are read and written with commas and UTF-8 unless told otherwise. Excel in countries that write
 decimals with a comma saves and expects `;`. It also needs `bom: true` to read accented letters. Numbers are always
 written with a point, which that Excel takes for text: for a file people will open in Excel, write XLSX.
+
+### Files in Node.js
+
+```js
+import { openWorkbook, writeWorkbookFile } from "excelreader";
+
+const workbook = await openWorkbook("report.xlsx"); // or a file: URL
+await writeWorkbookFile("copy.xlsb", [{ name: "Copy", rows: await workbook.rows() }]);
+await workbook.close();
+```
+
+- The file is read as needed instead of all at once, and stays open until `close()`.
+- Reading recognizes the format by content, except for a path ending in `.csv`. Writing goes by the
+  extension. `format` overrides both.
+- `writeWorkbookFile` replaces an existing file only when the whole write succeeds.
 
 ### Limits
 

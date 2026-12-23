@@ -67,6 +67,7 @@ for (const name of Object.keys(PAGES)) {
     assert.equal(results[name][ENCRYPTED].code, "PASSWORD_REQUIRED");
     assert.equal(results[name].LICENSE.code, "READ_FAILED");
     assert.equal(results[name].writeError.code, "WRITE_FAILED");
+    assert.equal(results[name].pathError.name, "TypeError");
   });
 }
 
