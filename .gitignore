@@ -522,3 +522,6 @@ tests/ExcelReader.NetFramework.PackageSmoke/nuget-cache/
 
 # WebAssembly module copied into the npm package by js/scripts/build-wasm.mjs
 js/wasm/
+
+# Workbooks saved by js/bench/fixtures.ps1
+js/bench/fixtures/

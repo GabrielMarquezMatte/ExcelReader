@@ -66,6 +66,41 @@ x64, macOS (x64, arm64) and Linux (glibc and musl, x64 and arm64). x64 needs a C
 process aborts on an older one. Reading and writing block the event loop, so handle large workbooks in
 a `worker_threads` worker. Server bundlers must leave `excelreader` external, because it loads a native file.
 
+## Comparison with other packages
+
+Median of 5 rounds over one generated workbook of 60,000 rows by 10 columns, saved by Excel for the
+reading tests. Every package read the same values, and every file written was read back and checked.
+Measured on 2026-12-23 on a Ryzen 7 5700X with Windows 10 and Node.js 26; other data and machines will
+give other ratios.
+
+**Node.js**
+
+| Package | Read XLSX | Read XLSB | Read XLS | Write XLSX | Added memory, read / write | File written |
+| --- | --- | --- | --- | --- | --- | --- |
+| excelreader | 141 ms | 119 ms | 120 ms | 109 ms | 83 / 34 MB | 2.5 MB |
+| [hucre](https://www.npmjs.com/package/hucre) 1.4.0 | 789 ms | – | 252 ms | 682 ms | 256 / 289 MB | 3.3 MB |
+| [read-excel-file](https://www.npmjs.com/package/read-excel-file) 9.3.32, [write-excel-file](https://www.npmjs.com/package/write-excel-file) 4.1.23 | 823 ms | – | – | 1056 ms | 174 / 190 MB | 4.1 MB |
+| [SheetJS CE](https://docs.sheetjs.com) 0.20.3 | 1194 ms | 384 ms | 1600 ms | 1065 ms | 190 / 355 MB | 8.1 MB |
+| [ExcelJS](https://www.npmjs.com/package/exceljs) 4.4.0 | 1383 ms | – | – | 2391 ms | 438 / 803 MB | 3.4 MB |
+
+**Chrome, XLSX**
+
+| Package | Read | Write | Longest page freeze, read / write | Download (Brotli) |
+| --- | --- | --- | --- | --- |
+| excelreader | 549 ms | 334 ms | 291 / 116 ms | 439 KB |
+| hucre | 596 ms | 577 ms | 658 / 650 ms | 81 KB |
+| read-excel-file, write-excel-file | 730 ms | 1569 ms | 623 / 945 ms | 33 KB |
+| SheetJS CE | 910 ms | 858 ms | 1001 / 887 ms | 127 KB |
+| ExcelJS | 1074 ms | 2030 ms | 591 / 1167 ms | 196 KB |
+
+- The Node.js rows compare native code with JavaScript, so `excelreader` needs a binary for your
+  platform there, and the others do not.
+- The download covers reading and writing. A page that only reads downloads 334 KB of `excelreader`.
+- The work is values only. ExcelJS and hucre also handle styles, images and tables, which this package
+  does not. For a page that reads small XLSX files, a smaller package is the better choice.
+
+`bench` holds the benchmark; see [Development](#development) to run it.
+
 ## Development
 
 ```bash
@@ -82,3 +117,13 @@ solution does not download its toolchain.
 
 `npm run stage -- <version> <native-dir> <output-dir>` lays out the packages to publish.
 `<native-dir>` holds the `excelreader-native-*` files of a GitHub release.
+
+To run the benchmark, set `EXCELREADER_NATIVE_LIB` as for the tests:
+
+```bash
+cd bench
+npm install
+pwsh fixtures.ps1     # saves the workbooks to read; needs Excel on Windows
+npm run bench:node    # both take package names to measure fewer: -- hucre sheetjs
+npm run bench:browser
+```
