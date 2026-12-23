@@ -1,0 +1,192 @@
+// Binds src/ExcelReader.Native/include/excelreader.h.
+import { createRequire } from "node:module";
+import koffi from "koffi";
+import { ExcelReaderError, passwordRequired } from "./errors.js";
+import { writeSheets } from "./sheets.js";
+
+const ABI_VERSION = 7;
+const XL_OK = 0;
+const XL_BUFFER_TOO_SMALL = -2;
+const XL_STATUS_PASSWORD_REQUIRED = -6;
+const XL_T_STRING = 0;
+const FORMATS = { auto: 0, xls: 1, xlsx: 2, xlsb: 3, csv: 4 };
+const LIBRARY_FILES = {
+  win32: "ExcelReader.Native.dll",
+  darwin: "ExcelReader.Native.dylib",
+  linux: "ExcelReader.Native.so",
+};
+
+let api;
+
+export function openNative(bytes, format) {
+  api ??= load();
+  const workbook = [null];
+  check(api.openMemory(bytes, bytes.length, FORMATS[format], null, workbook));
+  const handle = workbook[0];
+  return {
+    sheetNames: () => sheetNames(handle),
+    isDate1904: () => readInt(api.isDate1904, handle) !== 0,
+    readRows: (sheet) => readRows(handle, sheet),
+    close: () => api.close(handle),
+  };
+}
+
+export function writeNative(sheets, format) {
+  api ??= load();
+  const writer = [null];
+  checkWrite(api.openWriter(FORMATS[format], null, writer));
+  const handle = writer[0];
+  try {
+    writeSheets(sheets, writerSink(handle));
+    return writtenBytes(handle);
+  } finally {
+    api.abortWriter(handle);
+  }
+}
+
+function writerSink(handle) {
+  return {
+    startSheet: (name) => checkWrite(api.startSheet(handle, name, Buffer.byteLength(name))),
+    endSheet: () => checkWrite(api.endSheet(handle)),
+    startRow: () => checkWrite(api.startRow(handle)),
+    endRow: () => checkWrite(api.endRow(handle)),
+    empty: () => checkWrite(api.writeNull(handle, XL_T_STRING)),
+    string: (value) => checkWrite(api.writeString(handle, value, Buffer.byteLength(value))),
+    number: (value) => checkWrite(api.writeFloat64(handle, value)),
+    boolean: (value) => checkWrite(api.writeBool(handle, value ? 1 : 0)),
+    date: (milliseconds) => checkWrite(api.writeTimestamp(handle, BigInt(milliseconds) * 1000n)),
+  };
+}
+
+function writtenBytes(handle) {
+  const buffer = {};
+  checkWrite(api.writerBytes(handle, buffer));
+  try {
+    return new Uint8Array(koffi.view(buffer.data, Number(buffer.len))).slice();
+  } finally {
+    api.freeBuffer(buffer);
+  }
+}
+
+function load() {
+  const path = libraryPath();
+  const library = koffi.load(path);
+  const abiVersion = library.func("xl_abi_version", "int32", [])();
+  if (abiVersion !== ABI_VERSION) {
+    throw new ExcelReaderError("NATIVE_UNAVAILABLE", `${path} has ABI version ${abiVersion}; expected ${ABI_VERSION}.`);
+  }
+  const outPointer = koffi.out(koffi.pointer("void *"));
+  const outInt = koffi.out(koffi.pointer("int32"));
+  const buffer = koffi.struct({ data: "void *", len: "int64" });
+  const bind = (name, ...parameters) => library.func(name, "int32", parameters);
+  return {
+    openMemory: bind("xl_open_memory", "const uint8 *", "int32", "int32", "void *", outPointer),
+    close: bind("xl_close", "void *"),
+    sheetCount: bind("xl_sheet_count", "void *", outInt),
+    sheetNameAt: bind("xl_sheet_name_at", "void *", "int32", "uint8 *", "int32", outInt),
+    isDate1904: bind("xl_is_date1904", "void *", outInt),
+    rowsOpen: bind("xl_rows_open", "void *", "int32", outPointer),
+    rowsReadAllBlob: bind("xl_rows_read_all_blob", "void *", "uint8 *", "int32", outInt),
+    rowsClose: bind("xl_rows_close", "void *"),
+    openWriter: bind("xl_open_write_handle_to_memory", "int32", "void *", outPointer),
+    startSheet: bind("xl_start_sheet", "void *", "str", "int32"),
+    endSheet: bind("xl_end_sheet", "void *"),
+    startRow: bind("xl_start_row", "void *"),
+    endRow: bind("xl_end_row", "void *"),
+    writeNull: bind("xl_write_null", "void *", "int32"),
+    writeString: bind("xl_write_string", "void *", "str", "int32"),
+    writeFloat64: bind("xl_write_float64", "void *", "double"),
+    writeBool: bind("xl_write_bool", "void *", "int32"),
+    writeTimestamp: bind("xl_write_timestamp", "void *", "int64"),
+    writerBytes: bind("xl_write_handle_bytes", "void *", koffi.out(koffi.pointer(buffer))),
+    abortWriter: bind("xl_abort_write_handle", "void *"),
+    freeBuffer: library.func("xl_free_buffer", "void", [koffi.pointer(buffer)]),
+    lastError: bind("xl_last_error", "uint8 *", "int32", outInt),
+  };
+}
+
+function libraryPath() {
+  if (process.env.EXCELREADER_NATIVE_LIB) {
+    return process.env.EXCELREADER_NATIVE_LIB;
+  }
+  const name = `@excelreader/native-${platformName()}`;
+  try {
+    return createRequire(import.meta.url).resolve(`${name}/${LIBRARY_FILES[process.platform]}`);
+  } catch (error) {
+    throw new ExcelReaderError(
+      "NATIVE_UNAVAILABLE",
+      `${name} is not installed. Either this platform is not supported or optional dependencies were skipped.`,
+      { cause: error },
+    );
+  }
+}
+
+function platformName() {
+  const name = `${process.platform}-${process.arch}`;
+  if (process.platform !== "linux") {
+    return name;
+  }
+  const glibc = process.report.getReport().header.glibcVersionRuntime;
+  return `${name}-${glibc ? "gnu" : "musl"}`;
+}
+
+function sheetNames(handle) {
+  const names = [];
+  const count = readInt(api.sheetCount, handle);
+  for (let i = 0; i < count; i++) {
+    const name = readBuffer(256, (...buffer) => api.sheetNameAt(handle, i, ...buffer));
+    names.push(name.toString("utf8"));
+  }
+  return names;
+}
+
+function readRows(handle, sheet) {
+  const cursor = [null];
+  check(api.rowsOpen(handle, sheet, cursor));
+  try {
+    return readBuffer(4, (...buffer) => api.rowsReadAllBlob(cursor[0], ...buffer));
+  } finally {
+    api.rowsClose(cursor[0]);
+  }
+}
+
+function readInt(call, handle) {
+  const value = [0];
+  check(call(handle, value));
+  return value[0];
+}
+
+function readBuffer(capacity, call) {
+  const length = [0];
+  let buffer = Buffer.allocUnsafe(capacity);
+  let status = call(buffer, buffer.length, length);
+  if (status === XL_BUFFER_TOO_SMALL) {
+    buffer = Buffer.allocUnsafe(length[0]);
+    status = call(buffer, buffer.length, length);
+  }
+  check(status);
+  return buffer.subarray(0, length[0]);
+}
+
+function checkWrite(status) {
+  check(status, "WRITE_FAILED");
+}
+
+function check(status, code = "READ_FAILED") {
+  if (status === XL_OK) {
+    return;
+  }
+  if (status === XL_STATUS_PASSWORD_REQUIRED) {
+    throw passwordRequired();
+  }
+  throw new ExcelReaderError(code, lastError() || `The native library returned status ${status}.`);
+}
+
+function lastError() {
+  const length = [0];
+  const buffer = Buffer.allocUnsafe(4096);
+  if (api.lastError(buffer, buffer.length, length) !== XL_OK) {
+    return "";
+  }
+  return buffer.toString("utf8", 0, length[0]);
+}
