@@ -456,6 +456,8 @@ jobs:
   publish-npm:
     name: Publish to npm
     needs: [build, stage-npm, publish]
+    # Set to true once the packages exist on npm with a trusted publisher; until then it could only fail.
+    if: vars.NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
     permissions:
       id-token: write

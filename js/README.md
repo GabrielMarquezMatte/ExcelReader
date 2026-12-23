@@ -30,6 +30,8 @@ In a browser the bytes come from `file.arrayBuffer()`. Node.js also takes a [pat
   all of it into memory. A table is read without its totals row.
 - `records()` uses the first row as keys. A column without a header becomes `Column1`, `Column2` and so on
   by position, and a repeated header gains `_2`, `_3`.
+- JavaScript lists whole-number keys first, so a header such as `2024` moves to the front of a record, and of
+  the columns when records are written back. Use `rows()` or `columns` where the order matters.
 - `sheets` includes hidden sheets, with their `visibility`.
 - CSV has no signature to detect: pass `{ format: "csv" }`. See [CSV](#csv) for other delimiters and encodings.
 - Date cells become `Date` objects whose **UTC** fields hold the time shown in the sheet.
@@ -105,7 +107,7 @@ await openWorkbook(bytes, { format: "csv", csv: { delimiter: "auto" } }); // det
 await writeWorkbook(sheets, { format: "csv", csv: { delimiter: ";", bom: true } });
 ```
 
-Files are read and written with commas and UTF-8 unless told otherwise. Excel in countries that write
+Every CSV cell is read as a string. Files are read and written with commas and UTF-8 unless told otherwise. Excel in countries that write
 decimals with a comma saves and expects `;`. It also needs `bom: true` to read accented letters. Numbers are always
 written with a point, which that Excel takes for text: for a file people will open in Excel, write XLSX.
 
@@ -136,6 +138,8 @@ await workbook.close();
 - The file is read as needed instead of all at once, and stays open until `close()`.
 - Reading recognizes the format by content, except for a path ending in `.csv`. Writing goes by the
   extension. `format` overrides both.
+- In TypeScript with `"moduleResolution": "bundler"`, as in Next.js or SvelteKit, import from `excelreader/node`:
+  under that setting `excelreader` has only the functions a browser has.
 - `writeWorkbookFile` replaces an existing file only when the whole write succeeds. The new file takes the
   permissions of a file created in that directory, not those of the one it replaces.
 

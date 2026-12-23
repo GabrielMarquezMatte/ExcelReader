@@ -42,3 +42,12 @@ await writeWorkbook([{ rows: [[{ value: 1, style: { colour: "#FF0000" } }]] }]);
 
 // @ts-expect-error A sheet is an object, not its name.
 workbook.sheets[0].toUpperCase();
+
+interface Person {
+  name: string;
+  born: Date | null;
+}
+const people: Person[] = [];
+await writeWorkbook([{ rows: people }]);
+// @ts-expect-error A cell cannot hold a function.
+await writeWorkbook([{ rows: [[() => 1]] }]);

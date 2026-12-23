@@ -183,8 +183,10 @@ function load() {
   if (abiVersion !== ABI_VERSION) {
     throw new ExcelReaderError("NATIVE_UNAVAILABLE", `${path} has ABI version ${abiVersion}; expected ${ABI_VERSION}.`);
   }
-  const outPointer = koffi.out(koffi.pointer("void *"));
-  const outInt = koffi.out(koffi.pointer("int32"));
+  return bindFunctions(library, defineStructs());
+}
+
+function defineStructs() {
   const openOptions = koffi.struct({
     struct_size: "int32",
     csv_sniff_dialect: "int32",
@@ -239,6 +241,12 @@ function load() {
     bottom: border,
   });
   const buffer = koffi.struct({ data: "void *", len: "int64" });
+  return { openOptions, writeOptions, cellStyle, buffer };
+}
+
+function bindFunctions(library, { openOptions, writeOptions, cellStyle, buffer }) {
+  const outPointer = koffi.out(koffi.pointer("void *"));
+  const outInt = koffi.out(koffi.pointer("int32"));
   const bind = (name, ...parameters) => library.func(name, "int32", parameters);
   return {
     openOptionsSize: koffi.sizeof(openOptions),

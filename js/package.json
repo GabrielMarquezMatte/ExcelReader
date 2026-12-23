@@ -31,6 +31,10 @@
         "default": "./src/browser.js"
       },
       "types": "./index.d.ts"
+    },
+    "./node": {
+      "types": "./node.d.ts",
+      "default": "./src/node.js"
     }
   },
   "files": [

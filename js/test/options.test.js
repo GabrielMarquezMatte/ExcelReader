@@ -55,7 +55,7 @@ test("rejects an unknown option", () => {
 
 test("rejects a password that cannot be used, without repeating it", () => {
   const secret = "s3cret".repeat(50);
-  for (const password of ["", secret, 12345, null, {}]) {
+  for (const password of ["", secret, "s3cret\ud800", 12345, null, {}]) {
     for (const check of [toReadOptions, toWriteOptions]) {
       assert.throws(() => check({ password }), (error) => error instanceof TypeError && !/s3cret|12345/.test(error.message));
     }

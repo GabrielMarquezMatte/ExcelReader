@@ -210,6 +210,12 @@ export interface Column {
   style?: CellStyle;
 }
 
+/**
+ * An object with a {@link CellInput} in each property. The second form admits rows typed by an interface,
+ * whose properties TypeScript does not check here; a wrong value fails when it is written.
+ */
+export type ObjectRow = Readonly<Record<string, CellInput>> | (object & { readonly [Symbol.iterator]?: never });
+
 export interface SheetInput {
   /** Defaults to `Sheet1`, `Sheet2` and so on, by position. A CSV does not record it. */
   name?: string;
@@ -218,7 +224,7 @@ export interface SheetInput {
   /** For the header row that `columns` or object rows give. */
   headerStyle?: CellStyle;
   /** Either all arrays, or all objects. */
-  rows: Iterable<readonly CellInput[]> | Iterable<Readonly<Record<string, CellInput>>>;
+  rows: Iterable<readonly CellInput[]> | Iterable<ObjectRow>;
 }
 
 /** Writes a workbook to memory. A CSV takes exactly one sheet. */

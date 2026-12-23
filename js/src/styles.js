@@ -86,7 +86,7 @@ export class StyleTable {
       return cellStyle === undefined ? null : this.id(cellStyle);
     }
     const hasTime = value.getTime() % MS_PER_DAY !== 0;
-    if (cellStyle === undefined && (columnStyle === undefined ? !hasTime : columnStyle.numberFormat)) {
+    if (cellStyle === undefined && showsDate(columnStyle, hasTime)) {
       return null;
     }
     return this.id(cellStyle ?? columnStyle ?? NO_STYLE, hasTime ? DATE_TIME_FORMAT : DATE_FORMAT);
@@ -101,6 +101,14 @@ export class StyleTable {
     }
     return id;
   }
+}
+
+/** Whether a date shows as one in a column of this style. Without any style, the writer gives it a day format. */
+function showsDate(columnStyle, hasTime) {
+  if (columnStyle === undefined) {
+    return !hasTime;
+  }
+  return Boolean(columnStyle.numberFormat);
 }
 
 /** Validates a CellStyle and translates it to the fields of xl_cell_style. */

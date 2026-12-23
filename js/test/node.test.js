@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openWorkbook } from "excelreader";
+import * as api from "excelreader";
+import * as nodeApi from "excelreader/node";
 import { ENCRYPTED, read } from "./fixtures.js";
+
+const { openWorkbook } = api;
+
+test("excelreader/node is the same module", () => {
+  assert.equal(nodeApi.writeWorkbookFile, api.writeWorkbookFile);
+});
 
 test("reads typed cells", async () => {
   const workbook = await openWorkbook(read("RealExcel.xlsx"));

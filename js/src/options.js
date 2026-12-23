@@ -139,6 +139,10 @@ function toPassword(password) {
   if (typeof password !== "string" || password === "" || password.length > MAX_PASSWORD_LENGTH) {
     throw new TypeError(`password must be a string of 1 to ${MAX_PASSWORD_LENGTH} characters.`);
   }
+  // Encoding would replace half of a surrogate pair, and the file would take another password than this one.
+  if (!password.isWellFormed()) {
+    throw new TypeError("password must be well-formed Unicode text.");
+  }
   return password;
 }
 
