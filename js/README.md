@@ -182,25 +182,25 @@ give other ratios.
 
 | Package | Read XLSX | Read XLSB | Read XLS | Write XLSX | Added memory, read / write | File written |
 | --- | --- | --- | --- | --- | --- | --- |
-| excelreader | 141 ms | 119 ms | 120 ms | 109 ms | 83 / 34 MB | 2.5 MB |
-| [hucre](https://www.npmjs.com/package/hucre) 1.4.0 | 789 ms | – | 252 ms | 682 ms | 256 / 289 MB | 3.3 MB |
-| [read-excel-file](https://www.npmjs.com/package/read-excel-file) 9.3.32, [write-excel-file](https://www.npmjs.com/package/write-excel-file) 4.1.23 | 823 ms | – | – | 1056 ms | 174 / 190 MB | 4.1 MB |
-| [SheetJS CE](https://docs.sheetjs.com) 0.20.3 | 1194 ms | 384 ms | 1600 ms | 1065 ms | 190 / 355 MB | 8.1 MB |
-| [ExcelJS](https://www.npmjs.com/package/exceljs) 4.4.0 | 1383 ms | – | – | 2391 ms | 438 / 803 MB | 3.4 MB |
+| excelreader | 121 ms | 117 ms | 115 ms | 120 ms | 84 / 38 MB | 2.5 MB |
+| [hucre](https://www.npmjs.com/package/hucre) 1.4.0 | 800 ms | – | 259 ms | 664 ms | 253 / 289 MB | 3.3 MB |
+| [read-excel-file](https://www.npmjs.com/package/read-excel-file) 9.3.32, [write-excel-file](https://www.npmjs.com/package/write-excel-file) 4.1.23 | 826 ms | – | – | 1057 ms | 177 / 189 MB | 4.1 MB |
+| [SheetJS CE](https://docs.sheetjs.com) 0.20.3 | 1188 ms | 373 ms | 1472 ms | 1060 ms | 201 / 355 MB | 8.1 MB |
+| [ExcelJS](https://www.npmjs.com/package/exceljs) 4.4.0 | 1470 ms | – | – | 2403 ms | 438 / 786 MB | 3.4 MB |
 
 **Chrome, XLSX**
 
 | Package | Read | Write | Longest page freeze, read / write | Download (Brotli) |
 | --- | --- | --- | --- | --- |
-| excelreader | 549 ms | 334 ms | 291 / 116 ms | 439 KB |
-| hucre | 596 ms | 577 ms | 658 / 650 ms | 81 KB |
-| read-excel-file, write-excel-file | 730 ms | 1569 ms | 623 / 945 ms | 33 KB |
-| SheetJS CE | 910 ms | 858 ms | 1001 / 887 ms | 127 KB |
-| ExcelJS | 1074 ms | 2030 ms | 591 / 1167 ms | 196 KB |
+| excelreader | 554 ms | 342 ms | 359 / 91 ms | 449 KB |
+| hucre | 598 ms | 575 ms | 642 / 655 ms | 81 KB |
+| read-excel-file, write-excel-file | 752 ms | 1583 ms | 646 / 935 ms | 33 KB |
+| SheetJS CE | 948 ms | 845 ms | 986 / 895 ms | 127 KB |
+| ExcelJS | 1119 ms | 2003 ms | 621 / 1226 ms | 196 KB |
 
 - The Node.js rows compare native code with JavaScript, so `excelreader` needs a binary for your
   platform there, and the others do not.
-- The download covers reading and writing. A page that only reads downloads 334 KB of `excelreader`.
+- The download covers reading and writing. A page that only reads downloads about 341 KB of `excelreader`.
 - The work is values only. ExcelJS and hucre also write images and tables, and read styles, which this
   package does not. For a page that reads small XLSX files, a smaller package is the better choice.
 
