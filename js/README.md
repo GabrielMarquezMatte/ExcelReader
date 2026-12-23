@@ -31,7 +31,7 @@ In Node.js the bytes come from `readFile(path)`; in a browser, from `file.arrayB
 - `records()` uses the first row as keys. A column without a header becomes `Column1`, `Column2` and so on
   by position, and a repeated header gains `_2`, `_3`.
 - `sheets` includes hidden sheets, with their `visibility`.
-- CSV has no signature to detect: pass `{ format: "csv" }`.
+- CSV has no signature to detect: pass `{ format: "csv" }`. See [CSV](#csv) for other delimiters and encodings.
 - Date cells become `Date` objects whose **UTC** fields hold the time shown in the sheet.
 - Error cells become `CellError` objects, with the text in `code`.
 - Encrypted workbooks fail with `PASSWORD_REQUIRED`: this package cannot decrypt them.
@@ -53,10 +53,33 @@ const bytes = await writeWorkbook([
 - `Date` objects are written from their **UTC** fields. A `CellError` is written as text.
 - Cell styles, column widths and Excel tables are not available yet.
 
+### CSV
+
+```js
+await openWorkbook(bytes, { format: "csv", csv: { delimiter: ";", encoding: "windows-1252" } });
+await openWorkbook(bytes, { format: "csv", csv: { delimiter: "auto" } }); // detects the delimiter and quote
+await writeWorkbook(sheets, { format: "csv", csv: { delimiter: ";", bom: true } });
+```
+
+Files are read and written with commas and UTF-8 unless told otherwise. Excel in countries that write
+decimals with a comma saves and expects `;`. It also needs `bom: true` to read accented letters. Numbers are always
+written with a point, which that Excel takes for text: for a file people will open in Excel, write XLSX.
+
+### Limits
+
+Reading has limits that stop a small file from expanding until memory runs out. Lower them for files
+from strangers, or raise them for a large file you trust:
+
+```js
+await openWorkbook(bytes, { limits: { maxTotalDecompressedBytes: 64 * 1024 * 1024 } });
+```
+
+`index.d.ts` lists them with their defaults. Going over one fails with `READ_FAILED`.
+
 ### Errors
 
-Failures throw `ExcelReaderError`, with a `code` to branch on. Arguments of the wrong type throw
-`TypeError`.
+Failures throw `ExcelReaderError`, with a `code` to branch on. Arguments and options that
+make no sense throw `TypeError` or `RangeError` before anything is read or written.
 
 ## Runtime notes
 

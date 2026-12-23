@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices.JavaScript;
 using ExcelReader.Core.Reader;
+using ExcelReader.Core.Reader.Csv;
 using ExcelReader.Native.Reading;
 using NetWasm.Splitting;
 
@@ -23,12 +24,15 @@ namespace ExcelReader.Wasm
         }
 
         /// <summary>Opens the worker's workbook. Returns false when it is encrypted, which this build cannot read.</summary>
+        /// <param name="data">The file.</param>
+        /// <param name="format">The format name of js/index.d.ts.</param>
+        /// <param name="options">The numbers js/src/browser.js puts in order; 0 means "not given".</param>
         [JSExport("open")]
-        public static bool Open(byte[] data, string format)
+        public static bool Open(byte[] data, string format, double[] options)
         {
             try
             {
-                _workbook = Excel.Open(data, ParseFormat(format));
+                _workbook = Excel.Open(data, ParseFormat(format), ToReaderOptions(options));
                 return true;
             }
             catch (ExcelEncryptionException exception) when (exception.Reason == ExcelEncryptionReason.PasswordRequired)
@@ -125,9 +129,9 @@ namespace ExcelReader.Wasm
 
         /// <summary>Writes a workbook from the operation stream of js/src/operations.js.</summary>
         [JSExport("write")]
-        public static Task<byte[]> WriteAsync(byte[] operations, string format)
+        public static Task<byte[]> WriteAsync(byte[] operations, string format, int delimiter, int quote)
         {
-            return LazyModule.LoadAsync("writer", () => WorkbookOperations.Write(operations, format));
+            return LazyModule.LoadAsync("writer", () => WorkbookOperations.Write(operations, format, delimiter, quote));
         }
 
         private static IExcelSheet OpenSource(int source)
@@ -137,6 +141,31 @@ namespace ExcelReader.Wasm
                 return Workbook.SheetAt(source);
             }
             return Workbook.Tables[FirstTableSheet - source].AsSheet();
+        }
+
+        private static ExcelReaderOptions ToReaderOptions(double[] options)
+        {
+            ExcelReaderOptions defaults = ExcelReaderOptions.Default;
+            CsvReaderOptions csv = CsvReaderOptions.Default;
+            return new ExcelReaderOptions
+            {
+                Csv = new CsvReaderOptions
+                {
+                    SniffDialect = options[0] != 0,
+                    Delimiter = (byte)ValueOr(options[1], csv.Delimiter),
+                    Quote = (byte)ValueOr(options[2], csv.Quote),
+                },
+                MaxTotalDecompressedBytes = ValueOr(options[3], defaults.MaxTotalDecompressedBytes),
+                MaxCellBytes = (int)ValueOr(options[4], defaults.MaxCellBytes),
+                MaxSharedStringBytes = ValueOr(options[5], defaults.MaxSharedStringBytes),
+                MaxZipEntries = (int)ValueOr(options[6], defaults.MaxZipEntries),
+                VerifyZipChecksums = options[7] != 0,
+            };
+        }
+
+        private static long ValueOr(double value, long fallback)
+        {
+            return value == 0 ? fallback : (long)value;
         }
 
         private static ExcelFileFormat ParseFormat(string format)

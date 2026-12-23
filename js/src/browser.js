@@ -1,18 +1,19 @@
 import { createWorker } from "../wasm/ExcelReader.Wasm.worker-client.mjs";
 import { ExcelReaderError, passwordRequired } from "./errors.js";
 import { OperationStream } from "./operations.js";
+import { toReadOptions, toUtf8, toWriteOptions, withByteOrderMark } from "./options.js";
 import { writeSheets } from "./sheets.js";
-import { createWorkbook, toBytes, toReadFormat, toSheet, toTable, toWriteFormat } from "./workbook.js";
+import { createWorkbook, toBytes, toSheet, toTable } from "./workbook.js";
 
 export { ExcelReaderError } from "./errors.js";
 export { CellError } from "./rows.js";
 
 export async function openWorkbook(data, options) {
-  const bytes = toBytes(data);
-  const format = toReadFormat(options);
+  const readOptions = toReadOptions(options);
+  const bytes = toUtf8(toBytes(data), readOptions.encoding);
   const worker = await startWorker();
   try {
-    if (!(await read(worker.open(bytes, format)))) {
+    if (!(await read(worker.open(bytes, readOptions.format, openArguments(readOptions))))) {
       throw passwordRequired();
     }
   } catch (error) {
@@ -29,15 +30,31 @@ export async function openWorkbook(data, options) {
 }
 
 export async function writeWorkbook(sheets, options) {
-  const format = toWriteFormat(options);
+  const writeOptions = toWriteOptions(options);
+  const { format, delimiter, quote } = writeOptions;
   const operations = new OperationStream();
   writeSheets(sheets, operations);
   const worker = await startWorker();
   try {
-    return await run(worker.write(operations.toBytes(), format), "WRITE_FAILED");
+    const bytes = await run(worker.write(operations.toBytes(), format, delimiter, quote), "WRITE_FAILED");
+    return withByteOrderMark(bytes, writeOptions);
   } finally {
     worker.terminate();
   }
+}
+
+// In the order WorkbookExports.ToReaderOptions reads them.
+function openArguments(options) {
+  return [
+    Number(options.sniff),
+    options.delimiter,
+    options.quote,
+    options.maxTotalDecompressedBytes,
+    options.maxCellBytes,
+    options.maxSharedStringBytes,
+    options.maxZipEntries,
+    Number(options.verifyZipChecksums),
+  ];
 }
 
 async function readSheets(worker) {

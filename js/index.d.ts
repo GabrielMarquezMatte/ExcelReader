@@ -4,6 +4,32 @@ export type WorkbookFormat = "auto" | "xlsx" | "xlsb" | "xls" | "csv";
 export interface OpenOptions {
   /** Defaults to `"auto"`. */
   format?: WorkbookFormat;
+  /** Only with `format: "csv"`. */
+  csv?: CsvReadOptions;
+  limits?: ReadLimits;
+  /** Fails on XLSX and XLSB files whose contents do not match their checksums. Defaults to `true`. */
+  verifyZipChecksums?: boolean;
+}
+
+export interface CsvReadOptions {
+  /** One ASCII character, or `"auto"` to detect the delimiter and the quote. Defaults to `","`. */
+  delimiter?: string;
+  /** One ASCII character. Defaults to `'"'`. */
+  quote?: string;
+  /** Any encoding name `TextDecoder` takes, such as `"windows-1252"`. Defaults to `"utf-8"`. */
+  encoding?: string;
+}
+
+/** Positive integers. Going over one fails with `READ_FAILED`. */
+export interface ReadLimits {
+  /** What one sheet and the shared parts may decompress to. Defaults to 512 MiB. */
+  maxTotalDecompressedBytes?: number;
+  /** What a cell's value or a CSV record may take when it is copied to be decoded. Defaults to 32 MiB. */
+  maxCellBytes?: number;
+  /** The table of texts an Excel file shares between cells. Defaults to 128 MiB. */
+  maxSharedStringBytes?: number;
+  /** The files inside an XLSX or XLSB file. Defaults to 65,536. */
+  maxZipEntries?: number;
 }
 
 /** A cell holding an Excel error, such as `#DIV/0!`. */
@@ -73,6 +99,17 @@ export declare function openWorkbook(data: Uint8Array | ArrayBuffer, options?: O
 export interface WriteOptions {
   /** Defaults to `"xlsx"`. */
   format?: Exclude<WorkbookFormat, "auto">;
+  /** Only with `format: "csv"`. */
+  csv?: CsvWriteOptions;
+}
+
+export interface CsvWriteOptions {
+  /** One ASCII character. Defaults to `","`. */
+  delimiter?: string;
+  /** One ASCII character. Defaults to `'"'`. */
+  quote?: string;
+  /** Starts the file with the mark Excel needs to read accented letters. Defaults to `false`. */
+  bom?: boolean;
 }
 
 export interface SheetInput {

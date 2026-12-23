@@ -1,0 +1,146 @@
+const WRITE_FORMATS = ["xlsx", "xlsb", "xls", "csv"];
+const READ_FORMATS = ["auto", ...WRITE_FORMATS];
+const MAX_INT32 = 2 ** 31 - 1;
+const LIMITS = {
+  maxTotalDecompressedBytes: Number.MAX_SAFE_INTEGER,
+  maxCellBytes: MAX_INT32,
+  maxSharedStringBytes: Number.MAX_SAFE_INTEGER,
+  maxZipEntries: MAX_INT32,
+};
+const COMMA = 44;
+const DOUBLE_QUOTE = 34;
+const BYTE_ORDER_MARK = [0xef, 0xbb, 0xbf];
+
+/** Validates OpenOptions. In the numbers of the result, as in the ABI, 0 means "not given". */
+export function toReadOptions(options) {
+  const { format, csv, limits, verifyZipChecksums } = fields(options, "options", [
+    "format",
+    "csv",
+    "limits",
+    "verifyZipChecksums",
+  ]);
+  const readFormat = toFormat(format, READ_FORMATS);
+  const { delimiter, quote, encoding } = csvFields(csv, readFormat, ["delimiter", "quote", "encoding"]);
+  const sniff = delimiter === "auto";
+  if (sniff && quote !== undefined) {
+    throw new TypeError('csv.quote cannot be given with delimiter: "auto", which detects it.');
+  }
+  return {
+    format: readFormat,
+    sniff,
+    ...toDialect(sniff ? undefined : delimiter, quote),
+    encoding: toEncoding(encoding),
+    ...toLimits(limits),
+    verifyZipChecksums: toBoolean(verifyZipChecksums, "verifyZipChecksums", true),
+  };
+}
+
+/** Validates WriteOptions. */
+export function toWriteOptions(options) {
+  const { format, csv } = fields(options, "options", ["format", "csv"]);
+  const writeFormat = toFormat(format, WRITE_FORMATS);
+  const { delimiter, quote, bom } = csvFields(csv, writeFormat, ["delimiter", "quote", "bom"]);
+  return { format: writeFormat, ...toDialect(delimiter, quote), bom: toBoolean(bom, "csv.bom", false) };
+}
+
+/** Converts a text file to the UTF-8 the engines read. */
+export function toUtf8(bytes, encoding) {
+  if (encoding === null) {
+    return bytes;
+  }
+  // Without `stream`, Node.js 20 decodes windows-1252 as Latin-1, which loses "€" and curly quotes.
+  const decoder = new TextDecoder(encoding);
+  return new TextEncoder().encode(decoder.decode(bytes, { stream: true }) + decoder.decode());
+}
+
+/** Puts the byte order mark, which no engine writes, in front of a written CSV. */
+export function withByteOrderMark(bytes, { bom }) {
+  if (!bom) {
+    return bytes;
+  }
+  const marked = new Uint8Array(BYTE_ORDER_MARK.length + bytes.length);
+  marked.set(BYTE_ORDER_MARK);
+  marked.set(bytes, BYTE_ORDER_MARK.length);
+  return marked;
+}
+
+function fields(value, name, known) {
+  if (value === undefined || value === null) {
+    return {};
+  }
+  if (typeof value !== "object") {
+    throw new TypeError(`${name} must be an object.`);
+  }
+  const unknown = Object.keys(value).find((key) => !known.includes(key));
+  if (unknown !== undefined) {
+    throw new TypeError(`${name} has no ${unknown}; it takes ${known.join(", ")}.`);
+  }
+  return value;
+}
+
+function csvFields(csv, format, known) {
+  const values = fields(csv, "csv", known);
+  if (format !== "csv" && Object.values(values).some((value) => value !== undefined)) {
+    throw new TypeError(`csv applies only to the csv format; got ${format}.`);
+  }
+  return values;
+}
+
+function toFormat(format, formats) {
+  const chosen = format ?? formats[0];
+  if (!formats.includes(chosen)) {
+    throw new TypeError(`format must be one of ${formats.join(", ")}; got ${chosen}.`);
+  }
+  return chosen;
+}
+
+function toDialect(delimiter, quote) {
+  const dialect = { delimiter: toByte(delimiter, "csv.delimiter"), quote: toByte(quote, "csv.quote") };
+  if ((dialect.delimiter || COMMA) === (dialect.quote || DOUBLE_QUOTE)) {
+    throw new TypeError("csv.delimiter and csv.quote must differ.");
+  }
+  return dialect;
+}
+
+function toByte(character, name) {
+  if (character === undefined) {
+    return 0;
+  }
+  if (typeof character !== "string" || !/^[\x01-\x09\x0b\x0c\x0e-\x7f]$/.test(character)) {
+    throw new TypeError(`${name} must be one ASCII character other than a line break.`);
+  }
+  return character.charCodeAt(0);
+}
+
+function toEncoding(label) {
+  if (label === undefined) {
+    return null;
+  }
+  const { encoding } = new TextDecoder(label);
+  return encoding === "utf-8" ? null : encoding;
+}
+
+function toLimits(limits) {
+  const given = fields(limits, "limits", Object.keys(LIMITS));
+  return Object.fromEntries(Object.entries(LIMITS).map(([name, max]) => [name, toLimit(given[name], name, max)]));
+}
+
+function toLimit(value, name, max) {
+  if (value === undefined) {
+    return 0;
+  }
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    throw new RangeError(`limits.${name} must be an integer from 1 to ${max}.`);
+  }
+  return value;
+}
+
+function toBoolean(value, name, fallback) {
+  if (value === undefined) {
+    return fallback;
+  }
+  if (typeof value !== "boolean") {
+    throw new TypeError(`${name} must be true or false.`);
+  }
+  return value;
+}

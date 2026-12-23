@@ -10,6 +10,8 @@ const XL_OK = 0;
 const XL_BUFFER_TOO_SMALL = -2;
 const XL_STATUS_PASSWORD_REQUIRED = -6;
 const XL_T_STRING = 0;
+const XL_OPT_FALSE = 1;
+const XL_OPT_TRUE = 2;
 const TABLE_INFO_FIELDS = 7;
 const FORMATS = { auto: 0, xls: 1, xlsx: 2, xlsb: 3, csv: 4 };
 const LIBRARY_FILES = {
@@ -20,10 +22,10 @@ const LIBRARY_FILES = {
 
 let api;
 
-export function openNative(bytes, format) {
+export function openNative(bytes, options) {
   api ??= load();
   const workbook = [null];
-  check(api.openMemory(bytes, bytes.length, FORMATS[format], null, workbook));
+  check(api.openMemory(bytes, bytes.length, FORMATS[options.format], openOptions(options), workbook));
   const handle = workbook[0];
   return {
     sheets: () => sheets(handle),
@@ -34,10 +36,10 @@ export function openNative(bytes, format) {
   };
 }
 
-export function writeNative(sheets, format) {
+export function writeNative(sheets, options) {
   api ??= load();
   const writer = [null];
-  checkWrite(api.openWriter(FORMATS[format], null, writer));
+  checkWrite(api.openWriter(FORMATS[options.format], writeOptions(options), writer));
   const handle = writer[0];
   try {
     writeSheets(sheets, writerSink(handle));
@@ -45,6 +47,44 @@ export function writeNative(sheets, format) {
   } finally {
     api.abortWriter(handle);
   }
+}
+
+function openOptions(options) {
+  return {
+    struct_size: api.openOptionsSize,
+    csv_sniff_dialect: options.sniff ? XL_OPT_TRUE : XL_OPT_FALSE,
+    csv_delimiter: options.delimiter,
+    csv_quote: options.quote,
+    csv_detect_bom: 0,
+    csv_max_cell_bytes: 0,
+    csv_intern_strings: 0,
+    max_total_decompressed_bytes: options.maxTotalDecompressedBytes,
+    max_cell_bytes: options.maxCellBytes,
+    max_shared_string_bytes: options.maxSharedStringBytes,
+    max_zip_entries: options.maxZipEntries,
+    prefetch_decompression: 0,
+    intern_strings: 0,
+    password: null,
+    password_len: 0,
+    source_cache_bytes: 0,
+    max_buffered_bytes: 0,
+    source_block_size: 0,
+    verify_zip_checksums: options.verifyZipChecksums ? XL_OPT_TRUE : XL_OPT_FALSE,
+  };
+}
+
+function writeOptions(options) {
+  return {
+    struct_size: api.writeOptionsSize,
+    sheet_name_len: 0,
+    sheet_name: null,
+    csv_delimiter: options.delimiter,
+    csv_quote: options.quote,
+    date1904: 0,
+    use_shared_strings: 0,
+    degree_of_parallelism: 1,
+    batch_rows: 0,
+  };
 }
 
 function writerSink(handle) {
@@ -80,10 +120,44 @@ function load() {
   }
   const outPointer = koffi.out(koffi.pointer("void *"));
   const outInt = koffi.out(koffi.pointer("int32"));
+  const openOptions = koffi.struct({
+    struct_size: "int32",
+    csv_sniff_dialect: "int32",
+    csv_delimiter: "int32",
+    csv_quote: "int32",
+    csv_detect_bom: "int32",
+    csv_max_cell_bytes: "int32",
+    csv_intern_strings: "int32",
+    max_total_decompressed_bytes: "int64",
+    max_cell_bytes: "int32",
+    max_shared_string_bytes: "int64",
+    max_zip_entries: "int32",
+    prefetch_decompression: "int32",
+    intern_strings: "int32",
+    password: "const uint8 *",
+    password_len: "int32",
+    source_cache_bytes: "int64",
+    max_buffered_bytes: "int64",
+    source_block_size: "int32",
+    verify_zip_checksums: "int32",
+  });
+  const writeOptions = koffi.struct({
+    struct_size: "int32",
+    sheet_name_len: "int32",
+    sheet_name: "const uint8 *",
+    csv_delimiter: "int32",
+    csv_quote: "int32",
+    date1904: "int32",
+    use_shared_strings: "int32",
+    degree_of_parallelism: "int32",
+    batch_rows: "int32",
+  });
   const buffer = koffi.struct({ data: "void *", len: "int64" });
   const bind = (name, ...parameters) => library.func(name, "int32", parameters);
   return {
-    openMemory: bind("xl_open_memory", "const uint8 *", "int32", "int32", "void *", outPointer),
+    openOptionsSize: koffi.sizeof(openOptions),
+    writeOptionsSize: koffi.sizeof(writeOptions),
+    openMemory: bind("xl_open_memory", "const uint8 *", "int32", "int32", koffi.pointer(openOptions), outPointer),
     close: bind("xl_close", "void *"),
     sheetCount: bind("xl_sheet_count", "void *", outInt),
     sheetNameAt: bind("xl_sheet_name_at", "void *", "int32", "uint8 *", "int32", outInt),
@@ -95,7 +169,7 @@ function load() {
     rowsOpen: bind("xl_rows_open", "void *", "int32", outPointer),
     rowsReadAllBlob: bind("xl_rows_read_all_blob", "void *", "uint8 *", "int32", outInt),
     rowsClose: bind("xl_rows_close", "void *"),
-    openWriter: bind("xl_open_write_handle_to_memory", "int32", "void *", outPointer),
+    openWriter: bind("xl_open_write_handle_to_memory", "int32", koffi.pointer(writeOptions), outPointer),
     startSheet: bind("xl_start_sheet", "void *", "str", "int32"),
     endSheet: bind("xl_end_sheet", "void *"),
     startRow: bind("xl_start_row", "void *"),

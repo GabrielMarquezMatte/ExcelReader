@@ -22,7 +22,7 @@ namespace ExcelReader.Wasm
         private const byte True = 9;
         private const byte Date = 10;
 
-        internal static byte[] Write(byte[] operations, string format)
+        internal static byte[] Write(byte[] operations, string format, int delimiter, int quote)
         {
             using var output = new MemoryStream();
             switch (format)
@@ -37,12 +37,22 @@ namespace ExcelReader.Wasm
                     Replay<XlsSheetWriter, XlsRowWriter>(operations, XlsWorkbookWriter.Create(output));
                     break;
                 case "csv":
-                    Replay<CsvSheetWriter, CsvRowWriter>(operations, CsvWorkbookWriter.Create(output));
+                    Replay<CsvSheetWriter, CsvRowWriter>(operations, CsvWorkbookWriter.Create(output, options: ToCsvOptions(delimiter, quote)));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported write format.");
             }
             return output.ToArray();
+        }
+
+        private static CsvWriterOptions ToCsvOptions(int delimiter, int quote)
+        {
+            CsvWriterOptions defaults = CsvWriterOptions.Default;
+            return new CsvWriterOptions
+            {
+                Delimiter = delimiter == 0 ? defaults.Delimiter : (byte)delimiter,
+                Quote = quote == 0 ? defaults.Quote : (byte)quote,
+            };
         }
 
         // A failure leaves the writers undisposed: the worker is terminated, and closing them half-written

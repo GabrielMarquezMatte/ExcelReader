@@ -2,8 +2,6 @@ import { ExcelReaderError } from "./errors.js";
 import { toRecords } from "./records.js";
 import { decodeRows } from "./rows.js";
 
-const WRITE_FORMATS = ["xlsx", "xlsb", "xls", "csv"];
-const READ_FORMATS = ["auto", ...WRITE_FORMATS];
 const VISIBILITIES = ["visible", "hidden", "veryHidden"];
 // XL_TABLE_SHEET(table) in excelreader.h.
 const FIRST_TABLE_SOURCE = -2;
@@ -16,22 +14,6 @@ export function toBytes(data) {
     return new Uint8Array(data);
   }
   throw new TypeError("data must be a Uint8Array or an ArrayBuffer.");
-}
-
-export function toReadFormat(options) {
-  return toFormat(options, READ_FORMATS);
-}
-
-export function toWriteFormat(options) {
-  return toFormat(options, WRITE_FORMATS);
-}
-
-function toFormat(options, formats) {
-  const format = options?.format ?? formats[0];
-  if (!formats.includes(format)) {
-    throw new TypeError(`format must be one of ${formats.join(", ")}; got ${format}.`);
-  }
-  return format;
 }
 
 /** Wraps an engine, closing it when the workbook cannot be read. */

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,6 +17,7 @@ const skip = chrome ? false : "Chrome was not found; set CHROME_PATH.";
 
 const { openWorkbook, writeWorkbook } = api;
 const PAGES = { "as modules": "/js/test/page/", "bundled by Vite": "/bundled/" };
+const MODULE_BUDGET_BYTES = 1_000_000;
 const results = {};
 let bundle;
 
@@ -68,6 +69,11 @@ for (const name of Object.keys(PAGES)) {
     assert.equal(results[name].writeError.code, "WRITE_FAILED");
   });
 }
+
+test("the module readers download stays within its budget", () => {
+  const { size } = statSync(join(root, "js", "wasm", "ExcelReader.Wasm.wasm"));
+  assert.ok(size < MODULE_BUDGET_BYTES, `${size} bytes`);
+});
 
 async function readAll(bytes, format) {
   const workbook = await openWorkbook(bytes, { format });

@@ -39,6 +39,23 @@ const EXPECTED = {
       { Column1: "c", Column2: 3 },
     ],
   },
+  csvDialect: {
+    windows1252: [["José", "São Paulo"], ["Ana", "a;b"]],
+    detected: [["José", "São Paulo"], ["Ana", "a;b"]],
+    quote: [["a,b", "c"]],
+  },
+  csvWritten: {
+    dialect: [0xef, 0xbb, 0xbf, ...Buffer.from('é;"a;b";c\'d\r\n')],
+    quote: [...Buffer.from("é,a;b,'c''d'\r\n")],
+  },
+  limits: {
+    maxCellBytes: "READ_FAILED",
+    maxZipEntries: "READ_FAILED",
+    maxTotalDecompressedBytes: "READ_FAILED",
+    maxSharedStringBytes: "READ_FAILED",
+    checksums: "READ_FAILED",
+    unchecked: 101,
+  },
 };
 
 for (const [name, run] of Object.entries(scenarios)) {
