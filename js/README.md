@@ -112,8 +112,8 @@ EXCELREADER_NATIVE_LIB=/path/to/ExcelReader.Native.so npm test
 
 The browser tests need Chrome, found in its usual place or through `CHROME_PATH`.
 
-`src/ExcelReader.Wasm` holds the WebAssembly project. It is not in `ExcelReader.slnx`, so building the
-solution does not download its toolchain.
+`src/ExcelReader.Wasm` holds the WebAssembly project. Building it, or the whole solution, downloads the
+NetWasm toolchain from NuGet.
 
 `npm run stage -- <version> <native-dir> <output-dir>` lays out the packages to publish.
 `<native-dir>` holds the `excelreader-native-*` files of a GitHub release.

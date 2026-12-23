@@ -6,6 +6,7 @@
     <Project Path="src/ExcelReader.Native/ExcelReader.Native.csproj" />
     <Project Path="src/ExcelReader.NetFramework/ExcelReader.NetFramework.csproj" />
     <Project Path="src/ExcelReader.Generator/ExcelReader.Generator.csproj" />
+    <Project Path="src/ExcelReader.Wasm/ExcelReader.Wasm.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ExcelReader.Fuzz/ExcelReader.Fuzz.csproj" />
