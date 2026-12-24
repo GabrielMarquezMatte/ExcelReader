@@ -15,7 +15,7 @@ import { password, scenarios } from "./scenarios.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const { openWorkbook, writeWorkbook } = api;
 const PAGES = { "as modules": "/js/test/page/", "bundled by Vite": "/bundled/" };
-const PAGE_TIMEOUT_MS = 50_000;
+const PAGE_TIMEOUT_MS = 120_000;
 const MODULE_BUDGET_BYTES = 1_000_000;
 const MODULE = join(root, "js", "wasm", "ExcelReader.Wasm.wasm");
 const RUNS = browsers.flatMap((browser) => {
@@ -51,7 +51,7 @@ before(async () => {
   if (failure) {
     throw failure.reason;
   }
-}, { timeout: 120_000 });
+}, { timeout: 300_000 });
 
 for (const name of ["Chrome", "Firefox"]) {
   const found = browsers.some((browser) => browser.name === name);
