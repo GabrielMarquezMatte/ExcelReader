@@ -24,6 +24,7 @@
           "docs/performance/**.md",
           "python/README.md",
           "rust/excelreader/README.md",
+          "js/README.md",
           "cpp/README.md",
           "ARCHITECTURE.md",
           "CONTRIBUTING.md",

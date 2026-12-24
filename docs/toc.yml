@@ -28,6 +28,8 @@
       href: ../rust/excelreader/README.md
     - name: Rust API (docs.rs)
       href: https://docs.rs/excelreader
+    - name: JavaScript
+      href: ../js/README.md
     - name: C++
       href: ../cpp/README.md
     - name: C++ API

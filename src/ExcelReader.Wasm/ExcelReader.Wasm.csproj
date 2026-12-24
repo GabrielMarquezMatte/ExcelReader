@@ -1,0 +1,40 @@
+<Project Sdk="NetWasm.Sdk/0.17.1">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>worker</NetWasmJavaScriptHosts>
+    <!-- Keeps the writer out of the module readers download: WorkbookExports.WriteAsync loads it. -->
+    <NetWasmCodeSplitting>true</NetWasmCodeSplitting>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <!-- RS0016/RS0037: public-API tracking is for ExcelReader.Core's shipped NuGet surface; js/index.d.ts is
+         this project's contract. -->
+    <NoWarn>$(NoWarn);RS0016;RS0037</NoWarn>
+  </PropertyGroup>
+
+  <!-- js/wasm-password comes from this build. In the other one, encryption would triple what every reader
+       downloads: a lazy module cannot hold it, because opening any workbook can reach it. -->
+  <PropertyGroup Condition="'$(ExcelReaderPassword)' == 'true'">
+    <IntermediateOutputPath>$(BaseIntermediateOutputPath)password\$(Configuration)\</IntermediateOutputPath>
+    <OutputPath>$(BaseOutputPath)password\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ExcelReaderPassword)' == 'true'">
+    <Compile Remove="WorkbookExports.Writing.cs;WorkbookOperations.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ExcelReaderPassword)' != 'true'">
+    <Compile Remove="WorkbookExports.Password.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ExcelReader.Core\ExcelReader.Core.csproj" />
+  </ItemGroup>
+
+  <!-- js/src/rows.js decodes one row format, whichever engine wrote it. -->
+  <ItemGroup>
+    <Compile Include="..\ExcelReader.Native\Reading\RowBlob.cs" LinkBase="Native" />
+  </ItemGroup>
+
+</Project>

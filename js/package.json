@@ -1,0 +1,66 @@
+{
+  "name": "excelreader",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Read and write XLSX, XLSB, XLS and CSV in the browser (WebAssembly) and in Node.js (native code).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GabrielMarquezMatte/ExcelReader.git",
+    "directory": "js"
+  },
+  "keywords": [
+    "excel",
+    "xlsx",
+    "xlsb",
+    "xls",
+    "csv",
+    "reader",
+    "wasm"
+  ],
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./node.d.ts",
+        "default": "./src/node.js"
+      },
+      "browser": {
+        "types": "./index.d.ts",
+        "default": "./src/browser.js"
+      },
+      "types": "./index.d.ts"
+    },
+    "./node": {
+      "types": "./node.d.ts",
+      "default": "./src/node.js"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "node.d.ts",
+    "src",
+    "wasm",
+    "wasm-password",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "stage": "node scripts/stage.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node --test test/*.test.js",
+    "test:types": "tsc -p test && tsc -p test/tsconfig.browser.json"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
