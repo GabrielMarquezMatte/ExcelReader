@@ -161,6 +161,10 @@ await openWorkbook(bytes, { limits: { maxTotalDecompressedBytes: 64 * 1024 * 102
 
 `index.d.ts` lists them with their defaults. Going over one fails with `READ_FAILED`.
 
+`maxCells` counts empty cells too, because one value in the last column makes a row of 16,384. It
+applies to each `rows()` and `records()` call and to each batch, so `batches()` reads a sheet of any
+length within it.
+
 ### Errors
 
 Failures throw `ExcelReaderError`, with a `code` to branch on. Arguments and options that

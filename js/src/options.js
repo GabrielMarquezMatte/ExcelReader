@@ -9,6 +9,7 @@ const LIMITS = {
   maxCellBytes: MAX_INT32,
   maxSharedStringBytes: Number.MAX_SAFE_INTEGER,
   maxZipEntries: MAX_INT32,
+  maxCells: Number.MAX_SAFE_INTEGER,
 };
 const COMMA = 44;
 const DOUBLE_QUOTE = 34;

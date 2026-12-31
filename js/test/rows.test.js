@@ -37,6 +37,12 @@ test("fills the columns a row skips with null", () => {
   assert.deepEqual(rows, [[null, "b", null, 4], [], ["é"]]);
 });
 
+test("counts the empty cells a row skips, and an empty row, against the limit", () => {
+  const blob = encode([[3, STRING, "x"]], [], [[1, STRING, "y"]]);
+  assert.equal(decodeRows(blob, false, 0, 7).length, 3);
+  assert.throws(() => decodeRows(blob, false, 0, 6), { code: "READ_FAILED", message: /limits\.maxCells/ });
+});
+
 test("converts booleans and errors", () => {
   assert.equal(decodeCell(BOOL, "1"), true);
   assert.equal(decodeCell(BOOL, "TRUE"), true);

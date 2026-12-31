@@ -32,6 +32,11 @@ export interface ReadLimits {
   maxSharedStringBytes?: number;
   /** The files inside an XLSX or XLSB file. Defaults to 65,536. */
   maxZipEntries?: number;
+  /**
+   * The cells one `rows()`, `records()` or batch may hold, counting the empty ones before the last of
+   * each row, or each key of each record. Defaults to 20,000,000.
+   */
+  maxCells?: number;
 }
 
 /** A cell holding an Excel error, such as `#DIV/0!`. */

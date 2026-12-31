@@ -1,3 +1,5 @@
+import { tooManyCells } from "./errors.js";
+
 const CELL_EMPTY = 0;
 const CELL_NUMBER = 2;
 const CELL_DATE = 3;
@@ -27,17 +29,23 @@ export class CellError {
 
 /**
  * Decodes the xl_rows_read_all_blob layout: src/ExcelReader.Native/Reading/RowBlob.cs. The rows start at
- * `firstColumn`, which no cell precedes.
+ * `firstColumn`, which no cell precedes. A few bytes can put a cell in the last column, so `maxCells`
+ * also counts the empty cells before it.
  */
-export function decodeRows(blob, date1904, firstColumn = 0) {
+export function decodeRows(blob, date1904, firstColumn = 0, maxCells = Infinity) {
   const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
   const rows = new Array(view.getInt32(0, true));
   let offset = INT32;
+  let cells = 0;
   for (let i = 0; i < rows.length; i++) {
     const length = view.getInt32(offset, true);
     offset += INT32;
     rows[i] = decodeRow(blob, view, offset, date1904, firstColumn);
     offset += length;
+    cells += Math.max(rows[i].length, 1);
+    if (cells > maxCells) {
+      throw tooManyCells(maxCells);
+    }
   }
   return rows;
 }

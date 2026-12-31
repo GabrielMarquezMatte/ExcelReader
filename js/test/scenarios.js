@@ -94,6 +94,19 @@ export const scenarios = {
     })) {
       codes[name] = await firstSheet(openWorkbook, bytes, { limits: { [name]: value } }).catch(({ code }) => code);
     }
+    // Seven cells, which become twelve keys.
+    const csv = new TextEncoder().encode("a,b,c\n1\n2\n3\n4");
+    const wide = await openWorkbook(csv, { format: "csv", limits: { maxCells: 7 } });
+    const long = await openWorkbook(csv, { format: "csv", limits: { maxCells: 6 } });
+    codes.maxCells = {
+      rows: (await wide.rows()).length,
+      records: await wide.records().catch(({ code }) => code),
+      tooManyRows: await long.rows().catch(({ code }) => code),
+      batches: (await collect(long.batches(0, { rows: 2 }))).map((batch) => batch.length),
+      tooLongBatch: await collect(long.batches()).catch(({ code }) => code),
+    };
+    await wide.close();
+    await long.close();
     const damaged = withWrongChecksums(bytes);
     codes.checksums = await firstSheet(openWorkbook, damaged).catch(({ code }) => code);
     codes.unchecked = (await firstSheet(openWorkbook, damaged, { verifyZipChecksums: false })).length;

@@ -43,6 +43,12 @@ test("many equal headers stay fast", () => {
   assert.equal(Object.keys(record).length, 200_000);
 });
 
+test("counts every key of every record against the limit", () => {
+  const rows = [["a", "b", "c"], [1], [2]];
+  assert.equal(toRecords(rows, HEADER, 6).length, 2);
+  assert.throws(() => toRecords(rows, HEADER, 5), { code: "READ_FAILED", message: /limits\.maxCells/ });
+});
+
 test("no rows gives no records", () => {
   assert.deepEqual(toRecords([], HEADER), []);
 });

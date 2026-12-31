@@ -85,6 +85,13 @@ const EXPECTED = {
     maxZipEntries: "READ_FAILED",
     maxTotalDecompressedBytes: "READ_FAILED",
     maxSharedStringBytes: "READ_FAILED",
+    maxCells: {
+      rows: 5,
+      records: "READ_FAILED",
+      tooManyRows: "READ_FAILED",
+      batches: [2, 2, 1],
+      tooLongBatch: "READ_FAILED",
+    },
     checksums: "READ_FAILED",
     unchecked: 101,
   },

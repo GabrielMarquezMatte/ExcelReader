@@ -7,6 +7,7 @@ const VISIBILITIES = ["visible", "hidden", "veryHidden"];
 // XL_TABLE_SHEET(table) in excelreader.h.
 const FIRST_TABLE_SOURCE = -2;
 const MAX_BYTES = 2 ** 31 - 1;
+const DEFAULT_MAX_CELLS = 20_000_000;
 
 export function toBytes(data) {
   if (!(data instanceof Uint8Array || data instanceof ArrayBuffer)) {
@@ -19,11 +20,11 @@ export function toBytes(data) {
   return data instanceof ArrayBuffer ? new Uint8Array(data) : data;
 }
 
-/** Wraps an engine, closing it when the workbook cannot be read. */
-export async function createWorkbook(engine) {
+/** Wraps an engine, closing it when the workbook cannot be read. A `maxCells` of 0 means the default. */
+export async function createWorkbook(engine, maxCells) {
   try {
     const sheets = await engine.sheets();
-    return new Workbook(engine, sheets, await engine.tables(sheets), await engine.isDate1904());
+    return new Workbook(engine, sheets, await engine.tables(sheets), await engine.isDate1904(), maxCells);
   } catch (error) {
     engine.close();
     throw error;
@@ -52,11 +53,13 @@ export function toTable(name, info, sheets) {
 class Workbook {
   #engine;
   #date1904;
+  #maxCells;
   #cursors = new Set();
 
-  constructor(engine, sheets, tables, date1904) {
+  constructor(engine, sheets, tables, date1904, maxCells) {
     this.#engine = engine;
     this.#date1904 = date1904;
+    this.#maxCells = maxCells || DEFAULT_MAX_CELLS;
     this.sheets = Object.freeze(sheets);
     this.tables = Object.freeze(tables);
   }
@@ -64,12 +67,12 @@ class Workbook {
   async rows(source = 0) {
     const { index, firstColumn } = this.#resolve(source);
     const blob = await this.#untilClosed(() => this.#engine.readRows(index));
-    return decodeRows(blob, this.#date1904, firstColumn);
+    return decodeRows(blob, this.#date1904, firstColumn, this.#maxCells);
   }
 
   async records(source = 0) {
     const rows = await this.rows(source);
-    return toRecords(rows, this.tables.includes(source) ? source.headerRowCount : 1);
+    return toRecords(rows, this.tables.includes(source) ? source.headerRowCount : 1, this.#maxCells);
   }
 
   async close() {
@@ -91,7 +94,7 @@ class Workbook {
     try {
       let blob = await this.#untilClosed(() => cursor.next(rows));
       while (blob !== null) {
-        yield decodeRows(blob, this.#date1904, firstColumn);
+        yield decodeRows(blob, this.#date1904, firstColumn, this.#maxCells);
         blob = await this.#untilClosed(() => cursor.next(rows));
       }
     } finally {

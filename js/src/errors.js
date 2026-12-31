@@ -10,6 +10,14 @@ export function closed() {
   return new ExcelReaderError("CLOSED", "The workbook is closed.");
 }
 
+export function tooManyCells(maxCells) {
+  return new ExcelReaderError(
+    "READ_FAILED",
+    `The data takes more than ${maxCells} cells, counting the empty ones before the last of each row. ` +
+      "Read it with batches(), or raise limits.maxCells.",
+  );
+}
+
 export function passwordIncorrect() {
   return new ExcelReaderError("PASSWORD_INCORRECT", "The password does not open the workbook.");
 }

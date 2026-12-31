@@ -1,8 +1,16 @@
-/** Turns rows into objects keyed by the header row, or by position when there is none. */
-export function toRecords(rows, headerRowCount) {
+import { tooManyCells } from "./errors.js";
+
+/**
+ * Turns rows into objects keyed by the header row, or by position when there is none. Every object has
+ * every key, so short rows under a wide header can take far more than the `maxCells` the rows kept to.
+ */
+export function toRecords(rows, headerRowCount, maxCells = Infinity) {
   const header = headerRowCount === 0 ? [] : rows[0] ?? [];
   const body = rows.slice(headerRowCount).filter((row) => row.some(hasValue));
   const columns = usedColumns(header, body);
+  if (columns.length * body.length > maxCells) {
+    throw tooManyCells(maxCells);
+  }
   const keys = toKeys(columns, header);
   // Object.fromEntries makes "__proto__" an ordinary key; an assignment would change the prototype.
   return body.map((row) => Object.fromEntries(columns.map((column, i) => [keys[i], row[column] ?? null])));

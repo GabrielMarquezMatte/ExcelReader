@@ -17,7 +17,7 @@ export async function openWorkbook(source, options) {
     return openFile(toPath(source), options);
   }
   const readOptions = toReadOptions(options);
-  return createWorkbook(openNative(toUtf8(toBytes(source), readOptions.encoding), readOptions));
+  return createWorkbook(openNative(toUtf8(toBytes(source), readOptions.encoding), readOptions), readOptions.maxCells);
 }
 
 export async function writeWorkbook(sheets, options) {
@@ -43,10 +43,10 @@ function toFileBytes(sheets, options) {
 async function openFile(path, options) {
   const readOptions = toReadOptions(options, extensionOf(path) === ".csv" ? "csv" : undefined);
   if (readOptions.encoding === null) {
-    return createWorkbook(openNativeFile(path, readOptions));
+    return createWorkbook(openNativeFile(path, readOptions), readOptions.maxCells);
   }
   const bytes = await fileCall("READ_FAILED", () => readFile(path));
-  return createWorkbook(openNative(toUtf8(bytes, readOptions.encoding), readOptions));
+  return createWorkbook(openNative(toUtf8(bytes, readOptions.encoding), readOptions), readOptions.maxCells);
 }
 
 /** Writes beside the file and then takes its place, so a failure leaves the file as it was. */

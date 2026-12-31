@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toReadOptions, toUtf8, toWriteOptions } from "../src/options.js";
 
-const LIMITS = ["maxTotalDecompressedBytes", "maxCellBytes", "maxSharedStringBytes", "maxZipEntries"];
+const LIMITS = ["maxTotalDecompressedBytes", "maxCellBytes", "maxSharedStringBytes", "maxZipEntries", "maxCells"];
 
 const readCsv = (csv) => toReadOptions({ format: "csv", csv });
 

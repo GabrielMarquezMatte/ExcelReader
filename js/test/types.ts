@@ -3,7 +3,7 @@ import { type CellValue, type Row, type Sheet, type Table, openWorkbook, writeWo
 
 const workbook = await openWorkbook(new Uint8Array(), {
   format: "xlsx",
-  limits: { maxCellBytes: 1024, maxZipEntries: 100 },
+  limits: { maxCellBytes: 1024, maxZipEntries: 100, maxCells: 1000 },
   verifyZipChecksums: false,
   password: "hunter2",
 });

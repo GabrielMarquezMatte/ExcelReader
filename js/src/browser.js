@@ -22,14 +22,17 @@ export async function openWorkbook(data, options) {
     worker.terminate();
     throw error;
   }
-  return createWorkbook({
-    sheets: () => readSheets(worker),
-    tables: (sheets) => readTables(worker, sheets),
-    isDate1904: () => read(worker.isDate1904()),
-    readRows: (source) => read(worker.readRows(source)),
-    openCursor: (source) => openCursor(worker, source),
-    close: () => worker.terminate(),
-  });
+  return createWorkbook(
+    {
+      sheets: () => readSheets(worker),
+      tables: (sheets) => readTables(worker, sheets),
+      isDate1904: () => read(worker.isDate1904()),
+      readRows: (source) => read(worker.readRows(source)),
+      openCursor: (source) => openCursor(worker, source),
+      close: () => worker.terminate(),
+    },
+    readOptions.maxCells,
+  );
 }
 
 export async function writeWorkbook(sheets, options) {
