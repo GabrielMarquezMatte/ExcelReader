@@ -45,7 +45,8 @@ function nativePackage() {
   const directories = readdirSync(stagedDir).filter((directory) => directory.startsWith("native-"));
   const found = directories.find((directory) => {
     const manifest = JSON.parse(readFileSync(join(stagedDir, directory, "package.json"), "utf8"));
-    const rightLibc = process.platform !== "linux" || manifest.libc.includes(libc);
+    // Only the Linux packages have a libc.
+    const rightLibc = process.platform !== "linux" || manifest.libc?.includes(libc);
     return manifest.os.includes(process.platform) && manifest.cpu.includes(process.arch) && rightLibc;
   });
   assert.ok(found, `No staged native package for ${process.platform}-${process.arch}.`);

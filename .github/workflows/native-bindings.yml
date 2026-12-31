@@ -430,6 +430,21 @@ jobs:
         working-directory: js
         run: npm run test:types
 
+      # The steps of the release, which would otherwise first run on a tag. Every platform's package gets this
+      # machine's library, because only the package of this machine is installed.
+      - name: Lay out, install and use the packages
+        working-directory: js
+        shell: bash
+        env:
+          NATIVE_LIB: ${{ steps.lib.outputs.path }}
+        run: |
+          mkdir ../native
+          for asset in win-x64.dll osx-x64.dylib osx-arm64.dylib linux-x64.so linux-arm64.so linux-musl-x64.so linux-musl-arm64.so; do
+            cp "$NATIVE_LIB" "../native/excelreader-native-${asset}"
+          done
+          npm run stage -- 0.0.0 ../native ../npm
+          npm run smoke -- ../npm
+
   test-cpp:
     name: C++ package + smoke test (${{ matrix.os }})
     needs: [changes, build-native]
