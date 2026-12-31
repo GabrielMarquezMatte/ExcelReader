@@ -330,6 +330,22 @@ references:
   commentId: F:ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyAuto
   fullName: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyAuto
   nameWithType: ExcelCellReaders.DateOnlyAuto
+- uid: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact(System.String[])
+  name: DateOnlyExact(params string[])
+  href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateOnlyExact_System_String___
+  commentId: M:ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact(System.String[])
+  name.vb: DateOnlyExact(ParamArray String())
+  fullName: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact(params string[])
+  fullName.vb: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact(ParamArray String())
+  nameWithType: ExcelCellReaders.DateOnlyExact(params string[])
+  nameWithType.vb: ExcelCellReaders.DateOnlyExact(ParamArray String())
+- uid: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact*
+  name: DateOnlyExact
+  href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateOnlyExact_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact
+  nameWithType: ExcelCellReaders.DateOnlyExact
 - uid: ExcelReader.Core.Parser.ExcelCellReaders.DateOnlySerial
   name: DateOnlySerial
   href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateOnlySerial
@@ -348,6 +364,22 @@ references:
   commentId: F:ExcelReader.Core.Parser.ExcelCellReaders.DateTimeAuto
   fullName: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeAuto
   nameWithType: ExcelCellReaders.DateTimeAuto
+- uid: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact(System.String[])
+  name: DateTimeExact(params string[])
+  href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeExact_System_String___
+  commentId: M:ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact(System.String[])
+  name.vb: DateTimeExact(ParamArray String())
+  fullName: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact(params string[])
+  fullName.vb: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact(ParamArray String())
+  nameWithType: ExcelCellReaders.DateTimeExact(params string[])
+  nameWithType.vb: ExcelCellReaders.DateTimeExact(ParamArray String())
+- uid: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact*
+  name: DateTimeExact
+  href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeExact_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact
+  nameWithType: ExcelCellReaders.DateTimeExact
 - uid: ExcelReader.Core.Parser.ExcelCellReaders.DateTimeSerial
   name: DateTimeSerial
   href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeSerial
@@ -420,6 +452,22 @@ references:
   commentId: F:ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyAuto
   fullName: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyAuto
   nameWithType: ExcelCellReaders.TimeOnlyAuto
+- uid: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact(System.String[])
+  name: TimeOnlyExact(params string[])
+  href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_TimeOnlyExact_System_String___
+  commentId: M:ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact(System.String[])
+  name.vb: TimeOnlyExact(ParamArray String())
+  fullName: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact(params string[])
+  fullName.vb: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact(ParamArray String())
+  nameWithType: ExcelCellReaders.TimeOnlyExact(params string[])
+  nameWithType.vb: ExcelCellReaders.TimeOnlyExact(ParamArray String())
+- uid: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact*
+  name: TimeOnlyExact
+  href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_TimeOnlyExact_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact
+  nameWithType: ExcelCellReaders.TimeOnlyExact
 - uid: ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlySerial
   name: TimeOnlySerial
   href: api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_TimeOnlySerial
@@ -486,6 +534,19 @@ references:
   isSpec: "True"
   fullName: ExcelReader.Core.Parser.ExcelColumnAttribute.Name
   nameWithType: ExcelColumnAttribute.Name
+- uid: ExcelReader.Core.Parser.ExcelColumnAttribute.Width
+  name: Width
+  href: api/ExcelReader.Core.Parser.ExcelColumnAttribute.html#ExcelReader_Core_Parser_ExcelColumnAttribute_Width
+  commentId: P:ExcelReader.Core.Parser.ExcelColumnAttribute.Width
+  fullName: ExcelReader.Core.Parser.ExcelColumnAttribute.Width
+  nameWithType: ExcelColumnAttribute.Width
+- uid: ExcelReader.Core.Parser.ExcelColumnAttribute.Width*
+  name: Width
+  href: api/ExcelReader.Core.Parser.ExcelColumnAttribute.html#ExcelReader_Core_Parser_ExcelColumnAttribute_Width_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelColumnAttribute.Width
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelColumnAttribute.Width
+  nameWithType: ExcelColumnAttribute.Width
 - uid: ExcelReader.Core.Parser.ExcelConverterAttribute
   name: ExcelConverterAttribute
   href: api/ExcelReader.Core.Parser.ExcelConverterAttribute.html
@@ -533,6 +594,44 @@ references:
   fullName.vb: ExcelReader.Core.Parser.ExcelEnumerable(Of T)
   nameWithType: ExcelEnumerable<T>
   nameWithType.vb: ExcelEnumerable(Of T)
+- uid: ExcelReader.Core.Parser.ExcelFormatAttribute
+  name: ExcelFormatAttribute
+  href: api/ExcelReader.Core.Parser.ExcelFormatAttribute.html
+  commentId: T:ExcelReader.Core.Parser.ExcelFormatAttribute
+  fullName: ExcelReader.Core.Parser.ExcelFormatAttribute
+  nameWithType: ExcelFormatAttribute
+- uid: ExcelReader.Core.Parser.ExcelFormatAttribute.#ctor(System.String[])
+  name: ExcelFormatAttribute(params string[])
+  href: api/ExcelReader.Core.Parser.ExcelFormatAttribute.html#ExcelReader_Core_Parser_ExcelFormatAttribute__ctor_System_String___
+  commentId: M:ExcelReader.Core.Parser.ExcelFormatAttribute.#ctor(System.String[])
+  name.vb: New(ParamArray String())
+  fullName: ExcelReader.Core.Parser.ExcelFormatAttribute.ExcelFormatAttribute(params string[])
+  fullName.vb: ExcelReader.Core.Parser.ExcelFormatAttribute.New(ParamArray String())
+  nameWithType: ExcelFormatAttribute.ExcelFormatAttribute(params string[])
+  nameWithType.vb: ExcelFormatAttribute.New(ParamArray String())
+- uid: ExcelReader.Core.Parser.ExcelFormatAttribute.#ctor*
+  name: ExcelFormatAttribute
+  href: api/ExcelReader.Core.Parser.ExcelFormatAttribute.html#ExcelReader_Core_Parser_ExcelFormatAttribute__ctor_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelFormatAttribute.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: ExcelReader.Core.Parser.ExcelFormatAttribute.ExcelFormatAttribute
+  fullName.vb: ExcelReader.Core.Parser.ExcelFormatAttribute.New
+  nameWithType: ExcelFormatAttribute.ExcelFormatAttribute
+  nameWithType.vb: ExcelFormatAttribute.New
+- uid: ExcelReader.Core.Parser.ExcelFormatAttribute.Formats
+  name: Formats
+  href: api/ExcelReader.Core.Parser.ExcelFormatAttribute.html#ExcelReader_Core_Parser_ExcelFormatAttribute_Formats
+  commentId: P:ExcelReader.Core.Parser.ExcelFormatAttribute.Formats
+  fullName: ExcelReader.Core.Parser.ExcelFormatAttribute.Formats
+  nameWithType: ExcelFormatAttribute.Formats
+- uid: ExcelReader.Core.Parser.ExcelFormatAttribute.Formats*
+  name: Formats
+  href: api/ExcelReader.Core.Parser.ExcelFormatAttribute.html#ExcelReader_Core_Parser_ExcelFormatAttribute_Formats_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelFormatAttribute.Formats
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelFormatAttribute.Formats
+  nameWithType: ExcelFormatAttribute.Formats
 - uid: ExcelReader.Core.Parser.ExcelIgnoreAttribute
   name: ExcelIgnoreAttribute
   href: api/ExcelReader.Core.Parser.ExcelIgnoreAttribute.html
@@ -648,6 +747,70 @@ references:
   isSpec: "True"
   fullName: ExcelReader.Core.Parser.ExcelParseException.Row
   nameWithType: ExcelParseException.Row
+- uid: ExcelReader.Core.Parser.ExcelParseFailure
+  name: ExcelParseFailure
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html
+  commentId: T:ExcelReader.Core.Parser.ExcelParseFailure
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure
+  nameWithType: ExcelParseFailure
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.#ctor(System.Int32,System.String,System.String)
+  name: ExcelParseFailure(int, string, string)
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure__ctor_System_Int32_System_String_System_String_
+  commentId: M:ExcelReader.Core.Parser.ExcelParseFailure.#ctor(System.Int32,System.String,System.String)
+  name.vb: New(Integer, String, String)
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.ExcelParseFailure(int, string, string)
+  fullName.vb: ExcelReader.Core.Parser.ExcelParseFailure.New(Integer, String, String)
+  nameWithType: ExcelParseFailure.ExcelParseFailure(int, string, string)
+  nameWithType.vb: ExcelParseFailure.New(Integer, String, String)
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.#ctor*
+  name: ExcelParseFailure
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure__ctor_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelParseFailure.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.ExcelParseFailure
+  fullName.vb: ExcelReader.Core.Parser.ExcelParseFailure.New
+  nameWithType: ExcelParseFailure.ExcelParseFailure
+  nameWithType.vb: ExcelParseFailure.New
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.ColumnName
+  name: ColumnName
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure_ColumnName
+  commentId: P:ExcelReader.Core.Parser.ExcelParseFailure.ColumnName
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.ColumnName
+  nameWithType: ExcelParseFailure.ColumnName
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.ColumnName*
+  name: ColumnName
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure_ColumnName_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelParseFailure.ColumnName
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.ColumnName
+  nameWithType: ExcelParseFailure.ColumnName
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.RawValue
+  name: RawValue
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure_RawValue
+  commentId: P:ExcelReader.Core.Parser.ExcelParseFailure.RawValue
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.RawValue
+  nameWithType: ExcelParseFailure.RawValue
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.RawValue*
+  name: RawValue
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure_RawValue_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelParseFailure.RawValue
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.RawValue
+  nameWithType: ExcelParseFailure.RawValue
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.Row
+  name: Row
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure_Row
+  commentId: P:ExcelReader.Core.Parser.ExcelParseFailure.Row
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.Row
+  nameWithType: ExcelParseFailure.Row
+- uid: ExcelReader.Core.Parser.ExcelParseFailure.Row*
+  name: Row
+  href: api/ExcelReader.Core.Parser.ExcelParseFailure.html#ExcelReader_Core_Parser_ExcelParseFailure_Row_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelParseFailure.Row
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelParseFailure.Row
+  nameWithType: ExcelParseFailure.Row
 - uid: ExcelReader.Core.Parser.ExcelParser
   name: ExcelParser
   href: api/ExcelReader.Core.Parser.ExcelParser.html
@@ -776,6 +939,19 @@ references:
   isSpec: "True"
   fullName: ExcelReader.Core.Parser.ExcelParserOptions.HeaderRow
   nameWithType: ExcelParserOptions.HeaderRow
+- uid: ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure
+  name: OnParseFailure
+  href: api/ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure
+  commentId: P:ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure
+  fullName: ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure
+  nameWithType: ExcelParserOptions.OnParseFailure
+- uid: ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure*
+  name: OnParseFailure
+  href: api/ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure_
+  commentId: Overload:ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure
+  isSpec: "True"
+  fullName: ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure
+  nameWithType: ExcelParserOptions.OnParseFailure
 - uid: ExcelReader.Core.Parser.ExcelParserOptions.SkipEmptyRows
   name: SkipEmptyRows
   href: api/ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_SkipEmptyRows
@@ -6564,6 +6740,15 @@ references:
   fullName.vb: ExcelReader.Core.Writer.ExcelRecordMapBuilder(Of T, TRow).Column(String, System.Action(Of TRow, T), ExcelReader.Core.Writer.CellStyle)
   nameWithType: ExcelRecordMapBuilder<T, TRow>.Column(string, Action<TRow, T>, CellStyle)
   nameWithType.vb: ExcelRecordMapBuilder(Of T, TRow).Column(String, Action(Of TRow, T), CellStyle)
+- uid: ExcelReader.Core.Writer.ExcelRecordMapBuilder`2.Column(System.String,System.Action{`1,`0},System.Nullable{ExcelReader.Core.Writer.CellStyle},System.Nullable{System.Double})
+  name: Column(string, Action<TRow, T>, CellStyle?, double?)
+  href: api/ExcelReader.Core.Writer.ExcelRecordMapBuilder-2.html#ExcelReader_Core_Writer_ExcelRecordMapBuilder_2_Column_System_String_System_Action__1__0__System_Nullable_ExcelReader_Core_Writer_CellStyle__System_Nullable_System_Double__
+  commentId: M:ExcelReader.Core.Writer.ExcelRecordMapBuilder`2.Column(System.String,System.Action{`1,`0},System.Nullable{ExcelReader.Core.Writer.CellStyle},System.Nullable{System.Double})
+  name.vb: Column(String, Action(Of TRow, T), CellStyle?, Double?)
+  fullName: ExcelReader.Core.Writer.ExcelRecordMapBuilder<T, TRow>.Column(string, System.Action<TRow, T>, ExcelReader.Core.Writer.CellStyle?, double?)
+  fullName.vb: ExcelReader.Core.Writer.ExcelRecordMapBuilder(Of T, TRow).Column(String, System.Action(Of TRow, T), ExcelReader.Core.Writer.CellStyle?, Double?)
+  nameWithType: ExcelRecordMapBuilder<T, TRow>.Column(string, Action<TRow, T>, CellStyle?, double?)
+  nameWithType.vb: ExcelRecordMapBuilder(Of T, TRow).Column(String, Action(Of TRow, T), CellStyle?, Double?)
 - uid: ExcelReader.Core.Writer.ExcelRecordMapBuilder`2.Column*
   name: Column
   href: api/ExcelReader.Core.Writer.ExcelRecordMapBuilder-2.html#ExcelReader_Core_Writer_ExcelRecordMapBuilder_2_Column_

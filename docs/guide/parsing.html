@@ -98,14 +98,14 @@ foreach (var item in parser.Parse(workbook.FirstSheet))
     Console.WriteLine($&quot;{item.File}: +{item.LinesAdded}&quot;);
 }
 </code></pre>
-<p>Built-in property types: <code>string</code>, <code>bool</code>, <code>DateTime</code>, <code>DateOnly</code>, <code>TimeOnly</code>, <code>TimeSpan</code>, <code>DateTimeOffset</code>, <code>Guid</code>, <code>char</code>, every integral and floating type plus <code>decimal</code>, and <code>enum</code>s (matched by member name or numeric value). Each also works as a <code>Nullable&lt;T&gt;</code>. Empty cells leave the property at its default; an unparseable cell is skipped (keeps the default) unless the column is required. <code>T</code> needs no parameterless-constructor constraint, so models with <code>required</code> members are supported, through both <code>FromAttributes</code> and the source generator. <code>required</code> alone does not make a column mandatory; that is what <code>[ExcelRequired]</code> does. A date or time stored as a number is read as an Excel serial; one stored as text (<code>11/25/2026</code>) is parsed with the parser's <code>Culture</code>.</p>
+<p>Built-in property types: <code>string</code>, <code>bool</code>, <code>DateTime</code>, <code>DateOnly</code>, <code>TimeOnly</code>, <code>TimeSpan</code>, <code>DateTimeOffset</code>, <code>Guid</code>, <code>char</code>, every integral and floating type plus <code>decimal</code>, and <code>enum</code>s (matched by member name or numeric value). Each also works as a <code>Nullable&lt;T&gt;</code>. Empty cells leave the property at its default; an unparseable cell is skipped (keeps the default) unless the column is required. <code>T</code> needs no parameterless-constructor constraint, so models with <code>required</code> members are supported, through both <code>FromAttributes</code> and the source generator. <code>required</code> alone does not make a column mandatory; that is what <code>[ExcelRequired]</code> does. A date or time stored as a number is read as an Excel serial; one stored as text (<code>11/25/2026</code>) is parsed with the parser's <code>Culture</code>, or only in the formats you list (see <a href="#date-formats">Date formats</a>).</p>
 <p><code>Parse</code> also accepts the <a class="xref" href="../../api/ExcelReader.Core.Reader.IExcelSheet.html"><code>IExcelSheet</code></a> of the <a class="xref" href="../../api/ExcelReader.Core.Reader.IExcelWorkbook.html"><code>IExcelWorkbook</code></a> from <a class="xref" href="../../api/ExcelReader.Core.Reader.Excel.html#ExcelReader_Core_Reader_Excel_Open_"><code>Excel.Open</code></a>, so you can parse without knowing the concrete format:</p>
 <!-- snippet: parsing-attributes-open -->
 <pre><code class="lang-csharp">using IExcelWorkbook workbook = Excel.Open(&quot;changes.xlsx&quot;); // or .xlsb / .xls
 foreach (var item in ExcelParser.FromAttributes&lt;ChangeRow&gt;().Parse(workbook.FirstSheet)) { /* ... */ }
 </code></pre>
 <h2 id="generate-typed-maps-at-compile-time-native-aot--trimming">Generate typed maps at compile time (Native AOT / trimming)</h2>
-<p><a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParser.html#ExcelReader_Core_Parser_ExcelParser_FromAttributes_"><code>ExcelParser.FromAttributes&lt;T&gt;</code></a> and <a class="xref" href="../../api/ExcelReader.Core.Writer.ExcelRecordLayout.html#ExcelReader_Core_Writer_ExcelRecordLayout_FromAttributes_"><code>ExcelRecordLayout.FromAttributes&lt;T&gt;</code></a> reflect over <code>T</code> (<code>GetProperties</code>, <code>MakeGenericMethod</code>), which trimming can break and Native AOT cannot run at all. The raw <code>Excel.From*</code> readers already use no reflection; mark a model <code>[ExcelSerializable]</code> to get the same guarantee for the typed layer — a source generator emits a compile-time map from the model's own <code>[ExcelColumn]</code>/<code>[ExcelRequired]</code>/<code>[ExcelConverter]</code>/<code>[ExcelIgnore]</code> attributes, and <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParser.html#ExcelReader_Core_Parser_ExcelParser_Generated_"><code>ExcelParser.Generated&lt;T&gt;</code></a>/<a class="xref" href="../../api/ExcelReader.Core.Writer.ExcelRecordLayout.html#ExcelReader_Core_Writer_ExcelRecordLayout_Generated_"><code>ExcelRecordLayout.Generated&lt;T&gt;</code></a> read and write through that map instead of reflection:</p>
+<p><a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParser.html#ExcelReader_Core_Parser_ExcelParser_FromAttributes_"><code>ExcelParser.FromAttributes&lt;T&gt;</code></a> and <a class="xref" href="../../api/ExcelReader.Core.Writer.ExcelRecordLayout.html#ExcelReader_Core_Writer_ExcelRecordLayout_FromAttributes_"><code>ExcelRecordLayout.FromAttributes&lt;T&gt;</code></a> reflect over <code>T</code> (<code>GetProperties</code>, <code>MakeGenericMethod</code>), which trimming can break and Native AOT cannot run at all. The raw <code>Excel.From*</code> readers already use no reflection; mark a model <code>[ExcelSerializable]</code> to get the same guarantee for the typed layer — a source generator emits a compile-time map from the model's own <code>[ExcelColumn]</code>/<code>[ExcelRequired]</code>/<code>[ExcelFormat]</code>/<code>[ExcelConverter]</code>/<code>[ExcelIgnore]</code> attributes, and <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParser.html#ExcelReader_Core_Parser_ExcelParser_Generated_"><code>ExcelParser.Generated&lt;T&gt;</code></a>/<a class="xref" href="../../api/ExcelReader.Core.Writer.ExcelRecordLayout.html#ExcelReader_Core_Writer_ExcelRecordLayout_Generated_"><code>ExcelRecordLayout.Generated&lt;T&gt;</code></a> read and write through that map instead of reflection:</p>
 <!-- snippet: parsing-generated -->
 <pre><code class="lang-csharp">using ExcelReader.Core.Parser;
 using ExcelReader.Core.Reader;
@@ -141,7 +141,7 @@ await using (var sheet = writer.AddSheet(&quot;Changes&quot;))
 <li><code>[ExcelSerializable]</code> requires the model — and every type it's nested inside, if any — to be <code>partial</code>; the generator emits into an additional part of the same declaration. A compile error (<code>EXR001</code>/<code>EXR002</code>) names exactly what to fix.</li>
 <li>Supported property types match <code>ExcelParser.FromAttributes&lt;T&gt;</code>'s: <code>string</code>, <code>bool</code>, <code>DateTime</code>, <code>DateOnly</code>, <code>TimeOnly</code>, <code>TimeSpan</code>, <code>DateTimeOffset</code>, <code>Guid</code>, <code>char</code>, every integral and floating type plus <code>decimal</code>, <code>enum</code>s, and <code>Nullable&lt;T&gt;</code> of each — plus <code>ReadOnlySpan&lt;byte&gt;</code>, which binds zero-copy through <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_Utf8_"><code>ExcelCellReaders.Utf8</code></a>. The model may be a <code>ref struct</code>: mark it <code>ref partial struct</code> and the generator emits <a class="xref" href="../../api/ExcelReader.Core.Parser.IExcelRowMap-1.html"><code>IExcelRowMap&lt;T&gt;</code></a> on it like any other shape, so <code>ExcelParser.Generated&lt;T&gt;</code> and <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParser.html#ExcelReader_Core_Parser_ExcelParser_Build_"><code>ExcelParser.Build&lt;T&gt;</code></a> read it AOT-clean, as do the map-driven <a class="xref" href="../../api/ExcelReader.Core.Reader.SheetParallel.html#ExcelReader_Core_Reader_SheetParallel_ForEachAsync_"><code>SheetParallel.ForEachAsync</code></a>/<a class="xref" href="../../api/ExcelReader.Core.Reader.SheetParallel.html#ExcelReader_Core_Reader_SheetParallel_AggregateAsync_"><code>SheetParallel.AggregateAsync</code></a> overloads.</li>
 <li>The generator requires a build via <code>dotnet build</code>/the .NET SDK. Visual Studio's or <code>MSBuild.exe</code>'s .NET Framework host can't load it, so a project built only through those tools won't see generated code — build via the SDK, or fall back to <code>ExcelParser.FromAttributes&lt;T&gt;</code>/<code>ExcelRecordLayout.FromAttributes&lt;T&gt;</code> for that build path.</li>
-<li><code>ExcelParser.Generated&lt;T&gt;</code> builds one map per model and reuses it for every reader, including CSV — unlike <code>ExcelParser.FromAttributes&lt;T&gt;</code>, which swaps in a text-only date reader specifically for CSV. A <code>[ExcelSerializable]</code> model reads <code>DateTime</code>/<code>DateOnly</code>/<code>TimeOnly</code> via <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeAuto"><code>ExcelCellReaders.DateTimeAuto</code></a>/<code>DateOnlyAuto</code>/<code>TimeOnlyAuto</code>: an Excel serial number first, falling back to date/time text when the cell isn't numeric — so a CSV column round-trips through the library's own writer either way. The one edge case this can't distinguish: a CSV cell that's only digits (e.g. an Excel serial number typed as plain text) is always read as a serial number, never as date text.</li>
+<li><code>ExcelParser.Generated&lt;T&gt;</code> builds one map per model and reuses it for every reader, including CSV — unlike <code>ExcelParser.FromAttributes&lt;T&gt;</code>, which swaps in a text-only date reader specifically for CSV. A <code>[ExcelSerializable]</code> model reads <code>DateTime</code>/<code>DateOnly</code>/<code>TimeOnly</code> via <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeAuto"><code>ExcelCellReaders.DateTimeAuto</code></a>/<code>DateOnlyAuto</code>/<code>TimeOnlyAuto</code>: an Excel serial number first, falling back to date/time text when the cell isn't numeric — so a CSV column round-trips through the library's own writer either way. The one edge case this can't distinguish: a CSV cell that's only digits (e.g. an Excel serial number typed as plain text) is always read as a serial number, never as date text. A property with <code>[ExcelFormat]</code> has no such difference: both paths accept the same CSV text.</li>
 <li>The attribute-based reflection path keeps working unchanged; <code>[ExcelSerializable]</code> is an additive, opt-in alternative for the same model shape, not a replacement.</li>
 </ul>
 <h2 id="map-columns-at-runtime-fluent-api">Map columns at runtime (fluent API)</h2>
@@ -200,6 +200,51 @@ var options = new ExcelParserOptions
 var parser = ExcelParser.FromAttributes&lt;ChangeRow&gt;(options);
 </code></pre>
 <p><code>Culture</code> applies when parsing text-backed numeric/<code>Guid</code> cells (XLSX inline and shared strings); binary numeric cells (XLS/XLSB) carry a raw value and ignore it. <a class="xref" href="../../api/ExcelReader.Core.Parser.HeaderNormalization.html"><code>HeaderNormalization</code></a> flags (<code>Trim</code>, <code>CollapseSpaces</code>, <code>RemoveDiacritics</code>) are applied to both the sheet headers and the property names before matching.</p>
+<h2 id="date-formats">Date formats</h2>
+<p>Date text is parsed permissively by default. With <code>pt-BR</code>, <code>02/03</code> becomes March 2 of the current year; with the invariant culture, <code>02/03/2026</code> is February 3; and <code>3.2026</code> in a workbook's text cell, which reads as a number, becomes a day in January 1900. List the accepted formats with <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelFormatAttribute.html"><code>[ExcelFormat]</code></a> on a <code>DateTime</code>, <code>DateOnly</code> or <code>TimeOnly</code> property to refuse anything else:</p>
+<!-- snippet: parsing-date-formats -->
+<pre><code class="lang-csharp">public sealed class Trade
+{
+    [ExcelFormat(&quot;yyyy-MM-dd&quot;, &quot;dd/MM/yyyy&quot;)]
+    public DateOnly? Date { get; set; }
+
+    [ExcelFormat(&quot;HH:mm&quot;)]
+    public TimeOnly? Time { get; set; }
+}
+</code></pre>
+<ul>
+<li>A date or number cell of a workbook is read as before. The formats apply to every other cell, which includes every CSV field, and must match exactly: surrounding spaces, or a serial number stored as text, fail to parse.</li>
+<li>Formats use the parser's <code>Culture</code>, so <code>/</code> and <code>:</code> stand for that culture's separators. Quote them (<code>dd'/'MM'/'yyyy</code>) to require the character itself.</li>
+<li>In a map built with <code>ExcelParser.Build</code>, use <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateOnlyExact_"><code>ExcelCellReaders.DateOnlyExact</code></a>, <code>DateTimeExact</code> or <code>TimeOnlyExact</code>.</li>
+<li>On another type, or next to <code>[ExcelConverter]</code>, the attribute throws <code>InvalidOperationException</code> when the sheet is parsed; with the generator it is compile error <code>EXR014</code>. Record writers ignore it.</li>
+</ul>
+<h2 id="unreadable-cells">Unreadable cells</h2>
+<p>A cell that does not parse leaves its property at the default, just as an empty one does. <code>ExcelParserOptions.ThrowOnParseFailure</code> throws on the first such cell. To refuse row by row instead, set <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure"><code>OnParseFailure</code></a>, which receives the row, the column and the text of each one:</p>
+<!-- snippet: parsing-failures -->
+<pre><code class="lang-csharp">var failures = new List&lt;ExcelParseFailure&gt;();
+var parser = ExcelParser.FromAttributes&lt;ChangeRow&gt;(new ExcelParserOptions { OnParseFailure = failures.Add });
+
+using var workbook = Excel.FromXlsxFile(&quot;changes.xlsx&quot;);
+foreach (var item in parser.Parse(workbook.FirstSheet))
+{
+    if (failures.Count == 0)
+    {
+        Console.WriteLine($&quot;{item.File}: +{item.LinesAdded}&quot;);
+        continue;
+    }
+    foreach (ExcelParseFailure failure in failures)
+    {
+        Console.WriteLine($&quot;Row {failure.Row}, {failure.ColumnName}: cannot read '{failure.RawValue}'&quot;);
+    }
+    failures.Clear(); // the next row starts clean
+}
+</code></pre>
+<ul>
+<li>The callback runs while a row's model is built, so the failures of a row are in the list by the time the loop body sees it.</li>
+<li><code>Row</code> is the number <code>[ExcelRowNumber]</code> gives, and <code>ColumnName</code> the property's first header name.</li>
+<li>It is called before <code>ThrowOnParseFailure</code> or <code>[ExcelRequired]</code> throws. To go on past a bad value in a required column, use <code>[ExcelRequired(AllowEmpty = true)]</code>.</li>
+<li><a class="xref" href="../../api/ExcelReader.Core.Reader.SheetParallel.html"><code>SheetParallel</code></a> builds rows out of order, and may build one twice, so its methods throw <code>ArgumentException</code> for a parser that sets the callback.</li>
+</ul>
 <h2 id="required-columns">Required columns</h2>
 <p>Mark a property <code>[ExcelRequired]</code> to assert its column exists and carries a value:</p>
 <!-- snippet: parsing-required -->
@@ -215,7 +260,7 @@ var parser = ExcelParser.FromAttributes&lt;ChangeRow&gt;(options);
 <ul>
 <li>A missing required header throws when the header row is read, listing every missing column.</li>
 <li>By default each data row must have a non-empty cell; the first blank throws, naming the column and row number. <code>AllowEmpty = true</code> relaxes this to column presence only.</li>
-<li>The check covers presence, not parseability — a present-but-malformed value does not throw here.</li>
+<li>A value that does not parse throws as a blank does, unless <code>AllowEmpty = true</code>.</li>
 <li>A hand-edited sheet often keeps rows that hold only formatting, and each one is a blank data row. Set <code>ExcelParserOptions.SkipEmptyRows</code> to skip every row in which no bound column holds a value; row numbers in exceptions do not change. It is off by default.</li>
 </ul>
 <h2 id="row-numbers">Row numbers</h2>

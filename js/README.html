@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>excelreader (JavaScript) | ExcelReader </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="excelreader (JavaScript) | ExcelReader ">
+      
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/js/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../assets/icon.png" alt="ExcelReader">
+            ExcelReader
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="excelreader-javascript">excelreader (JavaScript)</h1>
+
+<p>Read and write XLSX, XLSB, XLS and CSV from JavaScript. One package, two engines behind the same API:</p>
+<table>
+<thead>
+<tr>
+<th>Runtime</th>
+<th>Engine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser</td>
+<td>WebAssembly, in a Web Worker</td>
+</tr>
+<tr>
+<td>Node.js 20+</td>
+<td>ExcelReader's NativeAOT library, through <a href="https://koffi.dev">koffi</a></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="lang-bash">npm install @excelreader/excelreader
+</code></pre>
+<p>For Node.js, npm also installs the native library of your platform: Windows x64, or macOS and Linux
+(glibc and musl) on x64 and arm64.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="reading">Reading</h3>
+<pre><code class="lang-js">import { openWorkbook } from &quot;@excelreader/excelreader&quot;;
+
+const workbook = await openWorkbook(bytes); // Uint8Array or ArrayBuffer
+console.log(workbook.sheets);               // [{ name: &quot;Sheet1&quot;, visibility: &quot;visible&quot; }, ...]
+await workbook.rows(&quot;Totals&quot;);              // [[&quot;Name&quot;, &quot;Total&quot;], [&quot;Ana&quot;, 42]]
+await workbook.records(&quot;Totals&quot;);           // [{ Name: &quot;Ana&quot;, Total: 42 }]
+await workbook.records(workbook.tables[0]); // the same, from an Excel table
+await workbook.close();
+</code></pre>
+<p>In a browser the bytes come from <code>file.arrayBuffer()</code>. Node.js also takes a <a href="#files-in-nodejs">path</a>.</p>
+<ul>
+<li><code>rows()</code> and <code>records()</code> take a sheet index, a sheet name, or an entry of <code>sheets</code> or <code>tables</code>, and read
+all of it into memory. A table is read without its totals row.</li>
+<li><code>records()</code> uses the first row as keys. A column without a header becomes <code>Column1</code>, <code>Column2</code> and so on
+by position, and a repeated header gains <code>_2</code>, <code>_3</code>.</li>
+<li>JavaScript lists whole-number keys first, so a header such as <code>2024</code> moves to the front of a record, and of
+the columns when records are written back. Use <code>rows()</code> or <code>columns</code> where the order matters.</li>
+<li><code>sheets</code> includes hidden sheets, with their <code>visibility</code>.</li>
+<li>CSV has no signature to detect: pass <code>{ format: &quot;csv&quot; }</code>. See <a href="#csv">CSV</a> for other delimiters and encodings.</li>
+<li>Date cells become <code>Date</code> objects whose <strong>UTC</strong> fields hold the time shown in the sheet.</li>
+<li>Error cells become <code>CellError</code> objects, with the text in <code>code</code>.</li>
+<li>An encrypted workbook needs its <a href="#passwords">password</a>.</li>
+</ul>
+<h3 id="large-sheets">Large sheets</h3>
+<pre><code class="lang-js">for await (const rows of workbook.batches(&quot;Totals&quot;, { rows: 5000 })) {
+  await save(rows); // up to 5000 rows; 1000 by default
+}
+</code></pre>
+<p><code>batches()</code> never holds the whole sheet, and other work runs between one batch and the next. Leaving the
+loop early is fine. For the 60,000 rows of the <a href="#comparison-with-other-packages">comparison</a> below:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Node.js, time</th>
+<th>Node.js, added memory</th>
+<th>Chrome, time</th>
+<th>Chrome, longest page freeze</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rows()</code></td>
+<td>126 ms</td>
+<td>84 MB</td>
+<td>579 ms</td>
+<td>258 ms</td>
+</tr>
+<tr>
+<td><code>batches()</code></td>
+<td>148 ms</td>
+<td>26 MB</td>
+<td>622 ms</td>
+<td>63 ms</td>
+</tr>
+</tbody>
+</table>
+<h3 id="writing">Writing</h3>
+<pre><code class="lang-js">import { writeWorkbook } from &quot;@excelreader/excelreader&quot;;
+
+const bytes = await writeWorkbook([
+  { name: &quot;People&quot;, rows: [[&quot;Name&quot;, &quot;Joined&quot;], [&quot;Ana&quot;, new Date(&quot;2024-01-02T00:00:00Z&quot;)]] },
+  { name: &quot;Totals&quot;, rows: [[42, true, null]] },
+]); // Uint8Array
+</code></pre>
+<ul>
+<li><code>format</code> is <code>&quot;xlsx&quot;</code> unless you pass <code>{ format: &quot;xlsb&quot; }</code>, <code>&quot;xls&quot;</code> or <code>&quot;csv&quot;</code>. A CSV takes one sheet.</li>
+<li><code>rows</code> is an array or any other iterable, such as a generator. Each row is an array of the values
+<code>rows()</code> returns, so a sheet you read can be written back. Rows can also be <a href="#objects-widths-and-styles">objects</a>.</li>
+<li><code>Date</code> objects are written from their <strong>UTC</strong> fields. A <code>CellError</code> is written as text.</li>
+<li>Excel tables, formulas and images cannot be written.</li>
+</ul>
+<h3 id="objects-widths-and-styles">Objects, widths and styles</h3>
+<pre><code class="lang-js">await writeWorkbook([{ rows: [{ Name: &quot;Ana&quot;, Total: 42 }, { Name: &quot;Rui&quot;, Total: 7 }] }]);
+
+await writeWorkbook([
+  {
+    columns: [
+      { key: &quot;name&quot;, header: &quot;Name&quot;, width: 20 },
+      { key: &quot;total&quot;, header: &quot;Total&quot;, width: 12, style: { numberFormat: &quot;#,##0.00&quot; } },
+    ],
+    headerStyle: { bold: true, fontColor: &quot;#FFFFFF&quot;, fillColor: &quot;#1F4E78&quot; },
+    rows: [
+      { name: &quot;Ana&quot;, total: 42 },
+      { name: &quot;Rui&quot;, total: { value: -7, style: { numberFormat: &quot;#,##0.00&quot;, fontColor: &quot;#C00000&quot; } } },
+    ],
+  },
+]);
+</code></pre>
+<ul>
+<li>Without <code>columns</code>, the keys of the first object become the columns and the header. A later object with
+another key fails, because its value would be lost: list the keys in <code>columns</code>, which ignores others.</li>
+<li><code>columns</code> works with array rows too, by position.</li>
+<li>A cell's style replaces its column's; the two are not merged.</li>
+<li>A <code>Date</code> without a <code>numberFormat</code> is shown as <code>yyyy-mm-dd</code>, plus <code>hh:mm:ss</code> when it has a time. At
+midnight and with no style at all, it takes the date format of the computer that opens the file.</li>
+<li><code>index.d.ts</code> lists every style property. A CSV ignores styles and widths.</li>
+</ul>
+<h3 id="csv">CSV</h3>
+<pre><code class="lang-js">await openWorkbook(bytes, { format: &quot;csv&quot;, csv: { delimiter: &quot;;&quot;, encoding: &quot;windows-1252&quot; } });
+await openWorkbook(bytes, { format: &quot;csv&quot;, csv: { delimiter: &quot;auto&quot; } }); // detects the delimiter and quote
+await writeWorkbook(sheets, { format: &quot;csv&quot;, csv: { delimiter: &quot;;&quot;, bom: true } });
+</code></pre>
+<p>Every CSV cell is read as a string. Files are read and written with commas and UTF-8 unless told otherwise. Excel in countries that write
+decimals with a comma saves and expects <code>;</code>. It also needs <code>bom: true</code> to read accented letters. Numbers are always
+written with a point, which that Excel takes for text: for a file people will open in Excel, write XLSX.</p>
+<h3 id="passwords">Passwords</h3>
+<pre><code class="lang-js">const workbook = await openWorkbook(bytes, { password: &quot;hunter2&quot; });
+await writeWorkbook(sheets, { password: &quot;hunter2&quot; });
+</code></pre>
+<ul>
+<li>The password is the one Excel asks for when opening an XLSX or XLSB file. An encrypted XLS file cannot
+be read, and XLS and CSV cannot be written with a password.</li>
+<li>A missing password fails with <code>PASSWORD_REQUIRED</code> and a wrong one with <code>PASSWORD_INCORRECT</code>. A file that is
+not encrypted ignores the password.</li>
+<li>In the browser, the first use of a password downloads a second module, about 980 KB with Brotli. Pages
+that use no password never request it.</li>
+<li>In Node.js on Linux, a password needs the system's OpenSSL (<code>libssl3</code> on Debian and Ubuntu). Slim images may
+not have it, and the call then fails with <code>NATIVE_UNAVAILABLE</code>.</li>
+</ul>
+<h3 id="files-in-nodejs">Files in Node.js</h3>
+<pre><code class="lang-js">import { openWorkbook, writeWorkbookFile } from &quot;@excelreader/excelreader&quot;;
+
+const workbook = await openWorkbook(&quot;report.xlsx&quot;); // or a file: URL
+await writeWorkbookFile(&quot;copy.xlsb&quot;, [{ name: &quot;Copy&quot;, rows: await workbook.rows() }]);
+await workbook.close();
+</code></pre>
+<ul>
+<li>The file is read as needed instead of all at once, and stays open until <code>close()</code>.</li>
+<li>Reading recognizes the format by content, except for a path ending in <code>.csv</code>. Writing goes by the
+extension. <code>format</code> overrides both.</li>
+<li>In TypeScript with <code>&quot;moduleResolution&quot;: &quot;bundler&quot;</code>, as in Next.js or SvelteKit, import from <code>@excelreader/excelreader/node</code>:
+under that setting <code>@excelreader/excelreader</code> has only the functions a browser has.</li>
+<li><code>writeWorkbookFile</code> replaces an existing file only when the whole write succeeds. The new file takes the
+permissions of a file created in that directory, not those of the one it replaces.</li>
+</ul>
+<h3 id="limits">Limits</h3>
+<p>Reading has limits that stop a small file from expanding until memory runs out. Lower them for files
+from strangers, or raise them for a large file you trust:</p>
+<pre><code class="lang-js">await openWorkbook(bytes, { limits: { maxTotalDecompressedBytes: 64 * 1024 * 1024 } });
+</code></pre>
+<p><code>index.d.ts</code> lists them with their defaults. Going over one fails with <code>READ_FAILED</code>.</p>
+<p><code>maxCells</code> counts empty cells too, because one value in the last column makes a row of 16,384. It
+applies to each <code>rows()</code> and <code>records()</code> call and to each batch, so <code>batches()</code> reads a sheet of any
+length within it.</p>
+<h3 id="errors">Errors</h3>
+<p>Failures throw <code>ExcelReaderError</code>, with a <code>code</code> to branch on. Arguments and options that
+make no sense throw <code>TypeError</code> or <code>RangeError</code> before anything is read or written.</p>
+<h2 id="runtime-notes">Runtime notes</h2>
+<p><strong>Browser.</strong> Needs Chrome or Edge 137, Firefox 131, Safari 18.4, or newer. Each open workbook owns a
+worker, and <code>close()</code> ends it, which is what gives its memory back. Vite and webpack 5 bundle the
+worker and the <code>.wasm</code> files without configuration. The writer and <a href="#passwords">password</a> support are
+separate files, downloaded on first use.</p>
+<p><strong>Node.js.</strong> The native library comes from an <code>@excelreader/native-*</code> optional dependency, for Windows
+x64, macOS (x64, arm64) and Linux (glibc and musl, x64 and arm64). x64 needs a CPU with AVX2; the
+process aborts on an older one. <code>rows()</code>, <code>records()</code> and writing block the event loop: read large sheets
+with <code>batches()</code>, and write large workbooks in a <code>worker_threads</code> worker. Server bundlers must leave <code>@excelreader/excelreader</code> external, because it loads a native file.</p>
+<h2 id="comparison-with-other-packages">Comparison with other packages</h2>
+<p>Median of 5 rounds over one generated workbook of 60,000 rows by 10 columns, saved by Excel for the
+reading tests. Every package read the same values, and every file written was read back and checked.
+Measured on 2026-12-23 on a Ryzen 7 5700X with Windows 10 and Node.js 26; other data and machines will
+give other ratios.</p>
+<p><strong>Node.js</strong></p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Read XLSX</th>
+<th>Read XLSB</th>
+<th>Read XLS</th>
+<th>Write XLSX</th>
+<th>Added memory, read / write</th>
+<th>File written</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>excelreader</td>
+<td>121 ms</td>
+<td>117 ms</td>
+<td>115 ms</td>
+<td>120 ms</td>
+<td>84 / 38 MB</td>
+<td>2.5 MB</td>
+</tr>
+<tr>
+<td><a href="https://www.npmjs.com/package/hucre">hucre</a> 1.4.0</td>
+<td>800 ms</td>
+<td>–</td>
+<td>259 ms</td>
+<td>664 ms</td>
+<td>253 / 289 MB</td>
+<td>3.3 MB</td>
+</tr>
+<tr>
+<td><a href="https://www.npmjs.com/package/read-excel-file">read-excel-file</a> 9.3.32, <a href="https://www.npmjs.com/package/write-excel-file">write-excel-file</a> 4.1.23</td>
+<td>826 ms</td>
+<td>–</td>
+<td>–</td>
+<td>1057 ms</td>
+<td>177 / 189 MB</td>
+<td>4.1 MB</td>
+</tr>
+<tr>
+<td><a href="https://docs.sheetjs.com">SheetJS CE</a> 0.20.3</td>
+<td>1188 ms</td>
+<td>373 ms</td>
+<td>1472 ms</td>
+<td>1060 ms</td>
+<td>201 / 355 MB</td>
+<td>8.1 MB</td>
+</tr>
+<tr>
+<td><a href="https://www.npmjs.com/package/exceljs">ExcelJS</a> 4.4.0</td>
+<td>1470 ms</td>
+<td>–</td>
+<td>–</td>
+<td>2403 ms</td>
+<td>438 / 786 MB</td>
+<td>3.4 MB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Chrome, XLSX</strong></p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Read</th>
+<th>Write</th>
+<th>Longest page freeze, read / write</th>
+<th>Download (Brotli)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>excelreader</td>
+<td>554 ms</td>
+<td>342 ms</td>
+<td>359 / 91 ms</td>
+<td>449 KB</td>
+</tr>
+<tr>
+<td>hucre</td>
+<td>598 ms</td>
+<td>575 ms</td>
+<td>642 / 655 ms</td>
+<td>81 KB</td>
+</tr>
+<tr>
+<td>read-excel-file, write-excel-file</td>
+<td>752 ms</td>
+<td>1583 ms</td>
+<td>646 / 935 ms</td>
+<td>33 KB</td>
+</tr>
+<tr>
+<td>SheetJS CE</td>
+<td>948 ms</td>
+<td>845 ms</td>
+<td>986 / 895 ms</td>
+<td>127 KB</td>
+</tr>
+<tr>
+<td>ExcelJS</td>
+<td>1119 ms</td>
+<td>2003 ms</td>
+<td>621 / 1226 ms</td>
+<td>196 KB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The Node.js rows compare native code with JavaScript, so <code>excelreader</code> needs a binary for your
+platform there, and the others do not.</li>
+<li>The download covers reading and writing. A page that only reads downloads about 341 KB of <code>excelreader</code>.</li>
+<li>The work is values only. ExcelJS and hucre also write images and tables, and read styles, which this
+package does not. For a page that reads small XLSX files, a smaller package is the better choice.</li>
+</ul>
+<p><code>bench</code> holds the benchmark; see <a href="#development">Development</a> to run it.</p>
+<h2 id="development">Development</h2>
+<pre><code class="lang-bash">npm install
+npm run build:wasm                       # needs the .NET 11 SDK
+python ../python/scripts/build_native.py # or any ExcelReader.Native build
+EXCELREADER_NATIVE_LIB=/path/to/ExcelReader.Native.so npm test
+npm run test:types                       # checks index.d.ts
+</code></pre>
+<p>The browser tests run in Chrome and in Firefox, found in their usual places or through <code>CHROME_PATH</code> and
+<code>FIREFOX_PATH</code>. Safari is not tested.</p>
+<p><code>src/ExcelReader.Wasm</code> holds the WebAssembly project. Building it, or the whole solution, downloads the
+NetWasm toolchain from NuGet.</p>
+<p><code>npm run stage -- &lt;version&gt; &lt;native-dir&gt; &lt;output-dir&gt;</code> lays out the packages to publish.
+<code>&lt;native-dir&gt;</code> holds the <code>excelreader-native-*</code> files of a GitHub release. <code>npm run smoke -- &lt;output-dir&gt;</code> then
+installs the result in an empty project and uses it. The release workflow does both and publishes.</p>
+<p>To run the benchmark, set <code>EXCELREADER_NATIVE_LIB</code> as for the tests:</p>
+<pre><code class="lang-bash">cd bench
+npm install
+pwsh fixtures.ps1     # saves the workbooks to read; needs Excel on Windows
+npm run bench:node    # both take package names to measure fewer: -- hucre sheetjs
+npm run bench:browser
+</code></pre>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/js/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

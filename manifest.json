@@ -285,6 +285,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "docs/api/ExcelReader.Core.Parser.ExcelFormatAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/ExcelReader.Core.Parser.ExcelFormatAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "ExcelReader.Core.Parser.ExcelFormatAttribute",
+      "Summary": "<p sourcefile=\"docs/api/ExcelReader.Core.Parser.ExcelFormatAttribute.yml\" sourcestartlinenumber=\"1\">Restricts the text a <xref href=\"System.DateTime\" data-throw-if-not-resolved=\"false\"></xref>, <xref href=\"System.DateOnly\" data-throw-if-not-resolved=\"false\"></xref> or <xref href=\"System.TimeOnly\" data-throw-if-not-resolved=\"false\"></xref> property\naccepts to the listed formats. Without it, date text is parsed permissively by\n<xref href=\"ExcelReader.Core.Parser.ExcelParserOptions.Culture\" data-throw-if-not-resolved=\"false\"></xref>, which completes a partial date such as <code>02/03</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "docs/api/ExcelReader.Core.Parser.ExcelIgnoreAttribute.yml",
       "output": {
         ".html": {
@@ -310,6 +324,20 @@
       "IsMRef": true,
       "Title": "ExcelReader.Core.Parser.ExcelParseException",
       "Summary": "<p sourcefile=\"docs/api/ExcelReader.Core.Parser.ExcelParseException.yml\" sourcestartlinenumber=\"1\">Thrown when a bound column's cell is non-empty but fails to parse into the target property type\nand the parser is configured to throw on parse failures (rather than silently keep the property\nat its default). See <xref href=\"ExcelReader.Core.Parser.ExcelParserOptions.ThrowOnParseFailure\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "docs/api/ExcelReader.Core.Parser.ExcelParseFailure.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/ExcelReader.Core.Parser.ExcelParseFailure.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "ExcelReader.Core.Parser.ExcelParseFailure",
+      "Summary": "<p sourcefile=\"docs/api/ExcelReader.Core.Parser.ExcelParseFailure.yml\" sourcestartlinenumber=\"1\">A non-empty cell that did not parse into its property, as <xref href=\"ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure\" data-throw-if-not-resolved=\"false\"></xref> receives it.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -1841,11 +1869,11 @@
       "type": "Toc",
       "source_relative_path": "docs/api/toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "api/toc.json"
-        },
         ".html": {
           "relative_path": "api/toc.html"
+        },
+        ".json": {
+          "relative_path": "api/toc.json"
         }
       },
       "version": ""
@@ -2174,11 +2202,11 @@
       "type": "Toc",
       "source_relative_path": "docs/cpp-api/toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "cpp-api/toc.json"
-        },
         ".html": {
           "relative_path": "cpp-api/toc.html"
+        },
+        ".json": {
+          "relative_path": "cpp-api/toc.json"
         }
       },
       "version": ""
@@ -2577,11 +2605,11 @@
       "type": "Toc",
       "source_relative_path": "docs/python-api/toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "python-api/toc.json"
-        },
         ".html": {
           "relative_path": "python-api/toc.html"
+        },
+        ".json": {
+          "relative_path": "python-api/toc.json"
         }
       },
       "version": ""
@@ -2590,11 +2618,21 @@
       "type": "Toc",
       "source_relative_path": "docs/toc.yml",
       "output": {
-        ".json": {
-          "relative_path": "toc.json"
-        },
         ".html": {
           "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "js/README.md",
+      "output": {
+        ".html": {
+          "relative_path": "js/README.html"
         }
       },
       "version": ""

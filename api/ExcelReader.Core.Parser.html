@@ -126,6 +126,13 @@ parameterless constructor.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelFormatAttribute.html">ExcelFormatAttribute</a></dt>
+      <dd><p>Restricts the text a <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetime">DateTime</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.dateonly">DateOnly</a> or <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeonly">TimeOnly</a> property
+accepts to the listed formats. Without it, date text is parsed permissively by
+<a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_Culture">Culture</a>, which completes a partial date such as <code>02/03</code>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelIgnoreAttribute.html">ExcelIgnoreAttribute</a></dt>
       <dd><p>Excludes a property from both parsing and record writing: no column is read into it and none is
 written from it. Use for computed or transient properties.</p>
@@ -195,6 +202,11 @@ emits into an additional part of the same declaration.</p>
     <h3 id="structs">
 Structs
 </h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelParseFailure.html">ExcelParseFailure</a></dt>
+      <dd><p>A non-empty cell that did not parse into its property, as <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure">OnParseFailure</a> receives it.</p>
+</dd>
+    </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelRowContext.html">ExcelRowContext</a></dt>
       <dd><p>Settings a cell reader, converter or row parser needs to convert a cell, handed to every

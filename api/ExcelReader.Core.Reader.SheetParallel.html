@@ -183,7 +183,7 @@ merge; <code>ForEachAsync</code> and <code>AggregateAsync</code> report the row 
 
   <h3 id="ExcelReader_Core_Reader_SheetParallel_AggregateAsync__1_ExcelReader_Core_Reader_IExcelSheet_ExcelReader_Core_Reader_RowAggregation___0__ExcelReader_Core_Reader_SheetParallelOptions_System_Threading_CancellationToken_" data-uid="ExcelReader.Core.Reader.SheetParallel.AggregateAsync``1(ExcelReader.Core.Reader.IExcelSheet,ExcelReader.Core.Reader.RowAggregation{``0},ExcelReader.Core.Reader.SheetParallelOptions,System.Threading.CancellationToken)">
   AggregateAsync&lt;TState&gt;(IExcelSheet, RowAggregation&lt;TState&gt;, SheetParallelOptions?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L257"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L258"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a sheet across several threads and folds every row with the functions of
@@ -250,7 +250,7 @@ merge; <code>ForEachAsync</code> and <code>AggregateAsync</code> report the row 
 
   <h3 id="ExcelReader_Core_Reader_SheetParallel_AggregateAsync__2_ExcelReader_Core_Reader_IExcelSheet_ExcelReader_Core_Parser_ExcelParser___1__ExcelReader_Core_Reader_SheetParallelOptions_System_Threading_CancellationToken_" data-uid="ExcelReader.Core.Reader.SheetParallel.AggregateAsync``2(ExcelReader.Core.Reader.IExcelSheet,ExcelReader.Core.Parser.ExcelParser{``1},ExcelReader.Core.Reader.SheetParallelOptions,System.Threading.CancellationToken)">
   AggregateAsync&lt;TAccumulator, TModel&gt;(IExcelSheet, ExcelParser&lt;TModel&gt;, SheetParallelOptions?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L230"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L231"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a sheet across several threads, binds every row to a <code class="typeparamref">TModel</code>
@@ -320,7 +320,7 @@ partitions merge in sheet order, so the first failure in that order is the one t
     <dd><p><code class="paramref">sheet</code> or <code class="paramref">parser</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><code class="paramref">parser</code> binds columns by header name and <a class="xref" href="ExcelReader.Core.Reader.SheetParallelOptions.html#ExcelReader_Core_Reader_SheetParallelOptions_HeaderRow">HeaderRow</a> is 0.</p>
+    <dd><p><code class="paramref">parser</code> binds columns by header name and <a class="xref" href="ExcelReader.Core.Reader.SheetParallelOptions.html#ExcelReader_Core_Reader_SheetParallelOptions_HeaderRow">HeaderRow</a> is 0, or sets <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure">OnParseFailure</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
     <dd><p>A numeric option is negative.</p>
@@ -333,7 +333,7 @@ partitions merge in sheet order, so the first failure in that order is the one t
 
   <h3 id="ExcelReader_Core_Reader_SheetParallel_AggregateAsync__2_ExcelReader_Core_Reader_IExcelSheet_ExcelReader_Core_Reader_SheetParallelOptions_System_Threading_CancellationToken_" data-uid="ExcelReader.Core.Reader.SheetParallel.AggregateAsync``2(ExcelReader.Core.Reader.IExcelSheet,ExcelReader.Core.Reader.SheetParallelOptions,System.Threading.CancellationToken)">
   AggregateAsync&lt;TAccumulator, TRecord&gt;(IExcelSheet, SheetParallelOptions?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L194"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L195"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a sheet across several threads, parses every row into a <code class="typeparamref">TRecord</code>
@@ -404,7 +404,7 @@ holds every record exactly once, but <a class="xref" href="ExcelReader.Core.Read
 
   <h3 id="ExcelReader_Core_Reader_SheetParallel_ForEachAsync__1_ExcelReader_Core_Reader_IExcelSheet_ExcelReader_Core_Parser_ExcelParser___0__System_Action___0__ExcelReader_Core_Reader_SheetParallelOptions_System_Threading_CancellationToken_" data-uid="ExcelReader.Core.Reader.SheetParallel.ForEachAsync``1(ExcelReader.Core.Reader.IExcelSheet,ExcelReader.Core.Parser.ExcelParser{``0},System.Action{``0},ExcelReader.Core.Reader.SheetParallelOptions,System.Threading.CancellationToken)">
   ForEachAsync&lt;TModel&gt;(IExcelSheet, ExcelParser&lt;TModel&gt;, Action&lt;TModel&gt;, SheetParallelOptions?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L162"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L163"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a sheet across several threads, binds every row to a <code class="typeparamref">TModel</code>
@@ -475,7 +475,7 @@ partitions merge in sheet order, so the first failure in that order is the one t
     <dd><p><code class="paramref">sheet</code>, <code class="paramref">parser</code> or <code class="paramref">body</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><code class="paramref">parser</code> binds columns by header name and <a class="xref" href="ExcelReader.Core.Reader.SheetParallelOptions.html#ExcelReader_Core_Reader_SheetParallelOptions_HeaderRow">HeaderRow</a> is 0.</p>
+    <dd><p><code class="paramref">parser</code> binds columns by header name and <a class="xref" href="ExcelReader.Core.Reader.SheetParallelOptions.html#ExcelReader_Core_Reader_SheetParallelOptions_HeaderRow">HeaderRow</a> is 0, or sets <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure">OnParseFailure</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
     <dd><p>A numeric option is negative.</p>
@@ -488,7 +488,7 @@ partitions merge in sheet order, so the first failure in that order is the one t
 
   <h3 id="ExcelReader_Core_Reader_SheetParallel_ForEachAsync__1_ExcelReader_Core_Reader_IExcelSheet_System_Action___0__ExcelReader_Core_Reader_SheetParallelOptions_System_Threading_CancellationToken_" data-uid="ExcelReader.Core.Reader.SheetParallel.ForEachAsync``1(ExcelReader.Core.Reader.IExcelSheet,System.Action{``0},ExcelReader.Core.Reader.SheetParallelOptions,System.Threading.CancellationToken)">
   ForEachAsync&lt;TRecord&gt;(IExcelSheet, Action&lt;TRecord&gt;, SheetParallelOptions?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L125"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Reader/SheetParallel.cs/#L126"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a sheet across several threads, parses every row into a <code class="typeparamref">TRecord</code>
@@ -651,7 +651,7 @@ setters, which must therefore be free of side effects.</p>
     <dd><p><code class="paramref">sheet</code> or <code class="paramref">parser</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><a class="xref" href="ExcelReader.Core.Reader.SheetParallelOptions.html#ExcelReader_Core_Reader_SheetParallelOptions_HeaderRow">HeaderRow</a> is not 0.</p>
+    <dd><p><a class="xref" href="ExcelReader.Core.Reader.SheetParallelOptions.html#ExcelReader_Core_Reader_SheetParallelOptions_HeaderRow">HeaderRow</a> is not 0, or <code class="paramref">parser</code> sets <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure">OnParseFailure</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
     <dd><p>A numeric option is negative.</p>

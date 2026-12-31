@@ -89,7 +89,7 @@
 
 
   <h1 id="ExcelReader_Core_Parser_ExcelParserOptions" data-uid="ExcelReader.Core.Parser.ExcelParserOptions" class="text-break">
-Class ExcelParserOptions  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L9"><i class="bi bi-code-slash"></i></a>
+Class ExcelParserOptions  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L10"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -155,7 +155,7 @@ text to bound properties, and handles cells that fail to parse.</p>
 
   <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_ColumnNameComparer" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.ColumnNameComparer">
   ColumnNameComparer
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L15"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L16"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the comparer used to match header text to the names bound by property attributes. Defaults to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.stringcomparer.ordinalignorecase">OrdinalIgnoreCase</a>.</p>
@@ -187,7 +187,7 @@ text to bound properties, and handles cells that fail to parse.</p>
 
   <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_Culture" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.Culture">
   Culture
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L26"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the culture used when parsing text cells (CSV fields, XLSX/XLSB/XLS strings) as numbers or
@@ -222,7 +222,7 @@ Defaults to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.
 
   <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_HeaderNormalization" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.HeaderNormalization">
   HeaderNormalization
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets how header text is normalized before it is compared against bound property names. Defaults to <a class="xref" href="ExcelReader.Core.Parser.HeaderNormalization.html#ExcelReader_Core_Parser_HeaderNormalization_Trim">Trim</a>.</p>
@@ -254,7 +254,7 @@ Defaults to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.
 
   <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_HeaderRow" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.HeaderRow">
   HeaderRow
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L13"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the 1-based row number that contains column headers. Defaults to <code>1</code>.</p>
@@ -282,11 +282,55 @@ Defaults to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.
 
 
 
+  <a id="ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure_" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure*"></a>
+
+  <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.OnParseFailure">
+  OnParseFailure
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L52"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets a callback that receives every non-empty cell that fails to parse into its bound property, so a caller
+can tell it from an empty cell and refuse the row. Defaults to <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Action&lt;ExcelParseFailure&gt;? OnParseFailure { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="ExcelReader.Core.Parser.ExcelParseFailure.html">ExcelParseFailure</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+  <h4 class="section" id="ExcelReader_Core_Parser_ExcelParserOptions_OnParseFailure_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+It runs while the row's model is built, so a row's failures arrive after the previous row was handed over and
+before this one is. Collect them in a list, and clear it once the row is handled. It is called before
+<a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_ThrowOnParseFailure">ThrowOnParseFailure</a> or <code>[ExcelRequired]</code> throws; a required column needs
+<a class="xref" href="ExcelReader.Core.Parser.ExcelRequiredAttribute.html#ExcelReader_Core_Parser_ExcelRequiredAttribute_AllowEmpty">AllowEmpty</a> for the read to go on past a bad value.
+</p>
+<p>
+The parallel reads of <code>SheetParallel</code> reject a parser that sets it, since they build rows out of order.
+</p>
+</div>
+
+
+
+
   <a id="ExcelReader_Core_Parser_ExcelParserOptions_SkipEmptyRows_" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.SkipEmptyRows*"></a>
 
   <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_SkipEmptyRows" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.SkipEmptyRows">
   SkipEmptyRows
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L41"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L59"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether a data row in which no bound column holds a value is skipped instead of yielded, as a
@@ -320,7 +364,7 @@ row still counts toward the row numbers in <code>ExcelParseException</code>. Def
 
   <h3 id="ExcelReader_Core_Parser_ExcelParserOptions_ThrowOnParseFailure" data-uid="ExcelReader.Core.Parser.ExcelParserOptions.ThrowOnParseFailure">
   ThrowOnParseFailure
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L34"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L35"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether a non-empty cell that fails to parse into its bound property's type throws
@@ -355,7 +399,7 @@ parse of a required column regardless of this flag.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L9" class="edit-link">Edit this page</a>
+          <a href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelParserOptions.cs/#L10" class="edit-link">Edit this page</a>
         </div>
 
 

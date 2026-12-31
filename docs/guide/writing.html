@@ -184,6 +184,7 @@ await workbook.EndAsync();
 <!-- snippet: writing-styled-records -->
 <pre><code class="lang-csharp">public sealed class Payment
 {
+    [ExcelColumn(&quot;Customer&quot;, Width = 32)]
     public string Customer { get; init; } = &quot;&quot;;
 
     [ExcelStyle(NumberFormat = &quot;#,##0.00&quot;, Bold = true)]
@@ -232,6 +233,7 @@ await using (var sheet = workbook.AddSheet(&quot;Balances&quot;))
 await workbook.EndAsync();
 </code></pre>
 <p>Styled layouts work in serial, table and parallel writes. An invalid <code>[ExcelStyle]</code> value throws <code>ArgumentException</code> from <code>FromAttributes</code>; with the generator it is compile error <code>EXR011</code>. CSV accepts styled layouts and writes the same text as without them. A custom <code>ISheetWriter&lt;TRow&gt;</code> given a styled layout throws <code>NotSupportedException</code>.</p>
+<p><code>Width</code> on <code>[ExcelColumn]</code> sets the column's width in characters (0 to 255; 0, the default, leaves it alone), in serial, table and parallel writes; a table with a <code>FirstColumn</code> shifts the widths along with it. On a property with several <code>[ExcelColumn]</code> attributes, the first width set counts. In an <code>IExcelRecordMap&lt;T&gt;</code>, use the <code>Column(header, write, style, width)</code> overload. The width replaces one set earlier with <code>SetColumnWidth</code>, and follows its rule: a layout with widths must be the first thing written to the sheet, or the write throws <code>InvalidOperationException</code>. A width out of range throws <code>ArgumentOutOfRangeException</code> from <code>FromAttributes</code>; with the generator it is compile error <code>EXR015</code>. CSV ignores widths.</p>
 <p>Limits are checked when a style is added: at most 512 fonts in every format, 65,490 cell styles in XLSX/XLSB and 4,000 in XLS. XLS also has a 56-color palette: the 57th distinct color (font, fill or border) throws <code>ExcelLimitExceededException</code>.</p>
 <h3 id="styles-from-the-native-library-and-the-bindings">Styles from the native library and the bindings</h3>
 <p>The native writer handle (ABI 7) takes the same styles: <code>xl_add_style</code> registers one, and <code>xl_set_column_style</code>, <code>xl_start_row_styled</code> and <code>xl_style_next_cell</code> apply it; <code>xl_sheet_options</code> carries column styles, widths and a header style for a typed <code>xl_write_sheet</code>. Column styles reach a typed sheet's data cells, never its header. A column or overlay style without a number format keeps the date/time format of a date, time or timestamp column; an explicit number format wins. Each README has a &quot;Cell styles&quot; section:</p>
@@ -322,7 +324,7 @@ await using (var sheet = workbook.AddSheet(&quot;Sales&quot;))
 <p>Disposing the sheet ends it; add the next sheet after that (a duplicate name throws, ignoring case), so one workbook can hold sheets of different record types. The sheet stays open after <code>WriteRecordsAsync</code>, so you can append more rows before disposing it. <a class="xref" href="../../api/ExcelReader.Core.Writer.Csv.CsvWorkbookWriter.html"><code>CsvWorkbookWriter</code></a> is the exception: a CSV file is a single sheet, so a second <code>AddSheet</code> throws (the sheet name is ignored). An <code>IAsyncEnumerable&lt;T&gt;</code> overload streams records that are produced asynchronously. The written file round-trips straight back through <a class="xref" href="../../api/ExcelReader.Core.Parser.ExcelParser-1.html"><code>ExcelParser&lt;T&gt;</code></a> because the headers are the property names.</p>
 <p>Column behavior mirrors the parser attributes:</p>
 <ul>
-<li><strong><code>[ExcelColumn(&quot;Header&quot;)]</code></strong> — use a custom header instead of the property name (the first alias wins).</li>
+<li><strong><code>[ExcelColumn(&quot;Header&quot;)]</code></strong> — use a custom header instead of the property name (the first alias wins). <code>Width</code> also sets the <a href="#styled-record-layouts">column's width</a>.</li>
 <li><strong><code>[ExcelIgnore]</code></strong> — exclude a property from both writing and parsing (for computed/transient members).</li>
 <li><strong><code>[ExcelConverter(typeof(MyConverter))]</code></strong> — if the converter also implements <a class="xref" href="../../api/ExcelReader.Core.Writer.IExcelCellWriter-1.html"><code>IExcelCellWriter&lt;T&gt;</code></a>, it controls how the value is written, so a custom type round-trips through the same converter it reads with.</li>
 </ul>

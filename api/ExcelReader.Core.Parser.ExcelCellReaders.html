@@ -508,11 +508,108 @@ public static readonly ExcelCellReader&lt;string&gt; String</code></pre>
 </h2>
 
 
+  <a id="ExcelReader_Core_Parser_ExcelCellReaders_DateOnlyExact_" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact*"></a>
+
+  <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_DateOnlyExact_System_String___" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.DateOnlyExact(System.String[])">
+  DateOnlyExact(params string[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L77"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.dateonly">DateOnly</a> counterpart of <a class="xref" href="ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeExact_System_String___">DateTimeExact(params string[])</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ExcelCellReader&lt;DateOnly&gt; DateOnlyExact(params string[] formats)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>formats</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>[]</dt>
+    <dd><p>The accepted formats, at least one, read with <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_Culture">Culture</a>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelCellReader-1.html">ExcelCellReader</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.dateonly">DateOnly</a>&gt;</dt>
+    <dd><p>The reader. Create it once per column, not per row.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">formats</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">formats</code> is empty, or one of them is null or empty.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="ExcelReader_Core_Parser_ExcelCellReaders_DateTimeExact_" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact*"></a>
+
+  <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_DateTimeExact_System_String___" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.DateTimeExact(System.String[])">
+  DateTimeExact(params string[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L67"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a reader that takes a date or number cell as <a class="xref" href="ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeAuto">DateTimeAuto</a> does and any other cell only
+when its text matches one of <code class="paramref">formats</code>: what <a class="xref" href="ExcelReader.Core.Parser.ExcelFormatAttribute.html">ExcelFormatAttribute</a> binds.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ExcelCellReader&lt;DateTime&gt; DateTimeExact(params string[] formats)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>formats</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>[]</dt>
+    <dd><p>The accepted formats, at least one, read with <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_Culture">Culture</a>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelCellReader-1.html">ExcelCellReader</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetime">DateTime</a>&gt;</dt>
+    <dd><p>The reader. Create it once per column, not per row.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">formats</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">formats</code> is empty, or one of them is null or empty.</p>
+</dd>
+  </dl>
+
+
+
   <a id="ExcelReader_Core_Parser_ExcelCellReaders_Enum_" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.Enum*"></a>
 
   <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_Enum__1_ExcelReader_Core_Reader_Cell__ExcelReader_Core_Parser_ExcelRowContext____0__" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.Enum``1(ExcelReader.Core.Reader.Cell@,ExcelReader.Core.Parser.ExcelRowContext@,``0@)">
   Enum&lt;TEnum&gt;(in Cell, in ExcelRowContext, out TEnum)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L102"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L135"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a cell as an enum, by its declared value name (case-insensitive) or its underlying numeric value.</p>
@@ -559,7 +656,7 @@ public static readonly ExcelCellReader&lt;string&gt; String</code></pre>
 
   <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_Parsable__1_ExcelReader_Core_Reader_Cell__ExcelReader_Core_Parser_ExcelRowContext____0__" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.Parsable``1(ExcelReader.Core.Reader.Cell@,ExcelReader.Core.Parser.ExcelRowContext@,``0@)">
   Parsable&lt;TValue&gt;(in Cell, in ExcelRowContext, out TValue)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L76"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L109"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a cell as any type <a class="xref" href="ExcelReader.Core.Reader.Cell.html#ExcelReader_Core_Reader_Cell_TryParse__1_System_IFormatProvider___0__">TryParse&lt;T&gt;(IFormatProvider?, out T)</a> supports: every integral type,
@@ -608,7 +705,7 @@ public static readonly ExcelCellReader&lt;string&gt; String</code></pre>
 
   <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_SpanParsable__1_ExcelReader_Core_Reader_Cell__ExcelReader_Core_Parser_ExcelRowContext____0__" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.SpanParsable``1(ExcelReader.Core.Reader.Cell@,ExcelReader.Core.Parser.ExcelRowContext@,``0@)">
   SpanParsable&lt;TValue&gt;(in Cell, in ExcelRowContext, out TValue)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L87"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L120"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a cell by decoding its text and calling <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.ispanparsable-1.tryparse">TryParse(ReadOnlySpan&lt;char&gt;, IFormatProvider, out TSelf)</a>,
@@ -652,11 +749,59 @@ for types such as <a class="xref" href="https://learn.microsoft.com/dotnet/api/s
 
 
 
+  <a id="ExcelReader_Core_Parser_ExcelCellReaders_TimeOnlyExact_" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact*"></a>
+
+  <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_TimeOnlyExact_System_String___" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.TimeOnlyExact(System.String[])">
+  TimeOnlyExact(params string[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L87"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeonly">TimeOnly</a> counterpart of <a class="xref" href="ExcelReader.Core.Parser.ExcelCellReaders.html#ExcelReader_Core_Parser_ExcelCellReaders_DateTimeExact_System_String___">DateTimeExact(params string[])</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ExcelCellReader&lt;TimeOnly&gt; TimeOnlyExact(params string[] formats)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>formats</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>[]</dt>
+    <dd><p>The accepted formats, at least one, read with <a class="xref" href="ExcelReader.Core.Parser.ExcelParserOptions.html#ExcelReader_Core_Parser_ExcelParserOptions_Culture">Culture</a>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="ExcelReader.Core.Parser.ExcelCellReader-1.html">ExcelCellReader</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timeonly">TimeOnly</a>&gt;</dt>
+    <dd><p>The reader. Create it once per column, not per row.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">formats</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">formats</code> is empty, or one of them is null or empty.</p>
+</dd>
+  </dl>
+
+
+
   <a id="ExcelReader_Core_Parser_ExcelCellReaders_Utf8_" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.Utf8*"></a>
 
   <h3 id="ExcelReader_Core_Parser_ExcelCellReaders_Utf8_ExcelReader_Core_Reader_Cell__ExcelReader_Core_Parser_ExcelRowContext__System_ReadOnlySpan_System_Byte___" data-uid="ExcelReader.Core.Parser.ExcelCellReaders.Utf8(ExcelReader.Core.Reader.Cell@,ExcelReader.Core.Parser.ExcelRowContext@,System.ReadOnlySpan{System.Byte}@)">
   Utf8(scoped in Cell, scoped in ExcelRowContext, out ReadOnlySpan&lt;byte&gt;)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L94"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/GabrielMarquezMatte/ExcelReader/blob/master/src/ExcelReader.Core/Parser/ExcelCellReaders.cs/#L127"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Reads a cell's raw UTF-8 bytes without allocating. The span aliases the reader's buffer and is valid only until the reader advances.</p>
