@@ -1,0 +1,27 @@
+{
+  "name": "excelreader-bench",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#read-excel-file": {
+      "browser": "read-excel-file/browser",
+      "default": "read-excel-file/node"
+    },
+    "#write-excel-file": {
+      "browser": "write-excel-file/browser",
+      "default": "write-excel-file/node"
+    }
+  },
+  "scripts": {
+    "bench:node": "node node.mjs",
+    "bench:browser": "node browser.mjs"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "excelreader": "file:..",
+    "hucre": "1.4.0",
+    "read-excel-file": "9.3.32",
+    "write-excel-file": "4.1.23",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

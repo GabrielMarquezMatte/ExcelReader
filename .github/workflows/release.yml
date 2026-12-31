@@ -403,6 +403,97 @@ jobs:
           rm ../.cargo/config.toml
           cargo publish --allow-dirty
 
+  stage-npm:
+    name: Lay out the npm packages
+    needs: [build, native, musl]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build the WebAssembly modules
+        working-directory: js
+        run: npm run build:wasm
+
+      - name: Download the native libraries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-native-*
+          path: native
+          merge-multiple: true
+
+      - name: Lay out the packages
+        working-directory: js
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: npm run stage -- "$VERSION" ../native ../npm
+
+      - name: Install and use the packages
+        working-directory: js
+        run: npm run smoke -- ../npm
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: npm
+          if-no-files-found: error
+
+  # Apart from stage-npm, so that no build tool or dependency runs where the publishing token exists.
+  publish-npm:
+    name: Publish to npm
+    needs: [build, stage-npm, publish]
+    # Set to true once the packages exist on npm with a trusted publisher; until then it could only fail.
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing needs npm 11.5.1 or newer.
+      - name: Install npm
+        run: npm install --global npm@11.21.0
+
+      - name: Download the packages
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+          path: npm
+
+      # The native packages go first, so excelreader never names a version that does not exist.
+      - name: Publish to npm (Trusted Publishing)
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          TAG: ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
+        run: |
+          for directory in npm/native-* npm/excelreader; do
+            name=$(node -p "require('./${directory}/package.json').name")
+            if [ -n "$(npm view "${name}@${VERSION}" version 2>/dev/null)" ]; then
+              echo "${name}@${VERSION} is already published."
+              continue
+            fi
+            npm publish "./${directory}" --access public --tag "${TAG}"
+          done
+
   promote-public-api:
     name: Promote PublicAPI.Unshipped -> Shipped
     needs: publish

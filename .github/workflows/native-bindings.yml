@@ -28,6 +28,7 @@ jobs:
       python: ${{ steps.filter.outputs.python }}
       cpp: ${{ steps.filter.outputs.cpp }}
       netframework: ${{ steps.filter.outputs.netframework }}
+      js: ${{ steps.filter.outputs.js }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -54,6 +55,9 @@ jobs:
               - 'src/ExcelReader.NetFramework/**'
               - 'tests/ExcelReader.NetFramework.Tests/**'
               - 'tests/ExcelReader.NetFramework.PackageSmoke/**'
+            js:
+              - 'js/**'
+              - 'src/ExcelReader.Wasm/**'
 
   build-native:
     name: Build native library (${{ matrix.os }})
@@ -63,7 +67,8 @@ jobs:
       needs.changes.outputs.rust == 'true' ||
       needs.changes.outputs.python == 'true' ||
       needs.changes.outputs.cpp == 'true' ||
-      needs.changes.outputs.netframework == 'true'
+      needs.changes.outputs.netframework == 'true' ||
+      needs.changes.outputs.js == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -291,9 +296,12 @@ jobs:
           python python/benchmarks/bench_write.py --n 1
 
   test-musl:
-    name: musl library + Python (${{ matrix.runner }})
+    name: musl library + Python + JavaScript (${{ matrix.runner }})
     needs: changes
-    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.python == 'true'
+    if: >-
+      needs.changes.outputs.native == 'true' ||
+      needs.changes.outputs.python == 'true' ||
+      needs.changes.outputs.js == 'true'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -306,6 +314,112 @@ jobs:
 
       - name: Build, test and wheel in Alpine
         run: sh python/scripts/build_musl_wheel.sh
+
+      # Alpine has no Chrome, so the browser tests skip themselves and need no WebAssembly module.
+      - name: Test the JavaScript package in Alpine
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo/js
+          -e EXCELREADER_NATIVE_LIB=/repo/python/src/excelreader/_lib/ExcelReader.Native.so
+          node:24-alpine sh -c 'npm ci && npm test'
+
+  build-wasm:
+    name: Build WebAssembly module
+    needs: changes
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.js == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build the WebAssembly modules
+        run: node js/scripts/build-wasm.mjs
+
+      - name: Upload the WebAssembly modules
+        uses: actions/upload-artifact@v7
+        with:
+          name: js-wasm
+          path: |
+            js/wasm
+            js/wasm-password
+          if-no-files-found: error
+
+  test-js:
+    name: JavaScript package (${{ matrix.os }}, Node.js ${{ matrix.node }})
+    needs: [changes, build-native, build-wasm]
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.js == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+        node: [24]
+        include:
+          - os: ubuntu-latest
+            node: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+
+      - name: Download native library
+        uses: actions/download-artifact@v8
+        with:
+          name: native-lib-${{ matrix.os }}
+          path: python/src/excelreader/_lib
+
+      - name: Download the WebAssembly modules
+        uses: actions/download-artifact@v8
+        with:
+          name: js-wasm
+          path: js
+
+      - name: Install dependencies
+        working-directory: js
+        run: npm ci
+
+      - name: Locate published native library
+        id: lib
+        shell: bash
+        run: |
+          case "${{ runner.os }}" in
+            Windows) ext=dll ;;
+            macOS)   ext=dylib ;;
+            *)       ext=so ;;
+          esac
+          echo "path=${{ github.workspace }}/python/src/excelreader/_lib/ExcelReader.Native.${ext}" >> "$GITHUB_OUTPUT"
+
+      # The tests skip a browser that is missing. Naming both here makes the x64 Linux jobs fail instead.
+      - name: Test
+        working-directory: js
+        env:
+          EXCELREADER_NATIVE_LIB: ${{ steps.lib.outputs.path }}
+          CHROME_PATH: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/google-chrome' || '' }}
+          FIREFOX_PATH: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/firefox' || '' }}
+        run: npm test
+
+      - name: Check the type declarations
+        working-directory: js
+        run: npm run test:types
 
   test-cpp:
     name: C++ package + smoke test (${{ matrix.os }})
