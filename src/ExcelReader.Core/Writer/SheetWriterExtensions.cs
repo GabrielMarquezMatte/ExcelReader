@@ -33,7 +33,7 @@ namespace ExcelReader.Core.Writer
             ArgumentNullException.ThrowIfNull(sheet);
             ArgumentNullException.ThrowIfNull(records);
             ArgumentNullException.ThrowIfNull(layout);
-            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout);
+            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout, firstColumn: 0);
             await WriteHeaderAsync(sheet, bound.Headers, bound.HeaderStyleId, ct).ConfigureAwait(false);
             IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, firstColumn: 0);
             try
@@ -74,7 +74,7 @@ namespace ExcelReader.Core.Writer
             ArgumentNullException.ThrowIfNull(sheet);
             ArgumentNullException.ThrowIfNull(records);
             ArgumentNullException.ThrowIfNull(layout);
-            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout);
+            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout, firstColumn: 0);
             await WriteHeaderAsync(sheet, bound.Headers, bound.HeaderStyleId, ct).ConfigureAwait(false);
             IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, firstColumn: 0);
             try
@@ -107,9 +107,10 @@ namespace ExcelReader.Core.Writer
             ArgumentNullException.ThrowIfNull(sheet);
             ArgumentNullException.ThrowIfNull(records);
             ArgumentNullException.ThrowIfNull(layout);
-            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout);
+            int firstColumn = (options ?? ExcelTableOptions.Default).FirstColumn;
+            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout, firstColumn);
             await BeginTableAsync(sheet, name, bound, options, ct).ConfigureAwait(false);
-            IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, (options ?? ExcelTableOptions.Default).FirstColumn);
+            IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, firstColumn);
             try
             {
                 await sheet.WriteRecordsAsync(records, ShiftToTable(bound.WriteRow, options), ct).ConfigureAwait(false);
@@ -141,9 +142,10 @@ namespace ExcelReader.Core.Writer
             ArgumentNullException.ThrowIfNull(sheet);
             ArgumentNullException.ThrowIfNull(records);
             ArgumentNullException.ThrowIfNull(layout);
-            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout);
+            int firstColumn = (options ?? ExcelTableOptions.Default).FirstColumn;
+            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout, firstColumn);
             await BeginTableAsync(sheet, name, bound, options, ct).ConfigureAwait(false);
-            IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, (options ?? ExcelTableOptions.Default).FirstColumn);
+            IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, firstColumn);
             try
             {
                 await sheet.WriteRecordsAsync(records, ShiftToTable(bound.WriteRow, options), ct).ConfigureAwait(false);

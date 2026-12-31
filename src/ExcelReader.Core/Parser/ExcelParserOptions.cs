@@ -1,4 +1,5 @@
 using System.Globalization;
+using ExcelReader.Core.Parser.Internal;
 
 namespace ExcelReader.Core.Parser
 {
@@ -34,10 +35,29 @@ namespace ExcelReader.Core.Parser
         public bool ThrowOnParseFailure { get; init; }
 
         /// <summary>
+        /// Gets a callback that receives every non-empty cell that fails to parse into its bound property, so a caller
+        /// can tell it from an empty cell and refuse the row. Defaults to <see langword="null"/>.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// It runs while the row's model is built, so a row's failures arrive after the previous row was handed over and
+        /// before this one is. Collect them in a list, and clear it once the row is handled. It is called before
+        /// <see cref="ThrowOnParseFailure"/> or <c>[ExcelRequired]</c> throws; a required column needs
+        /// <see cref="ExcelRequiredAttribute.AllowEmpty"/> for the read to go on past a bad value.
+        /// </para>
+        /// <para>
+        /// The parallel reads of <c>SheetParallel</c> reject a parser that sets it, since they build rows out of order.
+        /// </para>
+        /// </remarks>
+        public Action<ExcelParseFailure>? OnParseFailure { get; init; }
+
+        /// <summary>
         /// Gets whether a data row in which no bound column holds a value is skipped instead of yielded, as a
         /// hand-edited sheet with formatted-only rows needs. Values in unbound columns do not keep a row. A skipped
         /// row still counts toward the row numbers in <c>ExcelParseException</c>. Defaults to <see langword="false"/>.
         /// </summary>
         public bool SkipEmptyRows { get; init; }
+
+        internal ParseFailurePolicy FailurePolicy => new(ThrowOnParseFailure, OnParseFailure);
     }
 }

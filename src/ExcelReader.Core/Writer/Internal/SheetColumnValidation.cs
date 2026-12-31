@@ -30,11 +30,18 @@ namespace ExcelReader.Core.Writer.Internal
         {
             ArgumentOutOfRangeException.ThrowIfNegative(columnIndex);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(columnIndex, maxColumns);
-            ArgumentOutOfRangeException.ThrowIfNegative(width);
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(width, MaxColumnWidth);
+            ValidateWidth(width, nameof(width));
             RequireNotStarted(state, writer);
             columnWidths ??= [];
             columnWidths[columnIndex] = width;
+        }
+
+        internal static void ValidateWidth(double width, string parameterName)
+        {
+            if (!(width >= 0 && width <= MaxColumnWidth))
+            {
+                throw new ArgumentOutOfRangeException(parameterName, width, $"A column width must be 0 to {MaxColumnWidth} characters.");
+            }
         }
 
         internal static int RowHeightTwips(double height)

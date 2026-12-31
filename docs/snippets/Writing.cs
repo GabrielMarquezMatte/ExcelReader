@@ -152,6 +152,7 @@ namespace Snippets.Writing.StyledRecords
     #region writing-styled-records
     public sealed class Payment
     {
+        [ExcelColumn("Customer", Width = 32)]
         public string Customer { get; init; } = "";
 
         [ExcelStyle(NumberFormat = "#,##0.00", Bold = true)]

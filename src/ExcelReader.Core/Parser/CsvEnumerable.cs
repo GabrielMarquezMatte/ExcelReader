@@ -45,7 +45,7 @@ namespace ExcelReader.Core.Parser
         public Enumerator GetEnumerator()
         {
             CsvReader.Enumerator rows = _sheet.GetEnumerator();
-            return new Enumerator(rows, _info, _config.ColumnNameComparer, _config.HeaderNormalization, _config.HeaderRow, _config.Culture, _config.ThrowOnParseFailure, _config.SkipEmptyRows);
+            return new Enumerator(rows, _info, _config.ColumnNameComparer, _config.HeaderNormalization, _config.HeaderRow, _config.Culture, _config.FailurePolicy, _config.SkipEmptyRows);
         }
 
         IEnumerator<T> IEnumerable<T>.GetEnumerator()
@@ -77,7 +77,7 @@ namespace ExcelReader.Core.Parser
 
         private AsyncEnumerator CreateAsyncEnumerator(CancellationTokenSource? linked, CancellationToken ct)
         {
-            return new AsyncEnumerator(_sheet, _info, _config.ColumnNameComparer, _config.HeaderNormalization, _config.HeaderRow, _config.Culture, _config.ThrowOnParseFailure, _config.SkipEmptyRows, linked, ct);
+            return new AsyncEnumerator(_sheet, _info, _config.ColumnNameComparer, _config.HeaderNormalization, _config.HeaderRow, _config.Culture, _config.FailurePolicy, _config.SkipEmptyRows, linked, ct);
         }
 
         /// <summary>Enumerates CSV rows synchronously, projecting each into a <typeparamref name="T"/> instance by fixed field index.</summary>
@@ -93,11 +93,11 @@ namespace ExcelReader.Core.Parser
                 HeaderNormalization normalization,
                 int headerRow,
                 IFormatProvider provider,
-                bool throwOnParseFailure = false,
+                ParseFailurePolicy failurePolicy = default,
                 bool skipEmptyRows = false)
                 : base(rows)
             {
-                _projector = new CsvRowProjector<T>(typeInfo, comparer, normalization, headerRow, provider, throwOnParseFailure, skipEmptyRows);
+                _projector = new CsvRowProjector<T>(typeInfo, comparer, normalization, headerRow, provider, failurePolicy, skipEmptyRows);
             }
 
             private protected override ProjectionStep Classify()
@@ -125,13 +125,13 @@ namespace ExcelReader.Core.Parser
                 HeaderNormalization normalization,
                 int headerRow,
                 IFormatProvider provider,
-                bool throwOnParseFailure,
+                ParseFailurePolicy failurePolicy,
                 bool skipEmptyRows,
                 CancellationTokenSource? linked,
                 CancellationToken ct)
                 : base(sheet, ct)
             {
-                _projector = new CsvRowProjector<T>(typeInfo, comparer, normalization, headerRow, provider, throwOnParseFailure, skipEmptyRows);
+                _projector = new CsvRowProjector<T>(typeInfo, comparer, normalization, headerRow, provider, failurePolicy, skipEmptyRows);
                 _linked = linked;
             }
 
@@ -192,7 +192,7 @@ namespace ExcelReader.Core.Parser
         private readonly HeaderNormalization _normalization;
         private readonly int _headerRow;
         private readonly ExcelRowContext _context;
-        private readonly bool _throwOnParseFailure;
+        private readonly ParseFailurePolicy _failurePolicy;
         private readonly bool _skipEmptyRows;
         private ColumnParser<T>[]? _fieldParsers;
         private string?[] _fieldNames;
@@ -200,28 +200,28 @@ namespace ExcelReader.Core.Parser
         private (int Field, string Name)[] _requiredFields;
         private int _rowNumber;
 
-        internal CsvRowProjector(TypeMapInfo<T> typeInfo, StringComparer comparer, HeaderNormalization normalization, int headerRow, IFormatProvider provider, bool throwOnParseFailure = false, bool skipEmptyRows = false)
+        internal CsvRowProjector(TypeMapInfo<T> typeInfo, StringComparer comparer, HeaderNormalization normalization, int headerRow, IFormatProvider provider, ParseFailurePolicy failurePolicy = default, bool skipEmptyRows = false)
         {
             _typeInfo = typeInfo;
             _comparer = comparer;
             _normalization = normalization;
             _headerRow = headerRow;
             _context = new ExcelRowContext { FormatProvider = provider };
-            _throwOnParseFailure = throwOnParseFailure;
+            _failurePolicy = failurePolicy;
             _skipEmptyRows = skipEmptyRows;
             _fieldNames = [];
             _fieldRequired = [];
             _requiredFields = [];
         }
 
-        internal CsvRowProjector(TypeMapInfo<T> typeInfo, CsvBoundColumnMap<T> map, IFormatProvider provider, bool throwOnParseFailure, bool skipEmptyRows = false)
+        internal CsvRowProjector(TypeMapInfo<T> typeInfo, CsvBoundColumnMap<T> map, IFormatProvider provider, ParseFailurePolicy failurePolicy, bool skipEmptyRows = false)
         {
             _typeInfo = typeInfo;
             _comparer = StringComparer.Ordinal;
             _normalization = HeaderNormalization.None;
             _headerRow = -1;
             _context = new ExcelRowContext { FormatProvider = provider };
-            _throwOnParseFailure = throwOnParseFailure;
+            _failurePolicy = failurePolicy;
             _skipEmptyRows = skipEmptyRows;
             _fieldParsers = map.FieldParsers;
             _fieldNames = map.FieldNames;
@@ -412,10 +412,7 @@ namespace ExcelReader.Core.Parser
                 {
                     continue;
                 }
-                if (_throwOnParseFailure)
-                {
-                    throw new ExcelParseException(_rowNumber, _fieldNames[i]!, cell.GetString());
-                }
+                _failurePolicy.Handle(_rowNumber, _fieldNames[i]!, in cell);
                 if (_fieldRequired[i])
                 {
                     throw ProjectionRules.MissingRequiredValue(_fieldNames[i]!, _rowNumber);

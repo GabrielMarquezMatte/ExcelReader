@@ -12,7 +12,7 @@ namespace ExcelReader.Core.Parser.Internal
         private readonly HeaderNormalization _normalization;
         private readonly int _headerRow;
         private readonly ExcelRowContext _context;
-        private readonly bool _throwOnParseFailure;
+        private readonly ParseFailurePolicy _failurePolicy;
         private readonly bool _skipBlankRows;
         private readonly bool _skipEmptyRows;
         private ColumnBinding<T>[]? _bindings;
@@ -20,14 +20,14 @@ namespace ExcelReader.Core.Parser.Internal
         private int _requireValueCount;
         private int _rowNumber;
 
-        internal RowProjector(TypeMapInfo<T> typeInfo, StringComparer comparer, HeaderNormalization normalization, int headerRow, bool isDate1904, IFormatProvider provider, bool throwOnParseFailure = false, bool skipBlankRows = false, bool skipEmptyRows = false)
+        internal RowProjector(TypeMapInfo<T> typeInfo, StringComparer comparer, HeaderNormalization normalization, int headerRow, bool isDate1904, IFormatProvider provider, ParseFailurePolicy failurePolicy = default, bool skipBlankRows = false, bool skipEmptyRows = false)
         {
             _typeInfo = typeInfo;
             _comparer = comparer;
             _normalization = normalization;
             _headerRow = headerRow;
             _context = new ExcelRowContext { IsDate1904 = isDate1904, FormatProvider = provider };
-            _throwOnParseFailure = throwOnParseFailure;
+            _failurePolicy = failurePolicy;
             _skipBlankRows = skipBlankRows;
             _skipEmptyRows = skipEmptyRows;
             _seen = [];
@@ -78,7 +78,7 @@ namespace ExcelReader.Core.Parser.Internal
             T model = _typeInfo.CreateInstance();
             _typeInfo.SetRowNumber(ref model, rowNumber);
             bool track = _requireValueCount > 0;
-            SparseRowProjection.ParseRow(in row, _bindings!, _seen, track, in _context, _throwOnParseFailure, rowNumber, ref model);
+            SparseRowProjection.ParseRow(in row, _bindings!, _seen, track, in _context, in _failurePolicy, rowNumber, ref model);
             return model;
         }
 

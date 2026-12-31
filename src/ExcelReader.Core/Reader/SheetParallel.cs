@@ -48,7 +48,7 @@ namespace ExcelReader.Core.Reader
         /// <param name="ct">A token to cancel enumeration.</param>
         /// <returns>An enumerable that yields one <typeparamref name="T"/> per data row.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="sheet"/> or <paramref name="parser"/> is <see langword="null"/>.</exception>
-        /// <exception cref="ArgumentException"><see cref="SheetParallelOptions.HeaderRow"/> is not 0.</exception>
+        /// <exception cref="ArgumentException"><see cref="SheetParallelOptions.HeaderRow"/> is not 0, or <paramref name="parser"/> sets <see cref="ExcelParserOptions.OnParseFailure"/>.</exception>
         /// <exception cref="ArgumentOutOfRangeException">A numeric option is negative.</exception>
         /// <remarks>
         /// Parsing and type conversion run in parallel; whatever the caller does per row does not. A caller
@@ -71,6 +71,7 @@ namespace ExcelReader.Core.Reader
                     $"{nameof(SheetParallelOptions)}.{nameof(SheetParallelOptions.HeaderRow)} does not apply to typed parsing; set {nameof(ExcelParserOptions)}.{nameof(ExcelParserOptions.HeaderRow)} instead.",
                     nameof(options));
             }
+            RejectFailureCallback(parser);
             return SheetRunner.Parse(sheet, parser, validated.DegreeOfParallelism, ct);
         }
 
@@ -143,7 +144,7 @@ namespace ExcelReader.Core.Reader
         /// <param name="ct">A token to cancel processing.</param>
         /// <returns>A task that completes when every record has been delivered.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="sheet"/>, <paramref name="parser"/> or <paramref name="body"/> is <see langword="null"/>.</exception>
-        /// <exception cref="ArgumentException"><paramref name="parser"/> binds columns by header name and <see cref="SheetParallelOptions.HeaderRow"/> is 0.</exception>
+        /// <exception cref="ArgumentException"><paramref name="parser"/> binds columns by header name and <see cref="SheetParallelOptions.HeaderRow"/> is 0, or sets <see cref="ExcelParserOptions.OnParseFailure"/>.</exception>
         /// <exception cref="ArgumentOutOfRangeException">A numeric option is negative.</exception>
         /// <remarks>
         /// <para>
@@ -213,7 +214,7 @@ namespace ExcelReader.Core.Reader
         /// <param name="ct">A token to cancel processing.</param>
         /// <returns>The accumulator holding every record.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="sheet"/> or <paramref name="parser"/> is <see langword="null"/>.</exception>
-        /// <exception cref="ArgumentException"><paramref name="parser"/> binds columns by header name and <see cref="SheetParallelOptions.HeaderRow"/> is 0.</exception>
+        /// <exception cref="ArgumentException"><paramref name="parser"/> binds columns by header name and <see cref="SheetParallelOptions.HeaderRow"/> is 0, or sets <see cref="ExcelParserOptions.OnParseFailure"/>.</exception>
         /// <exception cref="ArgumentOutOfRangeException">A numeric option is negative.</exception>
         /// <remarks>
         /// <para>
@@ -268,6 +269,7 @@ namespace ExcelReader.Core.Reader
         private static TypeMapInfo<TModel> InfoFor<TModel>(IExcelSheet sheet, ExcelParser<TModel> parser, SheetParallelOptions options)
             where TModel : allows ref struct
         {
+            RejectFailureCallback(parser);
             TypeMapInfo<TModel> info = sheet is CsvSheet ? parser.CsvInfo : parser.Info;
             if (options.HeaderRow == 0 && !info.IsIndexBased)
             {
@@ -275,6 +277,16 @@ namespace ExcelReader.Core.Reader
                     $"A parser that binds columns by header name needs {nameof(SheetParallelOptions)}.{nameof(SheetParallelOptions.HeaderRow)} of at least 1.", nameof(parser));
             }
             return info;
+        }
+
+        private static void RejectFailureCallback<TModel>(ExcelParser<TModel> parser)
+            where TModel : allows ref struct
+        {
+            if (parser.Config.OnParseFailure is not null)
+            {
+                throw new ArgumentException(
+                    $"{nameof(ExcelParserOptions)}.{nameof(ExcelParserOptions.OnParseFailure)} does not apply to a parallel read, which builds rows out of order; parse the sheet sequentially instead.", nameof(parser));
+            }
         }
 
         private static SheetParallelOptions Validated(SheetParallelOptions? options)

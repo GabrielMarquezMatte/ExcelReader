@@ -52,6 +52,23 @@ namespace ExcelReader.Core.Writer.Internal
             return styles;
         }
 
+        internal static double?[]? BuildWidths()
+        {
+            double?[]? widths = null;
+            for (int i = 0; i < _props.Length; i++)
+            {
+                ExcelColumnAttribute? attr = _props[i].GetCustomAttributes<ExcelColumnAttribute>().FirstOrDefault(static attr => attr.Width != 0);
+                if (attr is null)
+                {
+                    continue;
+                }
+                SheetColumnValidation.ValidateWidth(attr.Width, nameof(ExcelColumnAttribute.Width));
+                widths ??= new double?[_props.Length];
+                widths[i] = attr.Width;
+            }
+            return widths;
+        }
+
         [RequiresUnreferencedCode("Record writing reflects over T's public properties, which trimming may remove.")]
         [RequiresDynamicCode("Record writing compiles the per-type column writer at runtime (Expression.Compile / MakeGenericMethod).")]
         private static class Plan<TRow> where TRow : IRowWriter

@@ -147,7 +147,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             ColumnStringCaches? contentCache,
             CancellationToken ct)
         {
-            var projector = new CsvRowProjector<T>(info, map, config.Culture, config.ThrowOnParseFailure, config.SkipEmptyRows);
+            var projector = new CsvRowProjector<T>(info, map, config.Culture, config.FailurePolicy, config.SkipEmptyRows);
             List<int>? rowNumbers = info.HasRowNumber ? [] : null;
             (long resolvedNextStart, ExceptionDispatchInfo? failure, int records) outcome;
 

@@ -200,6 +200,49 @@ namespace Snippets.Parsing.Options
     }
 }
 
+namespace Snippets.Parsing.DateFormats
+{
+    #region parsing-date-formats
+    public sealed class Trade
+    {
+        [ExcelFormat("yyyy-MM-dd", "dd/MM/yyyy")]
+        public DateOnly? Date { get; set; }
+
+        [ExcelFormat("HH:mm")]
+        public TimeOnly? Time { get; set; }
+    }
+    #endregion
+}
+
+namespace Snippets.Parsing.Failures
+{
+    internal static class Snippet
+    {
+        internal static void Run()
+        {
+            #region parsing-failures
+            var failures = new List<ExcelParseFailure>();
+            var parser = ExcelParser.FromAttributes<ChangeRow>(new ExcelParserOptions { OnParseFailure = failures.Add });
+
+            using var workbook = Excel.FromXlsxFile("changes.xlsx");
+            foreach (var item in parser.Parse(workbook.FirstSheet))
+            {
+                if (failures.Count == 0)
+                {
+                    Console.WriteLine($"{item.File}: +{item.LinesAdded}");
+                    continue;
+                }
+                foreach (ExcelParseFailure failure in failures)
+                {
+                    Console.WriteLine($"Row {failure.Row}, {failure.ColumnName}: cannot read '{failure.RawValue}'");
+                }
+                failures.Clear(); // the next row starts clean
+            }
+            #endregion
+        }
+    }
+}
+
 namespace Snippets.Parsing.Required
 {
     #region parsing-required

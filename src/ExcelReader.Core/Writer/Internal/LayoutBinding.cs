@@ -5,12 +5,20 @@ namespace ExcelReader.Core.Writer.Internal
 
     internal static class LayoutBinding
     {
-        /// <summary>Resolves a layout's styles to the sheet's workbook ids. Registers every style before any row is written.</summary>
-        internal static BoundLayout<TRow, T> Bind<TRow, T>(ISheetWriter<TRow> sheet, ExcelRecordLayout<T> layout)
+        /// <summary>Resolves a layout's styles to the sheet's workbook ids and sets its column widths. Runs before any row is written.</summary>
+        internal static BoundLayout<TRow, T> Bind<TRow, T>(ISheetWriter<TRow> sheet, ExcelRecordLayout<T> layout, int firstColumn)
             where TRow : IRowWriter
         {
-            (string[] headers, Action<TRow, T> writeRow, CellStyle?[]? columnStyles) = layout.Columns<TRow>();
-            CellStyle? headerStyle = layout.HeaderStyle;
+            (string[] headers, Action<TRow, T> writeRow, CellStyle?[]? columnStyles, double?[]? columnWidths) = layout.Columns<TRow>();
+            BoundLayout<TRow, T> bound = BindStyles(sheet, headers, writeRow, columnStyles, layout.HeaderStyle);
+            SetWidths(sheet, columnWidths, firstColumn);
+            return bound;
+        }
+
+        private static BoundLayout<TRow, T> BindStyles<TRow, T>(
+            ISheetWriter<TRow> sheet, string[] headers, Action<TRow, T> writeRow, CellStyle?[]? columnStyles, CellStyle? headerStyle)
+            where TRow : IRowWriter
+        {
             if (columnStyles is null && headerStyle is null)
             {
                 return new(headers, writeRow, -1, null);
@@ -38,6 +46,22 @@ namespace ExcelReader.Core.Writer.Internal
             var binder = (IStyleBinder)sheet;
             binder.PushColumnStyleOverlay(columnStyleIds, firstColumn);
             return binder;
+        }
+
+        private static void SetWidths<TRow>(ISheetWriter<TRow> sheet, double?[]? widths, int firstColumn)
+            where TRow : IRowWriter
+        {
+            if (widths is null)
+            {
+                return;
+            }
+            for (int i = 0; i < widths.Length; i++)
+            {
+                if (widths[i] is { } width)
+                {
+                    sheet.SetColumnWidth(firstColumn + i, width);
+                }
+            }
         }
 
         private static int[]? Register(IStyleBinder binder, CellStyle?[]? styles)

@@ -35,9 +35,34 @@ namespace ExcelReader.Core.Parser.Internal
         {
             return MappableProperties.Of(typeof(T)).Any(static prop =>
             {
-                Type effective = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
-                return effective == typeof(DateTime) || effective == typeof(DateOnly) || effective == typeof(TimeOnly);
+                return IsDateType(prop.PropertyType);
             });
+        }
+
+        private static bool IsDateType(Type type)
+        {
+            Type effective = Nullable.GetUnderlyingType(type) ?? type;
+            return effective == typeof(DateTime) || effective == typeof(DateOnly) || effective == typeof(TimeOnly);
+        }
+
+        private static string[]? FormatsOf(PropertyInfo prop, ExcelConverterAttribute? converter)
+        {
+            ExcelFormatAttribute? attribute = prop.GetCustomAttribute<ExcelFormatAttribute>();
+            if (attribute is null)
+            {
+                return null;
+            }
+            if (converter is not null)
+            {
+                throw new InvalidOperationException(
+                    $"Property '{typeof(T).Name}.{prop.Name}' is marked [ExcelFormat] and [ExcelConverter], but a converter reads the cell itself. Keep one.");
+            }
+            if (!IsDateType(prop.PropertyType))
+            {
+                throw new InvalidOperationException(
+                    $"Property '{typeof(T).Name}.{prop.Name}' is marked [ExcelFormat] but its type '{prop.PropertyType}' is not DateTime, DateOnly or TimeOnly.");
+            }
+            return [.. attribute.Formats];
         }
 
         private static TypeMapInfo<T> Build(bool csvTextDates)
@@ -50,6 +75,8 @@ namespace ExcelReader.Core.Parser.Internal
             {
                 ExcelRequiredAttribute? requiredAttr = prop.GetCustomAttribute<ExcelRequiredAttribute>();
                 bool isRequired = requiredAttr is not null;
+                ExcelConverterAttribute? converterAttr = prop.GetCustomAttribute<ExcelConverterAttribute>();
+                string[]? formats = FormatsOf(prop, converterAttr);
                 if (prop.GetSetMethod() is null)
                 {
                     if (isRequired)
@@ -60,10 +87,9 @@ namespace ExcelReader.Core.Parser.Internal
                     continue;
                 }
                 bool requireValue = isRequired && !requiredAttr!.AllowEmpty;
-                ExcelConverterAttribute? converterAttr = prop.GetCustomAttribute<ExcelConverterAttribute>();
                 ColumnParser<T>? parser = converterAttr is not null
                     ? ColumnParserFactory.BuildConverter<T>(prop, converterAttr.ConverterType)
-                    : ColumnParserFactory.Build<T>(prop, csvTextDates);
+                    : ColumnParserFactory.Build<T>(prop, csvTextDates, formats);
                 if (parser is null)
                 {
                     if (isRequired)

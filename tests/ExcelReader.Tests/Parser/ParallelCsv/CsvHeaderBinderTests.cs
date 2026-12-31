@@ -52,7 +52,7 @@ namespace ExcelReader.Tests.Parser.ParallelCsv
                 TypeMapper<Person>.GetCsvInfo(),
                 map,
                 CultureInfo.InvariantCulture,
-                throwOnParseFailure: false);
+                failurePolicy: default);
 
             var people = new List<Person>();
             while (rows.MoveNext())
@@ -87,7 +87,7 @@ namespace ExcelReader.Tests.Parser.ParallelCsv
                 using var dataReader = Excel.FromCsv(all.AsMemory((int)dataStart));
                 using CsvReader.Enumerator rows = dataReader.FirstSheet.GetEnumerator();
                 var projector = new CsvRowProjector<Person>(
-                    TypeMapper<Person>.GetCsvInfo(), map, CultureInfo.InvariantCulture, throwOnParseFailure: false);
+                    TypeMapper<Person>.GetCsvInfo(), map, CultureInfo.InvariantCulture, failurePolicy: default);
                 var local = new List<Person>();
                 while (rows.MoveNext())
                 {

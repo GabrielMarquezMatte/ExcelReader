@@ -12,7 +12,7 @@ namespace ExcelReader.Core.Writer.Parallel
             where TRow : IRowWriter
         {
             ParallelWriteOptions effective = Resolve(options);
-            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout);
+            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout, firstColumn: 0);
             await SheetWriterExtensions.WriteHeaderAsync(sheet, bound.Headers, bound.HeaderStyleId, ct).ConfigureAwait(false);
             IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, firstColumn: 0);
             try
@@ -39,9 +39,10 @@ namespace ExcelReader.Core.Writer.Parallel
             where TRow : IRowWriter
         {
             ParallelWriteOptions effective = Resolve(options);
-            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout);
+            int firstColumn = (tableOptions ?? ExcelTableOptions.Default).FirstColumn;
+            BoundLayout<TRow, T> bound = LayoutBinding.Bind(sheet, layout, firstColumn);
             await SheetWriterExtensions.BeginTableAsync(sheet, name, bound, tableOptions, ct).ConfigureAwait(false);
-            IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, (tableOptions ?? ExcelTableOptions.Default).FirstColumn);
+            IStyleBinder? overlay = LayoutBinding.PushOverlay(sheet, bound.ColumnStyleIds, firstColumn);
             try
             {
                 await RunAsync(sheet, records, SheetWriterExtensions.ShiftToTable(bound.WriteRow, tableOptions), effective, ct).ConfigureAwait(false);
