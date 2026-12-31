@@ -24,8 +24,11 @@ const LIBRARY_FILES = {
   darwin: "ExcelReader.Native.dylib",
   linux: "ExcelReader.Native.so",
 };
+// The names .NET tries, in its order.
+const OPENSSL_LIBRARIES = ["libssl.so.3", "libssl.so.1.1", "libssl.so.4"];
 
 let api;
+let openSsl;
 
 export function openNative(bytes, options) {
   api ??= load();
@@ -38,6 +41,9 @@ export function openNativeFile(path, options) {
 }
 
 function open(call, options) {
+  if (options.password !== null) {
+    loadOpenSsl();
+  }
   const workbook = [null];
   check(call(FORMATS[options.format], openOptions(options), workbook));
   const handle = workbook[0];
@@ -57,6 +63,7 @@ export function writeNative(sheets, options) {
 }
 
 export function encryptNative(bytes, password) {
+  loadOpenSsl();
   api ??= load();
   return takeBuffer((buffer) =>
     api.encryptPackage(bytes, bytes.length, password, Buffer.byteLength(password), buffer),
@@ -184,6 +191,25 @@ function load() {
     throw new ExcelReaderError("NATIVE_UNAVAILABLE", `${path} has ABI version ${abiVersion}; expected ${ABI_VERSION}.`);
   }
   return bindFunctions(library, defineStructs());
+}
+
+/**
+ * Loads the system's OpenSSL before the native library does, isolated from the copy inside Node.js. Mixed, two
+ * different versions crash the process. A missing OpenSSL would abort it too, so that is an error here.
+ */
+function loadOpenSsl() {
+  if (process.platform !== "linux" || openSsl !== undefined) {
+    return;
+  }
+  for (const name of OPENSSL_LIBRARIES) {
+    try {
+      openSsl = koffi.load(name, { deep: true });
+      return;
+    } catch {
+      // Not installed; the next version may be.
+    }
+  }
+  throw new ExcelReaderError("NATIVE_UNAVAILABLE", "Passwords need OpenSSL (libssl), which is not installed on this system.");
 }
 
 function defineStructs() {

@@ -417,6 +417,15 @@ jobs:
           FIREFOX_PATH: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/firefox' || '' }}
         run: npm test
 
+      # The image has no OpenSSL, and the one Debian 12 installs is older than the copy inside Node.js.
+      - name: Test in Debian 12, without and with OpenSSL
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo/js
+          -e EXCELREADER_NATIVE_LIB=/repo/python/src/excelreader/_lib/ExcelReader.Native.so
+          node:24-bookworm-slim sh -c 'node test/missing-openssl.js && apt-get update
+          && apt-get install -y --no-install-recommends libssl3 && npm test'
+
       - name: Check the type declarations
         working-directory: js
         run: npm run test:types

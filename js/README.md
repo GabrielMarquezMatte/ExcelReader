@@ -129,6 +129,8 @@ await writeWorkbook(sheets, { password: "hunter2" });
   not encrypted ignores the password.
 - In the browser, the first use of a password downloads a second module, about 980 KB with Brotli. Pages
   that use no password never request it.
+- In Node.js on Linux, a password needs the system's OpenSSL (`libssl3` on Debian and Ubuntu). Slim images may
+  not have it, and the call then fails with `NATIVE_UNAVAILABLE`.
 
 ### Files in Node.js
 
