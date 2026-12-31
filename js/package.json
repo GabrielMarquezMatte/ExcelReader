@@ -1,5 +1,5 @@
 {
-  "name": "excelreader",
+  "name": "@excelreader/excelreader",
   "version": "0.0.0",
   "private": true,
   "description": "Read and write XLSX, XLSB, XLS and CSV in the browser (WebAssembly) and in Node.js (native code).",

@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 
 const USE = `
 import assert from "node:assert/strict";
-import { openWorkbook, writeWorkbook } from "excelreader";
+import { openWorkbook, writeWorkbook } from "@excelreader/excelreader";
 
 const rows = [["Name", "When"], ["Zoë", new Date("2024-01-02T03:04:05Z")], [null, 1.5]];
 const workbook = await openWorkbook(await writeWorkbook([{ rows }]));

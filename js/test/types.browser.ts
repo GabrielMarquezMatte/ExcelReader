@@ -1,6 +1,6 @@
 // Compiled, never run, with the module resolution of a browser bundler.
-import * as api from "excelreader";
-import { openWorkbook, writeWorkbookFile } from "excelreader/node";
+import * as api from "@excelreader/excelreader";
+import { openWorkbook, writeWorkbookFile } from "@excelreader/excelreader/node";
 
 // @ts-expect-error A browser has no paths.
 await api.openWorkbook("a.xlsx");

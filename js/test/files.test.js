@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { openWorkbook, writeWorkbook, writeWorkbookFile } from "excelreader";
+import { openWorkbook, writeWorkbook, writeWorkbookFile } from "@excelreader/excelreader";
 import { read } from "./fixtures.js";
 import { WRITE_FORMATS } from "./samples.js";
 

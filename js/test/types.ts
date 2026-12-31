@@ -1,5 +1,5 @@
 // Compiled, never run: npm run test:types checks index.d.ts from the outside.
-import { type CellValue, type Row, type Sheet, type Table, openWorkbook, writeWorkbook } from "excelreader";
+import { type CellValue, type Row, type Sheet, type Table, openWorkbook, writeWorkbook } from "@excelreader/excelreader";
 
 const workbook = await openWorkbook(new Uint8Array(), {
   format: "xlsx",

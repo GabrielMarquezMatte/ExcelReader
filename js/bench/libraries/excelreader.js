@@ -1,4 +1,4 @@
-import { openWorkbook, writeWorkbook } from "excelreader";
+import { openWorkbook, writeWorkbook } from "@excelreader/excelreader";
 
 export async function read(bytes) {
   const workbook = await openWorkbook(bytes);

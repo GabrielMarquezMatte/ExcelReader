@@ -8,7 +8,7 @@ Read and write XLSX, XLSB, XLS and CSV from JavaScript. One package, two engines
 | Node.js 20+ | ExcelReader's NativeAOT library, through [koffi](https://koffi.dev) |
 
 ```bash
-npm install excelreader
+npm install @excelreader/excelreader
 ```
 
 For Node.js, npm also installs the native library of your platform: Windows x64, or macOS and Linux
@@ -19,7 +19,7 @@ For Node.js, npm also installs the native library of your platform: Windows x64,
 ### Reading
 
 ```js
-import { openWorkbook } from "excelreader";
+import { openWorkbook } from "@excelreader/excelreader";
 
 const workbook = await openWorkbook(bytes); // Uint8Array or ArrayBuffer
 console.log(workbook.sheets);               // [{ name: "Sheet1", visibility: "visible" }, ...]
@@ -62,7 +62,7 @@ loop early is fine. For the 60,000 rows of the [comparison](#comparison-with-oth
 ### Writing
 
 ```js
-import { writeWorkbook } from "excelreader";
+import { writeWorkbook } from "@excelreader/excelreader";
 
 const bytes = await writeWorkbook([
   { name: "People", rows: [["Name", "Joined"], ["Ana", new Date("2024-01-02T00:00:00Z")]] },
@@ -133,7 +133,7 @@ await writeWorkbook(sheets, { password: "hunter2" });
 ### Files in Node.js
 
 ```js
-import { openWorkbook, writeWorkbookFile } from "excelreader";
+import { openWorkbook, writeWorkbookFile } from "@excelreader/excelreader";
 
 const workbook = await openWorkbook("report.xlsx"); // or a file: URL
 await writeWorkbookFile("copy.xlsb", [{ name: "Copy", rows: await workbook.rows() }]);
@@ -143,8 +143,8 @@ await workbook.close();
 - The file is read as needed instead of all at once, and stays open until `close()`.
 - Reading recognizes the format by content, except for a path ending in `.csv`. Writing goes by the
   extension. `format` overrides both.
-- In TypeScript with `"moduleResolution": "bundler"`, as in Next.js or SvelteKit, import from `excelreader/node`:
-  under that setting `excelreader` has only the functions a browser has.
+- In TypeScript with `"moduleResolution": "bundler"`, as in Next.js or SvelteKit, import from `@excelreader/excelreader/node`:
+  under that setting `@excelreader/excelreader` has only the functions a browser has.
 - `writeWorkbookFile` replaces an existing file only when the whole write succeeds. The new file takes the
   permissions of a file created in that directory, not those of the one it replaces.
 
@@ -174,7 +174,7 @@ separate files, downloaded on first use.
 **Node.js.** The native library comes from an `@excelreader/native-*` optional dependency, for Windows
 x64, macOS (x64, arm64) and Linux (glibc and musl, x64 and arm64). x64 needs a CPU with AVX2; the
 process aborts on an older one. `rows()`, `records()` and writing block the event loop: read large sheets
-with `batches()`, and write large workbooks in a `worker_threads` worker. Server bundlers must leave `excelreader` external, because it loads a native file.
+with `batches()`, and write large workbooks in a `worker_threads` worker. Server bundlers must leave `@excelreader/excelreader` external, because it loads a native file.
 
 ## Comparison with other packages
 

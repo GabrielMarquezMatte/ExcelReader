@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openWorkbook, writeWorkbook } from "excelreader";
+import { openWorkbook, writeWorkbook } from "@excelreader/excelreader";
 import { WRITE_FORMATS, sheetsFor } from "./samples.js";
 
 async function readBack(bytes, options) {

@@ -1,5 +1,5 @@
 // Compiled, never run, with the module resolution of Node.js.
-import { type Workbook, openWorkbook, writeWorkbookFile } from "excelreader";
+import { type Workbook, openWorkbook, writeWorkbookFile } from "@excelreader/excelreader";
 
 const workbook: Workbook = await openWorkbook("a.csv", { csv: { delimiter: ";" } });
 await openWorkbook(new URL("file:///a.xlsx"));

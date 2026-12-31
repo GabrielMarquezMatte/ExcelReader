@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openWorkbook, writeWorkbook } from "excelreader";
+import { openWorkbook, writeWorkbook } from "@excelreader/excelreader";
 import { read } from "./fixtures.js";
 
 async function firstOf(batches) {

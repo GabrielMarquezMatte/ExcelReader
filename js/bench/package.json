@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "exceljs": "4.4.0",
-    "excelreader": "file:..",
+    "@excelreader/excelreader": "file:..",
     "hucre": "1.4.0",
     "read-excel-file": "9.3.32",
     "write-excel-file": "4.1.23",

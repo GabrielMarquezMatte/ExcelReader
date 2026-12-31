@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as api from "excelreader";
+import * as api from "@excelreader/excelreader";
 import { read } from "./fixtures.js";
 import { password, scenarios } from "./scenarios.js";
 

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as api from "excelreader";
-import * as nodeApi from "excelreader/node";
+import * as api from "@excelreader/excelreader";
+import * as nodeApi from "@excelreader/excelreader/node";
 import { ENCRYPTED, read } from "./fixtures.js";
 
 const { openWorkbook } = api;
 
-test("excelreader/node is the same module", () => {
+test("@excelreader/excelreader/node is the same module", () => {
   assert.equal(nodeApi.writeWorkbookFile, api.writeWorkbookFile);
 });
 

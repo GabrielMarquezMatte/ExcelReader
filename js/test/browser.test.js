@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import * as api from "excelreader";
+import * as api from "@excelreader/excelreader";
 import { browsers, openBrowser, sendFile } from "./browsers.js";
 import { ENCRYPTED, WORKBOOKS, read } from "./fixtures.js";
 import { WRITE_FORMATS, sheetsFor } from "./samples.js";
