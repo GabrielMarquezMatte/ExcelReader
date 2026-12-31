@@ -1403,6 +1403,98 @@ namespace ExcelReader.Tests.Generator
             Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         }
 
+        [Theory]
+        [InlineData("[ExcelFormat(\"yyyy\")] public string Value { get; set; } = \"\";", "its type is not DateTime, DateOnly or TimeOnly")]
+        [InlineData("[ExcelFormat(\"yyyy\"), ExcelConverter(typeof(DayConverter))] public DateOnly Value { get; set; }", "also has an [ExcelConverter]")]
+        [InlineData("[ExcelFormat] public DateOnly Value { get; set; }", "lists no format")]
+        [InlineData("[ExcelFormat(\"yyyy\", \"\")] public DateOnly? Value { get; set; }", "lists no format")]
+        [InlineData("[ExcelFormat(null)] public DateOnly Value { get; set; }", "lists no format")]
+        public void AFormatThatCannotApplyReportsEXR014(string property, string reason)
+        {
+            string source = $$"""
+                using System;
+                using ExcelReader.Core.Parser;
+                using ExcelReader.Core.Reader;
+
+                namespace GeneratorTests.InvalidFormat
+                {
+                    public sealed class DayConverter : IExcelCellConverter<DateOnly>
+                    {
+                        public bool TryConvert(in Cell cell, in ExcelRowContext context, out DateOnly value)
+                        {
+                            value = default;
+                            return false;
+                        }
+                    }
+
+                    [ExcelSerializable]
+                    public partial class Model
+                    {
+                        {{property}}
+                    }
+                }
+                """;
+            (_, ImmutableArray<Diagnostic> diagnostics) = RunGenerator(source);
+            Diagnostic diagnostic = Assert.Single(diagnostics);
+            Assert.Equal("EXR014", diagnostic.Id);
+            Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+            Assert.Contains(reason, diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("-1")]
+        [InlineData("255.5")]
+        [InlineData("double.NaN")]
+        public void AnInvalidWidthReportsEXR015(string width)
+        {
+            string source = $$"""
+                using ExcelReader.Core.Parser;
+
+                namespace GeneratorTests.InvalidWidth
+                {
+                    [ExcelSerializable]
+                    public partial class Model
+                    {
+                        [ExcelColumn("Amount", Width = {{width}})]
+                        public double Amount { get; set; }
+                    }
+                }
+                """;
+            (_, ImmutableArray<Diagnostic> diagnostics) = RunGenerator(source);
+            Diagnostic diagnostic = Assert.Single(diagnostics);
+            Assert.Equal("EXR015", diagnostic.Id);
+            Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        }
+
+        [Fact]
+        public void FormatsAndWidthsCompileOnAnInheritedKeywordNamedProperty()
+        {
+            const string source = """
+                using System;
+                using ExcelReader.Core.Parser;
+
+                namespace GeneratorTests.FormatAndWidth
+                {
+                    public class Base
+                    {
+                        [ExcelColumn("day", Width = 12.5)]
+                        [ExcelFormat("dd'/'MM'/'yyyy", "\"d\"\\d")]
+                        public DateOnly? @event { get; init; }
+                    }
+
+                    [ExcelSerializable]
+                    public partial class Model : Base
+                    {
+                    }
+                }
+                """;
+            (ImmutableCompilationResult result, ImmutableArray<Diagnostic> diagnostics, string generated) = RunGeneratorWithSource(source);
+            Assert.Empty(diagnostics);
+            Assert.Empty(result.Emit().Diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
+            Assert.Contains("row.Write(m.@event), null, 12.5)", generated, StringComparison.Ordinal);
+            Assert.Contains("ExcelCellReaders.DateOnlyExact(\"dd'/'MM'/'yyyy\", \"\\\"d\\\"\\\\d\")", generated, StringComparison.Ordinal);
+        }
+
         [Fact]
         public void StackedRotationIsAValidStyleConstant()
         {

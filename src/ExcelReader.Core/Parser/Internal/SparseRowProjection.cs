@@ -97,7 +97,7 @@ namespace ExcelReader.Core.Parser.Internal
             scoped Span<bool> seen,
             bool track,
             in ExcelRowContext context,
-            bool throwOnParseFailure,
+            in ParseFailurePolicy failurePolicy,
             int rowNumber,
             ref TModel model)
             where TModel : allows ref struct
@@ -130,16 +130,14 @@ namespace ExcelReader.Core.Parser.Internal
                     continue;
                 }
                 Cell cell = row.CellAt(i);
-                if (binding.Parser(ref model, in cell, in context))
+                bool parsed = binding.Parser(ref model, in cell, in context);
+                if (!parsed)
                 {
-                    if (track && binding.RequireValue)
-                    {
-                        seen[bindingIndex] = true;
-                    }
+                    failurePolicy.Handle(rowNumber, binding.Name, in cell);
                 }
-                else if (throwOnParseFailure)
+                if (parsed && track && binding.RequireValue)
                 {
-                    throw new ExcelParseException(rowNumber, binding.Name, cell.GetString());
+                    seen[bindingIndex] = true;
                 }
                 bindingIndex++;
             }

@@ -41,7 +41,7 @@
     </PackageReference>
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.4" />
     <!-- CodeCoverage brings System.Text.Json 10.0.10, which has known high-severity advisories (NU1903). -->
-    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

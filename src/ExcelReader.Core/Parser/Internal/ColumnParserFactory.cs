@@ -62,16 +62,16 @@ namespace ExcelReader.Core.Parser.Internal
 
         [RequiresUnreferencedCode("Building a column parser reflects over the property's type and setter, which trimming may remove.")]
         [RequiresDynamicCode("Building a column parser dispatches through MakeGenericMethod for the property's concrete type.")]
-        internal static ColumnParser<T>? Build<T>(PropertyInfo prop, bool csvTextDates = false)
+        internal static ColumnParser<T>? Build<T>(PropertyInfo prop, bool csvTextDates = false, string[]? formats = null)
             where T : allows ref struct
         {
             Type propType = prop.PropertyType;
             Type? innerNullable = Nullable.GetUnderlyingType(propType);
             if (innerNullable is not null)
             {
-                return BuildNullableParser<T>(prop, innerNullable, csvTextDates);
+                return BuildNullableParser<T>(prop, innerNullable, csvTextDates, formats);
             }
-            return BuildConcreteParser<T>(prop, propType, csvTextDates);
+            return BuildConcreteParser<T>(prop, propType, csvTextDates, formats);
         }
 
         [RequiresUnreferencedCode("Building a converter-backed parser instantiates converterType and dispatches through MakeGenericMethod, which trimming may remove.")]
@@ -95,7 +95,7 @@ namespace ExcelReader.Core.Parser.Internal
 
         [RequiresUnreferencedCode("Building a column parser reflects over the property's type and setter, which trimming may remove.")]
         [RequiresDynamicCode("Building a column parser dispatches through MakeGenericMethod for the property's concrete type.")]
-        private static ColumnParser<T>? BuildConcreteParser<T>(PropertyInfo prop, Type propType, bool textDates)
+        private static ColumnParser<T>? BuildConcreteParser<T>(PropertyInfo prop, Type propType, bool textDates, string[]? formats)
             where T : allows ref struct
         {
             if (propType == typeof(string))
@@ -112,15 +112,15 @@ namespace ExcelReader.Core.Parser.Internal
             }
             if (propType == typeof(DateTime))
             {
-                return BuildValue<T, DateTime>(prop, DateTimeReader(textDates));
+                return BuildValue<T, DateTime>(prop, DateTimeReader(textDates, formats));
             }
             if (propType == typeof(DateOnly))
             {
-                return BuildValue<T, DateOnly>(prop, DateOnlyReader(textDates));
+                return BuildValue<T, DateOnly>(prop, DateOnlyReader(textDates, formats));
             }
             if (propType == typeof(TimeOnly))
             {
-                return BuildValue<T, TimeOnly>(prop, TimeOnlyReader(textDates));
+                return BuildValue<T, TimeOnly>(prop, TimeOnlyReader(textDates, formats));
             }
             if (propType.IsEnum)
             {
@@ -145,7 +145,7 @@ namespace ExcelReader.Core.Parser.Internal
 
         [RequiresUnreferencedCode("Building a column parser reflects over the property's type and setter, which trimming may remove.")]
         [RequiresDynamicCode("Building a column parser dispatches through MakeGenericMethod for the property's concrete type.")]
-        private static ColumnParser<T>? BuildNullableParser<T>(PropertyInfo prop, Type innerType, bool textDates)
+        private static ColumnParser<T>? BuildNullableParser<T>(PropertyInfo prop, Type innerType, bool textDates, string[]? formats)
             where T : allows ref struct
         {
             if (innerType == typeof(bool))
@@ -154,15 +154,15 @@ namespace ExcelReader.Core.Parser.Internal
             }
             if (innerType == typeof(DateTime))
             {
-                return BuildNullableValue<T, DateTime>(prop, DateTimeReader(textDates));
+                return BuildNullableValue<T, DateTime>(prop, DateTimeReader(textDates, formats));
             }
             if (innerType == typeof(DateOnly))
             {
-                return BuildNullableValue<T, DateOnly>(prop, DateOnlyReader(textDates));
+                return BuildNullableValue<T, DateOnly>(prop, DateOnlyReader(textDates, formats));
             }
             if (innerType == typeof(TimeOnly))
             {
-                return BuildNullableValue<T, TimeOnly>(prop, TimeOnlyReader(textDates));
+                return BuildNullableValue<T, TimeOnly>(prop, TimeOnlyReader(textDates, formats));
             }
             if (innerType.IsEnum)
             {
@@ -207,9 +207,7 @@ namespace ExcelReader.Core.Parser.Internal
             };
         }
 
-        private delegate bool CellReader<V>(in Cell cell, in ExcelRowContext context, out V value);
-
-        private static ColumnParser<T> BuildValue<T, V>(PropertyInfo prop, CellReader<V> read)
+        private static ColumnParser<T> BuildValue<T, V>(PropertyInfo prop, ExcelCellReader<V> read)
             where T : allows ref struct
         {
             RefAction<T, V> setter = CompileSetter<T, V>(prop);
@@ -224,7 +222,7 @@ namespace ExcelReader.Core.Parser.Internal
             };
         }
 
-        private static ColumnParser<T> BuildNullableValue<T, V>(PropertyInfo prop, CellReader<V> read)
+        private static ColumnParser<T> BuildNullableValue<T, V>(PropertyInfo prop, ExcelCellReader<V> read)
             where V : struct
             where T : allows ref struct
         {
@@ -343,18 +341,30 @@ namespace ExcelReader.Core.Parser.Internal
             return EnumCache<TEnum>.TryParse(in cell, out value);
         }
 
-        private static CellReader<DateTime> DateTimeReader(bool textDates)
+        private static ExcelCellReader<DateTime> DateTimeReader(bool textDates, string[]? formats)
         {
+            if (formats is not null)
+            {
+                return ExactFormats.DateTimeReader(formats);
+            }
             return textDates ? ReadTextDateTime : ReadDateTimeAuto;
         }
 
-        private static CellReader<DateOnly> DateOnlyReader(bool textDates)
+        private static ExcelCellReader<DateOnly> DateOnlyReader(bool textDates, string[]? formats)
         {
+            if (formats is not null)
+            {
+                return ExactFormats.DateOnlyReader(formats);
+            }
             return textDates ? ReadTextDateOnly : ReadDateOnlyAuto;
         }
 
-        private static CellReader<TimeOnly> TimeOnlyReader(bool textDates)
+        private static ExcelCellReader<TimeOnly> TimeOnlyReader(bool textDates, string[]? formats)
         {
+            if (formats is not null)
+            {
+                return ExactFormats.TimeOnlyReader(formats);
+            }
             return textDates ? ReadCsvTimeOnly : ReadTimeOnlyAuto;
         }
 

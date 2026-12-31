@@ -36,7 +36,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
             }
             bool track = requireValueCount > 0;
             ExcelRowContext context = new() { IsDate1904 = isDate1904, FormatProvider = config.Culture };
-            bool throwOnParseFailure = config.ThrowOnParseFailure;
+            ParseFailurePolicy failurePolicy = config.FailurePolicy;
             int rowNumber = headerRow;
             bool skipEmptyRows = config.SkipEmptyRows;
 
@@ -48,7 +48,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                 }
                 TModel model = info.CreateInstance();
                 info.SetRowNumber(ref model, row.Number);
-                SparseRowProjection.ParseRow(in row, bindings, default, false, in context, throwOnParseFailure, row.Number, ref model);
+                SparseRowProjection.ParseRow(in row, bindings, default, false, in context, in failurePolicy, row.Number, ref model);
                 sink(ref state, model);
             }
 
@@ -61,7 +61,7 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                 }
                 TModel model = info.CreateInstance();
                 info.SetRowNumber(ref model, current);
-                SparseRowProjection.ParseRow(in row, bindings, default, false, in context, throwOnParseFailure, current, ref model);
+                SparseRowProjection.ParseRow(in row, bindings, default, false, in context, in failurePolicy, current, ref model);
                 sink(ref state, model);
             }
 
@@ -76,11 +76,11 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                 if (bindings.Length <= StackallocLimit)
                 {
                     Span<bool> seen = stackalloc bool[bindings.Length];
-                    SparseRowProjection.ParseRow(in row, bindings, seen, true, in context, throwOnParseFailure, row.Number, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, seen, true, in context, in failurePolicy, row.Number, ref model);
                 }
                 else
                 {
-                    SparseRowProjection.ParseRow(in row, bindings, new bool[bindings.Length], true, in context, throwOnParseFailure, row.Number, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, new bool[bindings.Length], true, in context, in failurePolicy, row.Number, ref model);
                 }
                 sink(ref state, model);
             }
@@ -97,11 +97,11 @@ namespace ExcelReader.Core.Parser.ParallelCsv
                 if (bindings.Length <= StackallocLimit)
                 {
                     Span<bool> seen = stackalloc bool[bindings.Length];
-                    SparseRowProjection.ParseRow(in row, bindings, seen, true, in context, throwOnParseFailure, current, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, seen, true, in context, in failurePolicy, current, ref model);
                 }
                 else
                 {
-                    SparseRowProjection.ParseRow(in row, bindings, new bool[bindings.Length], true, in context, throwOnParseFailure, current, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, new bool[bindings.Length], true, in context, in failurePolicy, current, ref model);
                 }
                 sink(ref state, model);
             }

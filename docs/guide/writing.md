@@ -135,6 +135,7 @@ await workbook.EndAsync();
 ```csharp
 public sealed class Payment
 {
+    [ExcelColumn("Customer", Width = 32)]
     public string Customer { get; init; } = "";
 
     [ExcelStyle(NumberFormat = "#,##0.00", Bold = true)]
@@ -184,6 +185,8 @@ await workbook.EndAsync();
 ```
 
 Styled layouts work in serial, table and parallel writes. An invalid `[ExcelStyle]` value throws `ArgumentException` from `FromAttributes`; with the generator it is compile error `EXR011`. CSV accepts styled layouts and writes the same text as without them. A custom `ISheetWriter<TRow>` given a styled layout throws `NotSupportedException`.
+
+`Width` on `[ExcelColumn]` sets the column's width in characters (0 to 255; 0, the default, leaves it alone), in serial, table and parallel writes; a table with a `FirstColumn` shifts the widths along with it. On a property with several `[ExcelColumn]` attributes, the first width set counts. In an `IExcelRecordMap<T>`, use the `Column(header, write, style, width)` overload. The width replaces one set earlier with `SetColumnWidth`, and follows its rule: a layout with widths must be the first thing written to the sheet, or the write throws `InvalidOperationException`. A width out of range throws `ArgumentOutOfRangeException` from `FromAttributes`; with the generator it is compile error `EXR015`. CSV ignores widths.
 
 Limits are checked when a style is added: at most 512 fonts in every format, 65,490 cell styles in XLSX/XLSB and 4,000 in XLS. XLS also has a 56-color palette: the 57th distinct color (font, fill or border) throws `ExcelLimitExceededException`.
 
@@ -291,7 +294,7 @@ Disposing the sheet ends it; add the next sheet after that (a duplicate name thr
 
 Column behavior mirrors the parser attributes:
 
-- **`[ExcelColumn("Header")]`** — use a custom header instead of the property name (the first alias wins).
+- **`[ExcelColumn("Header")]`** — use a custom header instead of the property name (the first alias wins). `Width` also sets the [column's width](#styled-record-layouts).
 - **`[ExcelIgnore]`** — exclude a property from both writing and parsing (for computed/transient members).
 - **`[ExcelConverter(typeof(MyConverter))]`** — if the converter also implements [`IExcelCellWriter<T>`](xref:ExcelReader.Core.Writer.IExcelCellWriter%601), it controls how the value is written, so a custom type round-trips through the same converter it reads with.
 

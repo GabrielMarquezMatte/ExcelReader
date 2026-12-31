@@ -24,6 +24,7 @@ namespace ExcelReader.Core.Writer
         private readonly List<string> _headers = [];
         private readonly List<Action<TRow, T>> _writers = [];
         private List<CellStyle?>? _styles;
+        private List<double?>? _widths;
 
         /// <summary>Adds a column: its header text, and how to write one record's value for it.</summary>
         /// <param name="header">The column's header text.</param>
@@ -31,12 +32,7 @@ namespace ExcelReader.Core.Writer
         /// <returns>This builder, for chaining.</returns>
         public ExcelRecordMapBuilder<T, TRow> Column(string header, Action<TRow, T> write)
         {
-            ArgumentNullException.ThrowIfNull(header);
-            ArgumentNullException.ThrowIfNull(write);
-            _headers.Add(header);
-            _writers.Add(write);
-            _styles?.Add(null);
-            return this;
+            return Column(header, write, style: null, width: null);
         }
 
         /// <summary>Adds a column whose data cells are written in <paramref name="style"/>; the header cell is left alone.</summary>
@@ -47,16 +43,45 @@ namespace ExcelReader.Core.Writer
         /// <exception cref="ArgumentException">A value of <paramref name="style"/> is out of range.</exception>
         public ExcelRecordMapBuilder<T, TRow> Column(string header, Action<TRow, T> write, CellStyle style)
         {
-            CellStyleValidation.Validate(in style, nameof(style));
-            _styles ??= [.. new CellStyle?[_headers.Count]];
-            Column(header, write);
-            _styles[^1] = style;
+            return Column(header, write, style, width: null);
+        }
+
+        /// <summary>Adds a column with an optional style for its data cells and an optional width.</summary>
+        /// <param name="header">The column's header text.</param>
+        /// <param name="write">Writes exactly one cell for <paramref name="header"/>'s column, from a record.</param>
+        /// <param name="style">The style of the column's data cells, which replaces any column or row style on them; <see langword="null"/> for none.</param>
+        /// <param name="width">The column's width in characters (0 to 255), set as <see cref="ISheetWriter{TRow}.SetColumnWidth"/> does before the header row is written; <see langword="null"/> leaves the width alone.</param>
+        /// <returns>This builder, for chaining.</returns>
+        /// <exception cref="ArgumentException">A value of <paramref name="style"/>, or <paramref name="width"/>, is out of range.</exception>
+        public ExcelRecordMapBuilder<T, TRow> Column(string header, Action<TRow, T> write, CellStyle? style, double? width)
+        {
+            ArgumentNullException.ThrowIfNull(header);
+            ArgumentNullException.ThrowIfNull(write);
+            if (style is { } cellStyle)
+            {
+                CellStyleValidation.Validate(in cellStyle, nameof(style));
+                _styles ??= [.. new CellStyle?[_headers.Count]];
+            }
+            if (width is { } characters)
+            {
+                SheetColumnValidation.ValidateWidth(characters, nameof(width));
+                _widths ??= [.. new double?[_headers.Count]];
+            }
+            _headers.Add(header);
+            _writers.Add(write);
+            _styles?.Add(style);
+            _widths?.Add(width);
             return this;
         }
 
         internal CellStyle?[]? Styles()
         {
             return _styles?.ToArray();
+        }
+
+        internal double?[]? Widths()
+        {
+            return _widths?.ToArray();
         }
 
         internal string[] Headers()

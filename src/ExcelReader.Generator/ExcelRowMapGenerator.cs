@@ -25,12 +25,13 @@ namespace ExcelReader.Generator
         private const string RequiredAttribute = "ExcelReader.Core.Parser.ExcelRequiredAttribute";
         private const string IgnoreAttribute = "ExcelReader.Core.Parser.ExcelIgnoreAttribute";
         private const string ConverterAttribute = "ExcelReader.Core.Parser.ExcelConverterAttribute";
+        private const string FormatAttribute = "ExcelReader.Core.Parser.ExcelFormatAttribute";
         private const string RowNumberAttribute = "ExcelReader.Core.Parser.ExcelRowNumberAttribute";
         private const string CellConverterInterface = "ExcelReader.Core.Parser.IExcelCellConverter<T>";
         private const string CellWriterInterface = "ExcelReader.Core.Writer.IExcelCellWriter<T>";
         private const string StyleAttribute = "ExcelReader.Core.Writer.ExcelStyleAttribute";
 
-        // Mirrors CellStyleValidation and ExcelColor.FromRgb in ExcelReader.Core, which the generator cannot reference.
+        // Mirrors CellStyleValidation, SheetColumnValidation and ExcelColor.FromRgb in ExcelReader.Core, which the generator cannot reference.
         private const double MinFontSize = 1;
         private const double MaxFontSize = 409;
         private const int MaxIndent = 15;
@@ -38,6 +39,7 @@ namespace ExcelReader.Generator
         private const int StackedTextRotation = 255;
         private const int MaxFontNameLength = 31;
         private const int MaxRgb = 0xFFFFFF;
+        private const double MaxColumnWidth = 255;
 
         private static readonly DiagnosticDescriptor NotPartialDescriptor = new(
             "EXR001",
@@ -139,6 +141,22 @@ namespace ExcelReader.Generator
             "EXR013",
             "More than one [ExcelRowNumber] property",
             "Type '{0}' has more than one [ExcelRowNumber] property; keep one",
+            "ExcelReader.Generator",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
+
+        private static readonly DiagnosticDescriptor InvalidFormatDescriptor = new(
+            "EXR014",
+            "[ExcelFormat] cannot be applied",
+            "Property '{0}.{1}' is marked [ExcelFormat] but {2}",
+            "ExcelReader.Generator",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
+
+        private static readonly DiagnosticDescriptor InvalidWidthDescriptor = new(
+            "EXR015",
+            "[ExcelColumn] has an invalid width",
+            "[ExcelColumn] on '{0}' has an invalid Width: {1}; it must be 0 to 255 characters",
             "ExcelReader.Generator",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -337,7 +355,7 @@ namespace ExcelReader.Generator
             return InheritedAttributes(property).Any(a => string.Equals(a.AttributeClass?.ToDisplayString(), fullName, StringComparison.Ordinal));
         }
 
-        private static PropertyPlan BuildPlan(List<DiagnosticInfo> diagnostics, INamedTypeSymbol owner, IPropertySymbol property, ref bool hadPropertyError)
+        private static string[] HeaderNames(IPropertySymbol property)
         {
             string[] names = [.. InheritedAttributes(property)
                 .Where(a => string.Equals(a.AttributeClass?.ToDisplayString(), ColumnAttribute, StringComparison.Ordinal))
@@ -345,9 +363,14 @@ namespace ExcelReader.Generator
                 .Where(static n => n is not null)!];
             if (names.Length == 0)
             {
-                names = [property.Name];
+                return [property.Name];
             }
+            return names;
+        }
 
+        private static PropertyPlan BuildPlan(List<DiagnosticInfo> diagnostics, INamedTypeSymbol owner, IPropertySymbol property, ref bool hadPropertyError)
+        {
+            string[] names = HeaderNames(property);
             AttributeData? required = InheritedAttributes(property)
                 .FirstOrDefault(a => string.Equals(a.AttributeClass?.ToDisplayString(), RequiredAttribute, StringComparison.Ordinal));
             bool isRequired = required is not null;
@@ -369,9 +392,11 @@ namespace ExcelReader.Generator
                 .FirstOrDefault(a => string.Equals(a.AttributeClass?.ToDisplayString(), ConverterAttribute, StringComparison.Ordinal));
 
             string? style = StyleExpression(diagnostics, property, ref hadPropertyError);
+            string? width = WidthExpression(diagnostics, property, ref hadPropertyError);
+            (string Reader, string FieldDecl)? format = PlanFormat(diagnostics, owner, property, converterAttr is not null, ref hadPropertyError);
             ReadPlan read = default;
             string? writeEmit = null;
-            string? converterFieldDecl = null;
+            string? readerFieldDecl = null;
 
             if (converterAttr is not null && converterAttr.ConstructorArguments.FirstOrDefault().Value is ITypeSymbol converterType)
             {
@@ -381,7 +406,7 @@ namespace ExcelReader.Generator
                 bool implementsWriter = ImplementsGenericInterface(converterType, CellWriterInterface, property.Type);
                 if (implementsConverter || implementsWriter)
                 {
-                    converterFieldDecl = $"    private static readonly {converterQualified} {fieldName} = new();";
+                    readerFieldDecl = $"    private static readonly {converterQualified} {fieldName} = new();";
                 }
                 if (implementsConverter && canSet)
                 {
@@ -395,7 +420,7 @@ namespace ExcelReader.Generator
                 }
                 if (implementsWriter && canGet)
                 {
-                    writeEmit = ColumnEmit(names[0], $"static (row, m) => {fieldName}.Write(row, m.{member})", style);
+                    writeEmit = ColumnEmit(names[0], $"static (row, m) => {fieldName}.Write(row, m.{member})", style, width);
                 }
             }
             else
@@ -404,7 +429,8 @@ namespace ExcelReader.Generator
                 (string Reader, string ValueType, bool IsGuid)? builtin = TryGetBuiltInReader(underlying);
                 if (builtin is { } b && canSet)
                 {
-                    read = new ReadPlan(SelectReadKind(b.IsGuid, isNullable), b.Reader, b.ValueType);
+                    read = new ReadPlan(SelectReadKind(b.IsGuid, isNullable), format?.Reader ?? b.Reader, b.ValueType);
+                    readerFieldDecl = format?.FieldDecl;
                 }
                 else if (isRequired && canSet)
                 {
@@ -419,14 +445,14 @@ namespace ExcelReader.Generator
                     bool needsNullConditional = isNullable || !underlying.IsValueType;
                     string valueExpr = WriteValueExpression(writeKind, needsNullConditional, member, underlying);
                     string writeMethod = writeKind == WriteKind.Utf8Text ? "WriteUtf8" : "Write";
-                    writeEmit = ColumnEmit(names[0], $"static (row, m) => row.{writeMethod}({valueExpr})", style);
+                    writeEmit = ColumnEmit(names[0], $"static (row, m) => row.{writeMethod}({valueExpr})", style, width);
                 }
             }
 
             (string assign, string? initAccessorDecl) = read.Kind == ReadKind.None
                 ? ($"m.{member} = v", null)
                 : PlanAssignment(property, member, qualifiedProperty);
-            return new PropertyPlan(names, read, isRequired, requireValue, writeEmit, converterFieldDecl, assign, initAccessorDecl);
+            return new PropertyPlan(names, read, isRequired, requireValue, writeEmit, readerFieldDecl, assign, initAccessorDecl);
         }
 
         private static RowNumberPlan? PlanRowNumber(List<DiagnosticInfo> diagnostics, INamedTypeSymbol owner, IPropertySymbol[] marked, ref bool hadPropertyError)
@@ -523,8 +549,91 @@ namespace ExcelReader.Generator
             return $" where {parameter.Name} : {string.Join(", ", parts)}";
         }
 
-        private static string ColumnEmit(string header, string write, string? style)
+        // One delegate per property, held in a static field, so the formats are not rebuilt for every cell.
+        private static (string Reader, string FieldDecl)? PlanFormat(
+            List<DiagnosticInfo> diagnostics, INamedTypeSymbol owner, IPropertySymbol property, bool hasConverter, ref bool hadPropertyError)
         {
+            AttributeData? attribute = InheritedAttributes(property)
+                .FirstOrDefault(a => string.Equals(a.AttributeClass?.ToDisplayString(), FormatAttribute, StringComparison.Ordinal));
+            if (attribute is null)
+            {
+                return null;
+            }
+            TryGetNullableUnderlying(property.Type, out ITypeSymbol underlying);
+            string[] formats = FormatList(attribute);
+            string? problem = FormatProblem(underlying, formats, hasConverter);
+            if (problem is not null)
+            {
+                diagnostics.Add(DiagnosticInfo.Create(InvalidFormatDescriptor, property.Locations.FirstOrDefault(), owner.Name, property.Name, problem));
+                hadPropertyError = true;
+                return null;
+            }
+            string fieldName = $"s_format_{property.Name}";
+            string valueType = underlying.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            string factory = $"global::ExcelReader.Core.Parser.ExcelCellReaders.{underlying.Name}Exact({string.Join(", ", formats.Select(Literal))})";
+            return (fieldName, $"    private static readonly global::ExcelReader.Core.Parser.ExcelCellReader<{valueType}> {fieldName} = {factory};");
+        }
+
+        // A null list comes back empty and a null item as an empty text; FormatProblem refuses both.
+        private static string[] FormatList(AttributeData attribute)
+        {
+            TypedConstant argument = attribute.ConstructorArguments.FirstOrDefault();
+            if (argument.Kind != TypedConstantKind.Array || argument.IsNull)
+            {
+                return [];
+            }
+            return [.. argument.Values.Select(static v => v.Value as string ?? "")];
+        }
+
+        private static string? FormatProblem(ITypeSymbol underlying, string[] formats, bool hasConverter)
+        {
+            if (hasConverter)
+            {
+                return "also has an [ExcelConverter], which reads the cell itself; keep one";
+            }
+            if (!IsDateType(underlying))
+            {
+                return "its type is not DateTime, DateOnly or TimeOnly";
+            }
+            if (formats.Length == 0 || formats.Any(string.IsNullOrEmpty))
+            {
+                return "it lists no format, or a null or empty one";
+            }
+            return null;
+        }
+
+        private static bool IsDateType(ITypeSymbol underlying)
+        {
+            return IsSystemType(underlying, "DateTime") || IsSystemType(underlying, "DateOnly") || IsSystemType(underlying, "TimeOnly");
+        }
+
+        private static string? WidthExpression(List<DiagnosticInfo> diagnostics, IPropertySymbol property, ref bool hadPropertyError)
+        {
+            TypedConstant width = InheritedAttributes(property)
+                .Where(a => string.Equals(a.AttributeClass?.ToDisplayString(), ColumnAttribute, StringComparison.Ordinal))
+                .SelectMany(static a => a.NamedArguments)
+                .Where(static kv => string.Equals(kv.Key, "Width", StringComparison.Ordinal) && kv.Value.Value is double and not 0)
+                .Select(static kv => kv.Value)
+                .FirstOrDefault();
+            if (width.Value is not double characters)
+            {
+                return null;
+            }
+            if (!(characters >= 0 && characters <= MaxColumnWidth))
+            {
+                diagnostics.Add(DiagnosticInfo.Create(InvalidWidthDescriptor, property.Locations.FirstOrDefault(), property.Name, width.ToCSharpString()));
+                hadPropertyError = true;
+                return null;
+            }
+            return width.ToCSharpString();
+        }
+
+        private static string ColumnEmit(string header, string write, string? style, string? width)
+        {
+            if (width is not null)
+            {
+                return $"            .Column({Literal(header)}, {write}, {style ?? "null"}, {width})";
+            }
             if (style is null)
             {
                 return $"            .Column({Literal(header)}, {write})";
@@ -647,7 +756,7 @@ namespace ExcelReader.Generator
                 return WriteKind.Utf8Text;
             }
             if (underlying.SpecialType is SpecialType.System_String or SpecialType.System_Boolean
-                || IsSystemType(underlying, "DateTime") || IsSystemType(underlying, "DateOnly") || IsSystemType(underlying, "TimeOnly")
+                || IsDateType(underlying)
                 || IsSystemType(underlying, "Half") || NumericWriteSpecialTypes.Contains(underlying.SpecialType))
             {
                 return WriteKind.Direct;
@@ -794,7 +903,7 @@ namespace ExcelReader.Generator
             sb.AppendLine($"{PartialDeclaration(symbol)} {Identifier(symbol.Name)} : global::ExcelReader.Core.Parser.IExcelRowMap<{qualifiedType}>, global::ExcelReader.Core.Writer.IExcelRecordMap<{qualifiedType}>");
             sb.AppendLine("{");
 
-            foreach (string? decl in properties.SelectMany(static p => new[] { p.ConverterFieldDecl, p.InitAccessorDecl }).Append(rowNumber?.InitAccessorDecl).Where(static d => d is not null))
+            foreach (string? decl in properties.SelectMany(static p => new[] { p.ReaderFieldDecl, p.InitAccessorDecl }).Append(rowNumber?.InitAccessorDecl).Where(static d => d is not null))
             {
                 sb.AppendLine(decl);
             }
@@ -945,14 +1054,14 @@ namespace ExcelReader.Generator
 
         private readonly struct PropertyPlan
         {
-            internal PropertyPlan(string[] headerNames, ReadPlan read, bool isRequired, bool requireValue, string? writeEmit, string? converterFieldDecl, string assign, string? initAccessorDecl)
+            internal PropertyPlan(string[] headerNames, ReadPlan read, bool isRequired, bool requireValue, string? writeEmit, string? readerFieldDecl, string assign, string? initAccessorDecl)
             {
                 HeaderNames = headerNames;
                 Read = read;
                 IsRequired = isRequired;
                 RequireValue = requireValue;
                 WriteEmit = writeEmit;
-                ConverterFieldDecl = converterFieldDecl;
+                ReaderFieldDecl = readerFieldDecl;
                 Assign = assign;
                 InitAccessorDecl = initAccessorDecl;
             }
@@ -962,7 +1071,7 @@ namespace ExcelReader.Generator
             internal bool IsRequired { get; }
             internal bool RequireValue { get; }
             internal string? WriteEmit { get; }
-            internal string? ConverterFieldDecl { get; }
+            internal string? ReaderFieldDecl { get; }
             internal string Assign { get; }
             internal string? InitAccessorDecl { get; }
         }

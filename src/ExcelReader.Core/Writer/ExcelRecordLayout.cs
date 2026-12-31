@@ -16,7 +16,7 @@ namespace ExcelReader.Core.Writer
         {
         }
 
-        internal abstract (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles) Columns<TRow>()
+        internal abstract (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles, double?[]? ColumnWidths) Columns<TRow>()
             where TRow : IRowWriter;
 
         internal virtual CellStyle? HeaderStyle => null;
@@ -35,7 +35,7 @@ namespace ExcelReader.Core.Writer
         {
             internal override CellStyle? HeaderStyle => style;
 
-            internal override (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles) Columns<TRow>()
+            internal override (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles, double?[]? ColumnWidths) Columns<TRow>()
             {
                 return inner.Columns<TRow>();
             }
@@ -48,7 +48,8 @@ namespace ExcelReader.Core.Writer
         /// <summary>
         /// Creates a layout with one column per public readable, non-indexer property of <typeparamref name="T"/>
         /// (excluding any marked <c>[ExcelIgnore]</c>), headed by its <c>[ExcelColumn]</c> name or, failing
-        /// that, the property name, found by reflection. A property's <c>[ExcelStyle]</c> styles its data cells.
+        /// that, the property name, found by reflection. A property's <c>[ExcelStyle]</c> styles its data cells,
+        /// and the <c>Width</c> of its <c>[ExcelColumn]</c> sets the column's width.
         /// </summary>
         /// <remarks>
         /// Not compatible with Native AOT, and trimming can remove the properties it reads. Use
@@ -56,12 +57,12 @@ namespace ExcelReader.Core.Writer
         /// </remarks>
         /// <typeparam name="T">The record type.</typeparam>
         /// <returns>The layout.</returns>
-        /// <exception cref="ArgumentException">An <c>[ExcelStyle]</c> value is out of range.</exception>
+        /// <exception cref="ArgumentException">An <c>[ExcelStyle]</c> value or an <c>[ExcelColumn]</c> width is out of range.</exception>
         [RequiresUnreferencedCode("Record writing reflects over T's public properties, which trimming may remove.")]
         [RequiresDynamicCode("Record writing compiles the per-type column writer at runtime (Expression.Compile / MakeGenericMethod).")]
         public static ExcelRecordLayout<T> FromAttributes<T>()
         {
-            return Reflected<T>.Instance ??= new Reflected<T>(RecordColumns<T>.BuildStyles());
+            return Reflected<T>.Instance ??= new Reflected<T>(RecordColumns<T>.BuildStyles(), RecordColumns<T>.BuildWidths());
         }
 
         /// <summary>Creates a layout from the map the <c>[ExcelSerializable]</c> source generator emitted for <typeparamref name="T"/>. Trimming and AOT safe.</summary>
@@ -73,16 +74,16 @@ namespace ExcelReader.Core.Writer
             return Mapped<T>.Instance;
         }
 
-        // Built outside a static initializer so an invalid [ExcelStyle] throws ArgumentException, not TypeInitializationException.
-        private sealed class Reflected<T>(CellStyle?[]? styles) : ExcelRecordLayout<T>
+        // Built outside a static initializer so an invalid attribute value throws ArgumentException, not TypeInitializationException.
+        private sealed class Reflected<T>(CellStyle?[]? styles, double?[]? widths) : ExcelRecordLayout<T>
         {
             internal static Reflected<T>? Instance;
 
             [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Only reachable through FromAttributes, which carries RequiresUnreferencedCode.")]
             [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Only reachable through FromAttributes, which carries RequiresDynamicCode.")]
-            internal override (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles) Columns<TRow>()
+            internal override (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles, double?[]? ColumnWidths) Columns<TRow>()
             {
-                return (RecordColumns<T>.Headers, RecordColumns<T>.WriteRow, styles);
+                return (RecordColumns<T>.Headers, RecordColumns<T>.WriteRow, styles, widths);
             }
         }
 
@@ -91,9 +92,9 @@ namespace ExcelReader.Core.Writer
         {
             internal static readonly Mapped<T> Instance = new();
 
-            internal override (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles) Columns<TRow>()
+            internal override (string[] Headers, Action<TRow, T> WriteRow, CellStyle?[]? ColumnStyles, double?[]? ColumnWidths) Columns<TRow>()
             {
-                return (MappedRecordColumns<T, TRow>.Headers, MappedRecordColumns<T, TRow>.WriteRow, MappedRecordColumns<T, TRow>.Styles);
+                return (MappedRecordColumns<T, TRow>.Headers, MappedRecordColumns<T, TRow>.WriteRow, MappedRecordColumns<T, TRow>.Styles, MappedRecordColumns<T, TRow>.Widths);
             }
         }
     }
@@ -107,6 +108,8 @@ namespace ExcelReader.Core.Writer
         internal static string[] Headers { get; } = _builder.Headers();
 
         internal static CellStyle?[]? Styles { get; } = _builder.Styles();
+
+        internal static double?[]? Widths { get; } = _builder.Widths();
 
         internal static void WriteRow(TRow row, T record)
         {

@@ -56,6 +56,39 @@ namespace ExcelReader.Core.Parser
         public static readonly ExcelCellReader<TimeOnly> TimeOnlyAuto = ReadTimeOnlyAuto;
 
 
+        /// <summary>
+        /// Creates a reader that takes a date or number cell as <see cref="DateTimeAuto"/> does and any other cell only
+        /// when its text matches one of <paramref name="formats"/>: what <see cref="ExcelFormatAttribute"/> binds.
+        /// </summary>
+        /// <param name="formats">The accepted formats, at least one, read with <see cref="ExcelParserOptions.Culture"/>.</param>
+        /// <returns>The reader. Create it once per column, not per row.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="formats"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="formats"/> is empty, or one of them is null or empty.</exception>
+        public static ExcelCellReader<DateTime> DateTimeExact(params string[] formats)
+        {
+            return ExactFormats.DateTimeReader(ExactFormats.Validated(formats, nameof(formats)));
+        }
+
+        /// <summary>The <see cref="DateOnly"/> counterpart of <see cref="DateTimeExact"/>.</summary>
+        /// <param name="formats">The accepted formats, at least one, read with <see cref="ExcelParserOptions.Culture"/>.</param>
+        /// <returns>The reader. Create it once per column, not per row.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="formats"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="formats"/> is empty, or one of them is null or empty.</exception>
+        public static ExcelCellReader<DateOnly> DateOnlyExact(params string[] formats)
+        {
+            return ExactFormats.DateOnlyReader(ExactFormats.Validated(formats, nameof(formats)));
+        }
+
+        /// <summary>The <see cref="TimeOnly"/> counterpart of <see cref="DateTimeExact"/>.</summary>
+        /// <param name="formats">The accepted formats, at least one, read with <see cref="ExcelParserOptions.Culture"/>.</param>
+        /// <returns>The reader. Create it once per column, not per row.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="formats"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="formats"/> is empty, or one of them is null or empty.</exception>
+        public static ExcelCellReader<TimeOnly> TimeOnlyExact(params string[] formats)
+        {
+            return ExactFormats.TimeOnlyReader(ExactFormats.Validated(formats, nameof(formats)));
+        }
+
         private static bool ReadString(in Cell cell, in ExcelRowContext context, out string value)
         {
             value = cell.GetString();

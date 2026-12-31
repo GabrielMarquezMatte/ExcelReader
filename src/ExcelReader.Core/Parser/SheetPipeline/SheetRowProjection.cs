@@ -54,7 +54,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
                     : SparseRowProjection.BuildColumnMap(in header, info, config.ColumnNameComparer, config.HeaderNormalization, out int _);
                 bool track = bindings.Any(static binding => binding.RequireValue);
                 ExcelRowContext context = new() { IsDate1904 = isDate1904, FormatProvider = config.Culture };
-                bool throwOnParseFailure = config.ThrowOnParseFailure;
+                ParseFailurePolicy failurePolicy = config.FailurePolicy;
                 return (ref Chunk chunk, Row row) =>
                 {
                     int rowInChunk = ++chunk.Rows;
@@ -64,7 +64,7 @@ namespace ExcelReader.Core.Parser.SheetPipeline
                     }
                     T model = info.CreateInstance();
                     Span<bool> seen = track ? (chunk.Seen ??= new bool[bindings.Length]) : default;
-                    SparseRowProjection.ParseRow(in row, bindings, seen, track, in context, throwOnParseFailure, row.Number, ref model);
+                    SparseRowProjection.ParseRow(in row, bindings, seen, track, in context, in failurePolicy, row.Number, ref model);
                     chunk.Items.Add(model);
                     if (info.HasRowNumber)
                     {

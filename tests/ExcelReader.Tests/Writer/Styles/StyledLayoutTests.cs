@@ -253,7 +253,7 @@ namespace ExcelReader.Tests.Writer.Styles
             XlsxSheetWriter sheet = workbook.AddSheet("S1");
             ExcelRecordLayout<Plain> layout = ExcelRecordLayout.FromAttributes<Plain>();
             int styles = workbook.StyleCount;
-            BoundLayout<XlsxRowWriter, Plain> bound = LayoutBinding.Bind(sheet, layout);
+            BoundLayout<XlsxRowWriter, Plain> bound = LayoutBinding.Bind(sheet, layout, firstColumn: 0);
             Assert.Same(layout.Columns<XlsxRowWriter>().WriteRow, bound.WriteRow);
             Assert.Same(layout.Columns<XlsxRowWriter>().Headers, bound.Headers);
             Assert.Equal(-1, bound.HeaderStyleId);
