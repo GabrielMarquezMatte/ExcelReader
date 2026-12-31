@@ -7,7 +7,12 @@ Read and write XLSX, XLSB, XLS and CSV from JavaScript. One package, two engines
 | Browser | WebAssembly, in a Web Worker |
 | Node.js 20+ | ExcelReader's NativeAOT library, through [koffi](https://koffi.dev) |
 
-The package is not on npm yet.
+```bash
+npm install excelreader
+```
+
+For Node.js, npm also installs the native library of your platform: Windows x64, or macOS and Linux
+(glibc and musl) on x64 and arm64.
 
 ## Usage
 
